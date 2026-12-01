@@ -14,7 +14,7 @@ public_folder: "/assets/photos"
 collections:
   - name: pages
     label: Pages
-    description: "Every page on the site in one list, in menu order: the homepage, Our Story, then each inner page. An inner page is a title band followed by blocks (text, photos, cards, point lists), top to bottom."
+    description: "Every page on the site in one list, in menu order: the homepage, Our Story, then each inner page. An inner page is a title band followed by blocks (text, photos, cards, point lists, steps, callouts, fact tiles, buttons, dividers), top to bottom."
     files:
       - name: homepage
         label: "Home"
@@ -239,7 +239,7 @@ collections:
           - { label: Title, name: title, widget: string }
           - { label: "Head title override (hidden, soccer.md only)", name: headTitle, widget: hidden, required: false }
           - { label: Eyebrow, name: eyebrow, widget: string, required: false, hint: "Small orange label above the title. Leave empty to use the menu section the page belongs to (e.g. ABOUT US)." }
-          - { label: Lead, name: lead, widget: string, required: false, hint: "The serif line that opens the page, under the photo." }
+          - { label: Lead, name: lead, widget: string, required: false, hint: "The big headline that opens the page. Put ==double equals== around the words to highlight with the blue bar; with none marked, the last word is highlighted for you." }
           - label: "Hero photo (optional)"
             name: heroImage
             widget: object
@@ -290,6 +290,55 @@ collections:
                 name: points
                 summary: "Points: {{fields.items.0}}…"
                 fields: [{ label: Items, name: items, widget: list, field: { label: Point, name: point, widget: string } }]
+              - label: "Steps (numbered accordion)"
+                name: steps
+                summary: "Steps: {{fields.items.0.title}}…"
+                hint: "A numbered list of steps. Each step shows its title; visitors click it to open the details. Put a '## Heading' text block before it to title the list."
+                fields:
+                  - label: Steps
+                    name: items
+                    widget: list
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: Title, name: title, widget: string, hint: "Shown on the closed step, e.g. Register online. The 01, 02, 03 numbers are added automatically." }
+                      - { label: Details, name: body, widget: markdown, hint: "Shown when the step is opened. Can hold several paragraphs and links." }
+              - label: "Callout (outlined card)"
+                name: callout
+                summary: "Callout: {{fields.body | truncate(60)}}"
+                hint: "A short statement set apart in an outlined card, for the one thing a visitor should not miss."
+                fields:
+                  - { label: "Small label (optional)", name: title, widget: string, required: false, hint: "Tiny orange heading above the text, e.g. Did you know." }
+                  - { label: Text, name: body, widget: markdown }
+              - label: "Quick facts (figure tiles)"
+                name: stats
+                summary: "Facts: {{fields.items.0.figure}} {{fields.items.0.label}}…"
+                hint: "Boxed tiles with a big figure and a short label. Four or eight tiles sit best."
+                fields:
+                  - label: Facts
+                    name: items
+                    widget: list
+                    summary: "{{fields.figure}} {{fields.label}}"
+                    fields:
+                      - { label: Figure, name: figure, widget: string, hint: "The big number, e.g. 1,400+ or 1:18." }
+                      - { label: Label, name: label, widget: string, hint: "What the figure counts, e.g. Students." }
+              - label: "Buttons (navy row)"
+                name: buttons
+                summary: "Buttons: {{fields.items.0.label}}…"
+                hint: "A row of navy buttons. Three fit on one line."
+                fields:
+                  - label: Buttons
+                    name: items
+                    widget: list
+                    summary: "{{fields.label}}"
+                    fields:
+                      - { label: Label, name: label, widget: string }
+                      - { label: Link, name: link, widget: string, hint: "A page on this site such as /fees-schedules/ or a full address starting with https://." }
+              - label: "Divider (crest rule)"
+                name: divider
+                summary: "Divider (AIIS crest)"
+                hint: "A thin line with the AIIS crest in the middle, to separate two parts of a page. Nothing to fill in."
+                fields:
+                  - { label: Style, name: style, widget: hidden, default: crest }
       - name: principals-message
         label: "About Us · Principal's Message"
         file: content/pages/principals-message.md

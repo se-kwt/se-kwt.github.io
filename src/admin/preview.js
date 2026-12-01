@@ -1,7 +1,7 @@
 /* Live previews for the Decap editor.
  *
- * Inner pages render with the real site stylesheets (hero band, prose, feature
- * cards, point list), so editors see roughly what visitors will see.
+ * Inner pages render with the real site stylesheet (src/css/page.css: masthead, intro, sections, every block type), so editors
+ * see what visitors will see, minus the menu-driven parts (sub-nav, breadcrumbs).
  * Every other file (homepage, Our Story, settings, navigation) renders as a clean
  * outline of its content: the layouts are animation-driven and cannot be
  * reproduced in an iframe, so the outline shows the words and pictures in order.
@@ -42,58 +42,188 @@
   var VIDEO_RE = /\.(mp4|webm|mov)$/i;
 
   // ---- inner pages ---------------------------------------------------------
+  // Mirrors src/_layouts/page.njk + src/_includes/page-blocks.njk (same class names, so src/css/page.css styles it), with the
+  // animations in their end state (marker bars filled, steps open, nothing waiting to fade in). The menu is not available in the
+  // editor, so the sub-nav row, the breadcrumbs and the mobile dropdown are left out of the preview.
+
+  var WIDE_TYPES = { features: 1, points: 1, steps: 1, stats: 1, buttons: 1 };
+  function isWide(b) {
+    return !!WIDE_TYPES[b.type] || (b.type === "richtext" && /<table[\s>]/i.test(String(b.body || "")));
+  }
+  function headingOf(b) {
+    if (b.type !== "richtext" || b.raw) return null;
+    var m = String(b.body || "").trim().match(/^##[ \t]+([^#\n][^\n]*)\n?([\s\S]*)$/);
+    return m ? { text: m[1].trim(), rest: m[2].trim() } : null;
+  }
+
+  // Same grouping as the `pageSections` filter in eleventy.config.js: hero photo, intro, then one section per "## Heading".
+  function pageSections(rawBlocks) {
+    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
+    var heroAt = -1;
+    all.forEach(function (b, i) { if (heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
+    var hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
+    var intro = { heading: "", blocks: [] };
+    var sections = [];
+    var current = intro;
+    all.forEach(function (b) {
+      var hd = headingOf(b);
+      if (hd) {
+        current = { heading: hd.text, blocks: [] };
+        sections.push(current);
+        if (hd.rest) current.blocks.push(Object.assign({}, b, { body: hd.rest }));
+      } else {
+        current.blocks.push(b);
+      }
+    });
+    [intro].concat(sections).forEach(function (sec) {
+      sec.wide = sec.blocks.some(isWide);
+      sec.media = null;
+      if (!sec.wide) {
+        var at = -1;
+        sec.blocks.forEach(function (b, i) { if (at < 0 && b.type === "image") at = i; });
+        if (at >= 0) sec.media = sec.blocks.splice(at, 1)[0];
+      }
+    });
+    return { hero: hero, intro: intro, sections: sections };
+  }
+
+  // Same as the `accentHeading` filter: ==marked== words, else the last word (and the longest other word when there are 5+).
+  function accentHeading(str) {
+    var out = inlineMd(str);
+    if (/==.+?==/.test(out)) return out.replace(/==(.+?)==/g, '<span class="hl">$1</span>');
+    var parts = out.split(/(<[^>]+>)/);
+    var words = [];
+    parts.forEach(function (part, p) {
+      if (p % 2) return;
+      var re = /\S+/g, m;
+      while ((m = re.exec(part))) {
+        var core = m[0].replace(/(?:[.,;:!?]|&[a-z]+;)+$/i, "");
+        if (core && /[A-Za-z0-9À-￿]/.test(core)) words.push({ p: p, at: m.index, core: core });
+      }
+    });
+    if (!words.length) return out;
+    var marked = [words.length - 1];
+    if (words.length >= 5) {
+      var best = -1;
+      words.forEach(function (w, i) { if (i < words.length - 1 && (best < 0 || w.core.length > words[best].core.length)) best = i; });
+      if (best >= 0) marked.push(best);
+    }
+    marked.sort(function (a, b) { return b - a; }).forEach(function (i) {
+      var w = words[i];
+      parts[w.p] = parts[w.p].slice(0, w.at) + '<span class="hl">' + w.core + "</span>" + parts[w.p].slice(w.at + w.core.length);
+    });
+    return parts.join("");
+  }
+
+  function wrapTables(markup) {
+    return markup.replace(/<table/g, '<div class="page-table"><table').replace(/<\/table>/g, "</table></div>");
+  }
 
   function Block(block, i) {
     var items = block.items || [];
     switch (block.type) {
       case "richtext":
         // `raw` blocks hold hand-written HTML; everything else is markdown.
-        return html(block.raw ? block.body || "" : blockMd(block.body), "div", { key: i });
+        return html(wrapTables(block.raw ? block.body || "" : blockMd(block.body)), "div", { key: i });
       case "image":
         return block.src
           ? h("figure", { className: "tp", key: i }, h("img", { src: assetUrl(block.src), alt: block.description || "" }))
           : h("figure", { className: "tp", key: i, "data-temp-photo": "" }, h("span", { className: "sr" }, block.description || ""));
       case "features":
         return h("ul", { className: "page-features", key: i }, items.map(function (item, n) {
-          return h("li", { className: "page-features__item", key: n }, h("h3", null, decode(item.heading || "")), h("p", null, decode(item.text || "")));
+          return h("li", { className: "page-features__item", key: n }, html(inlineMd(item.heading), "h3"), html(inlineMd(item.text), "p"));
         }));
       case "points":
         return h("ul", { className: "page-points", key: i }, items.map(function (item, n) {
           return html(inlineMd(typeof item === "string" ? item : item && item.point), "li", { className: "page-points__item", key: n });
         }));
+      case "steps":
+        return h("div", { className: "page-steps", key: i }, items.map(function (item, n) {
+          return h("div", { className: "page-steps__item", key: n },
+            h("h3", { className: "page-steps__header" },
+              h("button", { className: "page-steps__trigger", type: "button", "aria-expanded": "false" },
+                html(inlineMd(item.title), "span", { className: "page-steps__label" }),
+                h("span", { className: "page-steps__icon", "aria-hidden": "true" }))),
+            h("div", { className: "page-steps__panel" },
+              h("div", { className: "page-steps__body" }, html(blockMd(item.body), "div", { className: "page-content page-steps__inner" }))));
+        }));
+      case "callout":
+        return h("aside", { className: "page-callout", key: i },
+          block.title ? html(inlineMd(block.title), "p", { className: "page-callout__title" }) : null,
+          html(blockMd(block.body), "div", { className: "page-callout__body" }));
+      case "stats":
+        return h("ul", { className: "page-stats", key: i }, items.map(function (item, n) {
+          return h("li", { className: "page-stats__item", key: n },
+            html('<span class="hl">' + inlineMd(item.figure) + "</span>", "span", { className: "page-stats__figure" }),
+            html(inlineMd(item.label), "span", { className: "page-stats__label" }));
+        }));
+      case "buttons":
+        return h("ul", { className: "page-buttons", key: i }, items.map(function (item, n) {
+          return h("li", { key: n }, html(inlineMd(item.label), "a", { className: "page-btn", href: "#" }));
+        }));
+      case "divider":
+        return h("div", { className: "page-divider", role: "separator", key: i }, h("img", { src: "/assets/logos/crest-web.png", alt: "" }));
       default:
         return null;
     }
   }
 
+  var SWIRL = '<svg class="page-section__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>';
+
+  function Section(sec, n, flip, alt) {
+    return h("section", { className: "page-section" + (alt ? " page-section--alt" : "") + (flip ? " page-section--flip" : ""), key: n },
+      html(SWIRL, "div", { style: { display: "contents" } }),
+      h("div", { className: "page__wrap page-section__grid" + (sec.media ? " page-section__grid--media" : "") },
+        h("div", { className: "page-section__copy" },
+          sec.heading ? html(inlineMd(sec.heading), "h2", { className: "page-section__heading" }) : null,
+          h("div", { className: "page-content" }, sec.blocks.map(Block))),
+        sec.media ? h("div", { className: "page-section__media" }, Block(sec.media, 0)) : null));
+  }
+
   function PagePreview(props) {
     var data = props.entry.get("data").toJS();
     var closing = data.closing || [];
-    var blocks = data.blocks || [];
-    var hero = data.heroImage && data.heroImage.src ? data.heroImage : null;
-    var heroAt = -1;
-    if (!hero) {
-      blocks.forEach(function (b, i) { if (heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
-      if (heroAt >= 0) hero = { src: blocks[heroAt].src, alt: blocks[heroAt].description };
+    var sectioned = pageSections(data.blocks);
+    var heroPhoto = data.heroImage && data.heroImage.src ? data.heroImage : sectioned.hero && { src: sectioned.hero.src, alt: sectioned.hero.description };
+    var intro = sectioned.intro;
+
+    // the first intro paragraph becomes the lead paragraph, like the site (the `splitLead` filter)
+    var leadHtml = "", openingHtml = "", firstConsumed = false;
+    if (intro.blocks.length && intro.blocks[0].type === "richtext") {
+      var rendered = intro.blocks[0].raw ? String(intro.blocks[0].body || "") : blockMd(intro.blocks[0].body);
+      var m = rendered.replace(/^\s+/, "").match(/^<p>[\s\S]*?<\/p>\s*/);
+      leadHtml = m ? m[0].trim() : "";
+      openingHtml = m ? rendered.replace(/^\s+/, "").slice(m[0].length) : rendered;
+      firstConsumed = true;
     }
-    return h("div", { className: "page" },
-      h("section", { className: "page-hero" },
-        data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-hero__eyebrow" }) : null,
-        html(inlineMd(data.title), "h1", { className: "page-hero__title" }),
-        h("div", { className: "page-hero__frame" },
-          h("span", { className: "page-hero__notch", "aria-hidden": "true" }),
-          hero
-            ? h("figure", { className: "tp" }, h("img", { src: assetUrl(hero.src), alt: hero.alt || "" }))
-            : h("figure", { className: "tp", "data-temp-photo": "" }))),
-      h("section", { className: "page-section page-section--intro" },
-        h("div", { className: "page__wrap page-section__grid" },
-          h("div", { className: "page-section__copy page-content" },
-            data.lead ? html(inlineMd(data.lead), "p", { className: "page-section__statement" }) : null,
-            blocks.map(function (b, i) { return i === heroAt ? null : Block(b, i); })))),
-      closing.length ? h("section", { className: "page-closing" },
+    var introRest = firstConsumed ? intro.blocks.slice(1) : intro.blocks;
+    var hasBody = openingHtml.trim() || introRest.length || intro.media;
+    var notch = h("span", { className: heroPhoto ? "page-hero__notch" : "page-masthead__notch", "aria-hidden": "true" });
+
+    return h("div", { className: "page", style: { "--page-top": "28px" } },
+      h("div", { className: "page-masthead page-masthead--" + (heroPhoto ? "hero" : "plain") },
+        data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
+        html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),
+        heroPhoto
+          ? h("div", { className: "page-hero page-hero--wide" },
+              h("div", { className: "page-hero__frame" }, notch,
+                h("figure", { className: "tp" }, h("img", { src: assetUrl(heroPhoto.src), alt: heroPhoto.alt || "" }))))
+          : notch),
+      h("section", { className: "page-intro" },
         h("div", { className: "page__wrap" },
-          h("ul", { className: "page-closing__list" }, closing.map(function (link, i) {
-            return h("li", { key: i }, html(inlineMd(link.label || ""), "a", { className: "page-closing__link", href: "#" }));
+          data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
+          leadHtml ? html(leadHtml, "div", { className: "page-lead" + (leadHtml.replace(/<[^>]+>/g, "").length > 240 ? " page-lead--long" : "") }) : null,
+          hasBody ? h("div", { className: "page-section__grid page-intro__body" + (intro.media ? " page-section__grid--media" : "") },
+            h("div", { className: "page-section__copy" },
+              h("div", { className: "page-content" },
+                openingHtml.trim() ? html(wrapTables(openingHtml), "div") : null,
+                introRest.map(Block))),
+            intro.media ? h("div", { className: "page-section__media" }, Block(intro.media, 0)) : null) : null)),
+      h("div", { className: "page-sections" }, sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })),
+      closing.length ? h("section", { className: "page-closing" + (sectioned.sections.length && sectioned.sections.length % 2 === 0 ? " page-closing--flush" : "") },
+        h("div", { className: "page__wrap" },
+          h("ul", { className: "page-buttons" }, closing.map(function (link, i) {
+            return h("li", { key: i }, html(inlineMd(link.label || ""), "a", { className: "page-btn", href: "#" }));
           })))) : null);
   }
 

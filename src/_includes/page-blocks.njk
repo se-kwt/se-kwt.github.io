@@ -1,0 +1,35 @@
+{#- Block and section markup shared by every inner-page layout (page.njk, and any variant that extends it). Import with:
+    {% from "page-blocks.njk" import renderBlock, renderSection %}
+    Block types (the `blocks` list in content/pages/*.md, see the "Blocks" widget in src/admin/config.yml):
+      richtext, image, features, points, steps, callout, stats, buttons, divider.
+    The same class names are produced by src/admin/preview.js for the editor preview - change both together. -#}
+{% macro tables(html) %}{{ html | replace("<table", '<div class="page-table"><table') | replace("</table>", "</table></div>") | safe }}{% endmacro %}
+{% macro link(href) %}href="{{ href }}"{% if href and href.startsWith("http") %} target="_blank" rel="noopener"{% endif %}{% endmacro %}
+{% macro renderBlock(block) %}{% if block.type == "richtext" %}{% if block.raw %}{{ tables(block.body) }}{% else %}{{ tables(block.body | markdown) }}{% endif %}
+{% elif block.type == "image" %}{% if block.src %}<figure class="tp"><img src="{{ block.src }}" alt="{{ block.description | escapeHtml | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo><span class="sr">{{ block.description | safe }}</span></figure>{% endif %}
+{% elif block.type == "features" %}<ul class="page-features">{% for item in block.items %}<li class="page-features__item"><h3>{{ item.heading | markdownInline | safe }}</h3><p>{{ item.text | markdownInline | safe }}</p></li>{% endfor %}</ul>
+{% elif block.type == "points" %}<ul class="page-points">{% for item in block.items %}<li class="page-points__item">{{ item | markdownInline | safe }}</li>{% endfor %}</ul>
+{% elif block.type == "steps" %}{% set stepsId = "steps-" + ((block.items[0].title if block.items.length else "") | slugify) %}<div class="page-steps" data-steps>{% for item in block.items %}
+  <div class="page-steps__item"><h3 class="page-steps__header"><button class="page-steps__trigger" type="button" aria-expanded="false" aria-controls="{{ stepsId }}-{{ loop.index }}"><span class="page-steps__label">{{ item.title | markdownInline | safe }}</span><span class="page-steps__icon" aria-hidden="true"></span></button></h3>
+    <div class="page-steps__panel" id="{{ stepsId }}-{{ loop.index }}" role="region"><div class="page-steps__body"><div class="page-content page-steps__inner">{{ item.body | markdown | safe }}</div></div></div></div>{% endfor %}</div>
+{% elif block.type == "callout" %}<aside class="page-callout">{% if block.title %}<p class="page-callout__title">{{ block.title | markdownInline | safe }}</p>{% endif %}<div class="page-callout__body">{{ block.body | markdown | safe }}</div></aside>
+{% elif block.type == "stats" %}<ul class="page-stats">{% for item in block.items %}<li class="page-stats__item"><span class="page-stats__figure"><span class="hl">{{ item.figure | markdownInline | safe }}</span></span><span class="page-stats__label">{{ item.label | markdownInline | safe }}</span></li>{% endfor %}</ul>
+{% elif block.type == "buttons" %}<ul class="page-buttons">{% for item in block.items %}<li><a class="page-btn" {{ link(item.link) }}>{{ item.label | markdownInline | safe }}</a></li>{% endfor %}</ul>
+{% elif block.type == "divider" %}<div class="page-divider" role="separator"><img src="/assets/logos/crest-web.png" alt="" width="254" height="193" loading="lazy"></div>{% endif %}
+{% endmacro %}
+{#- One "## Heading" section: serif heading, Sky rule, then the copy; a section with a photo becomes a split (the photo alternates sides
+    through the --flip modifier). `tone` is "alt" (tinted band) or "" (white). -#}
+{% macro renderSection(sec, flip, tone) %}
+    <section class="page-section{% if tone == 'alt' %} page-section--alt{% endif %}{% if flip %} page-section--flip{% endif %}"{% if sec.heading %} aria-label="{{ sec.heading | escapeHtml | safe }}"{% endif %}>
+      <svg class="page-section__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>
+      <div class="page__wrap page-section__grid{% if sec.media %} page-section__grid--media{% endif %}">
+        <div class="page-section__copy" data-reveal data-reveal-delay="50">
+{% if sec.heading %}          <h2 class="page-section__heading">{{ sec.heading | markdownInline | safe }}</h2>
+{% endif %}          <div class="page-content">
+{% for b in sec.blocks %}            {{ renderBlock(b) }}
+{% endfor %}          </div>
+        </div>
+{% if sec.media %}        <div class="page-section__media" data-reveal data-reveal-delay="400">{{ renderBlock(sec.media) }}</div>
+{% endif %}      </div>
+    </section>
+{% endmacro %}

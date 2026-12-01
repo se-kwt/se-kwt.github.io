@@ -144,14 +144,71 @@ export default function (eleventyConfig) {
     return "";
   });
 
+  // Inner pages: the pages of the menu section that links to `url`, for the masthead's desktop sub-nav row, the breadcrumbs and
+  // the mobile "In this section" dropdown. Returns { title, path, links: [{ label, path, parent, current }], current } or null
+  // when the page is not in the menu. Grouped links (Amenities > Sports) stay in the flat list, tagged with their `parent`.
+  eleventyConfig.addFilter("sectionNav", (url, menu) => {
+    const target = String(url || "").replace(/\/+$/, "");
+    for (const section of menu || []) {
+      const links = (section.links || []).map((link) => ({
+        label: link.label,
+        path: link.path,
+        parent: link.parent || "",
+        current: String(link.path || "").replace(/\/+$/, "") === target,
+      }));
+      const current = links.find((link) => link.current);
+      if (current) return { title: section.title, path: section.path, links, current };
+    }
+    return null;
+  });
+
+  // Inner pages: the page `lead` as the Anton accent heading. Editors may mark words with ==double equals==; with no marks the
+  // last word is highlighted and, in a heading of five or more words, the longest other word too, so every heading gets the
+  // Sky marker bars without anyone having to learn markup. Inline markdown and entities in the text are kept.
+  eleventyConfig.addFilter("accentHeading", (str) => {
+    if (str === null || str === undefined) return "";
+    let html = reencodeTypographicEntities(markdownIt.renderInline(String(str)));
+    if (/==.+?==/.test(html)) return html.replace(/==(.+?)==/g, '<span class="hl">$1</span>');
+    const parts = html.split(/(<[^>]+>)/);
+    const words = [];
+    parts.forEach((part, p) => {
+      if (p % 2) return;
+      for (const m of part.matchAll(/\S+/g)) {
+        const core = m[0].replace(/(?:[.,;:!?]|&[a-z]+;)+$/i, "");
+        if (core && /[\p{L}\p{N}]/u.test(core)) words.push({ p, at: m.index, core });
+      }
+    });
+    if (!words.length) return html;
+    const marked = new Set([words.length - 1]);
+    if (words.length >= 5) {
+      let best = -1;
+      words.forEach((w, i) => { if (i < words.length - 1 && (best < 0 || w.core.length > words[best].core.length)) best = i; });
+      if (best >= 0) marked.add(best);
+    }
+    [...marked].sort((a, b) => b - a).forEach((i) => {
+      const w = words[i];
+      const part = parts[w.p];
+      parts[w.p] = part.slice(0, w.at) + '<span class="hl">' + w.core + "</span>" + part.slice(w.at + w.core.length);
+    });
+    return parts.join("");
+  });
+
+  // Inner pages: splits rendered HTML into its opening paragraph and the rest, so the first intro paragraph can be set in the
+  // lead-paragraph style. { lead: "<p>..</p>" | "", rest } - nothing is split off when the HTML does not open with a paragraph.
+  eleventyConfig.addFilter("splitLead", (html) => {
+    const str = String(html || "").replace(/^\s+/, "");
+    const m = str.match(/^<p>[\s\S]*?<\/p>\s*/);
+    return m ? { lead: m[0].trim(), rest: str.slice(m[0].length) } : { lead: "", rest: str };
+  });
+
   // Inner pages: groups a page's flat `blocks` list into the sections of the Our Story layout.
   //  - hero:     the first photo that has a real file, shown in the full-width frame under the title (removed from the flow)
   //  - intro:    everything before the first "## Heading" text block (the lead-in copy)
   //  - sections: one per "## Heading" block, holding the blocks up to the next heading
-  // A section that has a photo and nothing wide in it (cards, point lists, tables) gets that photo as its `media`,
+  // A section that has a photo and nothing wide in it (cards, point lists, steps, fact tiles, buttons, tables) gets that photo as its `media`,
   // shown beside the copy; otherwise the photo stays in the flow as a full-width figure.
-  const isWide = (b) =>
-    b.type === "features" || b.type === "points" || (b.type === "richtext" && /<table[\s>]/i.test(String(b.body || "")));
+  const WIDE_TYPES = new Set(["features", "points", "steps", "stats", "buttons"]);
+  const isWide = (b) => WIDE_TYPES.has(b.type) || (b.type === "richtext" && /<table[\s>]/i.test(String(b.body || "")));
   const headingOf = (b) => {
     if (b.type !== "richtext" || b.raw) return null;
     const m = String(b.body || "").trim().match(/^##[ \t]+([^#\n][^\n]*)\n?([\s\S]*)$/);
