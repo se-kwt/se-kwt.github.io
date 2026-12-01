@@ -36,14 +36,14 @@ blocks:
     raw: true
   - type: richtext
     body: "## How hiring works"
-  - type: features
+  - type: steps
     items:
-      - heading: "1. Apply"
-        text: "Send your CV and a short note about what you would love to teach. Send to: [AIIS to confirm: careers email]."
-      - heading: "2. Meet the team"
-        text: "Shortlisted candidates are invited to speak with school leaders. [AIIS to confirm: interview format]"
-      - heading: "3. Welcome"
-        text: "Successful candidates are supported through joining formalities and settling in. [AIIS to confirm: onboarding steps]"
+      - title: "Apply"
+        body: "Send your CV and a short note about what you would love to teach. Send to: [AIIS to confirm: careers email]."
+      - title: "Meet the team"
+        body: "Shortlisted candidates are invited to speak with school leaders. [AIIS to confirm: interview format]"
+      - title: "Welcome"
+        body: "Successful candidates are supported through joining formalities and settling in. [AIIS to confirm: onboarding steps]"
   - type: richtext
     body: "<p>Want to know the school first? Read <a href=\"/our-history\">our story</a>, meet <a href=\"/our-team\">our team</a> or <a href=\"/visit-campus\">plan a campus visit</a>.</p>\n"
     raw: true

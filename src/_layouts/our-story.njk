@@ -1,111 +1,72 @@
-{% extends "./base.njk" %}
-{% set title = "Our Story | Aspire Indian International School" %}
-{% set styles = ["tokens", "base", "header", "intro", "hero", "promises", "our-story", "footer"] %}
-{% block content %}  <!-- build:our-story --><div class="story" data-section="our-story" data-k="our-story-root">
-
-    <!-- 1. title band + full-bleed photo -->
-    <section class="story-hero" aria-labelledby="story-hero-title">
-      <p class="story-hero__eyebrow">{{ ourStory.hero.eyebrow | safe }}</p>
-      <h1 id="story-hero-title" class="story-hero__title">{{ ourStory.hero.title | safe }}</h1>
-      <div class="story-hero__frame">
-        <span class="story-hero__notch" aria-hidden="true"></span>
-        {% if ourStory.hero.photo %}<figure class="tp"><img src="{{ ourStory.hero.photo if ourStory.hero.photo[0] == '/' else '/' + ourStory.hero.photo }}" alt="{{ ourStory.hero.photoDescription | safe }}"></figure>{% else %}<figure class="tp" data-temp-photo>
-          <span class="sr">Placeholder — a photo of {{ ourStory.hero.photoDescription | safe }} is not yet in place</span>
-        </figure>{% endif %}
+{#- Our Story. Built on the shared inner-page layout (page.njk: masthead with sub-nav, title, notch and hero photo; breadcrumbs; closing
+    button row) and laid out like the design study's Our Story page: accent headline, lead paragraph, outlined callout, quick-fact
+    tiles, mission, three alternating story blocks, closing buttons. Copy and CMS fields live in content/our-story.json. -#}
+{% extends "./page.njk" %}
+{% set headTitle = "Our Story" %}
+{% set title = "Our Story" %}
+{% set eyebrow = ourStory.hero.eyebrow %}
+{% set heroImage = { src: ("/" + ourStory.hero.photo if ourStory.hero.photo[0] != "/" else ourStory.hero.photo) if ourStory.hero.photo else "", alt: ourStory.hero.photoDescription } %}
+{% set closing = ourStory.closing %}
+{% set blocks = [] %}
+{% set pageVariant = "our-story" %}
+{% set styles = ["tokens", "base", "header", "intro", "hero", "page", "our-story", "footer"] %}
+{% macro storyPhoto(photo, description, lazy) %}{% if photo %}<figure class="tp"><img src="{{ photo if photo[0] == '/' else '/' + photo }}" alt="{{ description | safe }}"{% if lazy %} loading="lazy"{% endif %}></figure>{% else %}<figure class="tp" data-temp-photo>
+            <span class="sr">Placeholder — a photo of {{ description | safe }} is not yet in place</span>
+          </figure>{% endif %}{% endmacro %}
+{% block intro %}
+    <!-- 2. intro: breadcrumbs, accent headline, lead paragraph, callout -->
+    <section class="page-intro story-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ pageTitle }}</span></li>
+          </ol>
+        </nav>
+        <h2 class="page-intro__heading animate-text">{{ ourStory.lead.title | hl | markdownInline | safe }}</h2>
+        <div class="page-lead" data-reveal><p>{{ ourStory.lead.copy | markdownInline | safe }}</p></div>
+        <aside class="page-callout story-callout" data-reveal><div class="page-callout__body"><p{{ ourStory.lead.callout | placeholderAttr | safe }}>{{ ourStory.lead.callout.text | markdownInline | safe }}</p></div></aside>
       </div>
     </section>
-
-    <!-- 2. lead headline + copy + callout -->
-    <section class="story-lead">
-      <div class="story__wrap">
-        <h2 class="story-lead__title animate-text">{{ ourStory.lead.title | hl | markdownInline | safe }}</h2>
-        <p class="story-lead__copy">{{ ourStory.lead.copy | markdownInline | safe }}</p>
-        <p class="story-lead__callout"{{ ourStory.lead.callout | placeholderAttr | safe }}>{{ ourStory.lead.callout.text | markdownInline | safe }}</p>
-      </div>
-    </section>
-
-    <!-- 3. quick facts carousel -->
-    <section class="story-facts" aria-labelledby="story-facts-title">
-      <svg class="story-facts__waves" viewBox="0 0 1400 300" fill="none" aria-hidden="true" focusable="false">
-        <path d="M0,180 C150,80 300,260 450,170 S750,60 900,160 S1150,250 1400,140" stroke="currentColor" stroke-width="1.2"/>
-        <path d="M0,120 C150,220 300,40 450,130 S750,240 900,120 S1150,30 1400,160" stroke="currentColor" stroke-width="1.2"/>
-        <path d="M0,220 C150,140 300,280 450,210 S750,110 900,210 S1150,290 1400,200" stroke="currentColor" stroke-width="1.2"/>
-      </svg>
-      <h2 id="story-facts-title" class="story-facts__heading">Quick Facts</h2>
-      <div class="story__wrap story-facts__viewport">
-        <ul class="story-facts__track" data-facts-track>
-          {%- for fact in ourStory.quickFacts %}
-          <li class="story-facts__card"><span class="story-facts__num"{{ fact | placeholderAttr | safe }}>{{ fact.figure | safe }}</span><p class="story-facts__label">{{ fact.label | markdownInline | safe }}</p></li>
-          {%- endfor %}
-        </ul>
-        <div class="story-facts__nav">
-          <button class="story-facts__arrow" type="button" data-facts-prev aria-label="Previous facts"><svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" fill="none"><path d="M17 6H1m5-5L1 6l5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="story-facts__arrow" type="button" data-facts-next aria-label="Next facts"><svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" fill="none"><path d="M1 6h16m-5-5l5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+{% endblock %}
+{% block sections %}
+    <!-- 3. quick facts, mission, story blocks -->
+    <div class="page-sections">
+      <section class="page-section page-section--alt story-facts" aria-labelledby="story-facts-title">
+        <div class="page__wrap">
+          <h2 id="story-facts-title" class="page-section__heading story-facts__heading">Quick Facts</h2>
+          <div class="page-content" data-reveal><ul class="page-stats">
+{% for fact in ourStory.quickFacts %}            <li class="page-stats__item"><span class="page-stats__figure"><span class="hl"{{ fact | placeholderAttr | safe }}>{{ fact.figure | safe }}</span></span><span class="page-stats__label">{{ fact.label | markdownInline | safe }}</span></li>
+{% endfor %}          </ul></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4. mission statement -->
-    <section class="story-mission">
-      <div class="story__wrap">
-        <p class="story-mission__eyebrow">{{ ourStory.mission.eyebrow | safe }}</p>
-        <h2 class="story-mission__title animate-text"{{ ourStory.mission.title | placeholderAttr | safe }}>{{ ourStory.mission.title.text | hl | markdownInline | safe }}</h2>
-        <div class="story-mission__cols">
-          {%- for col in ourStory.mission.cols %}
-          <div class="story-mission__col">
-            <h3>{{ col.heading | safe }}</h3>
-            <p{{ col.text | placeholderAttr | safe }}>{{ col.text.text | markdownInline | safe }}</p>
-          </div>
-          {%- endfor %}
+      <section class="page-section story-mission" aria-labelledby="story-mission-title">
+        <div class="page__wrap">
+          <p class="story-mission__eyebrow">{{ ourStory.mission.eyebrow | safe }}</p>
+          <h2 id="story-mission-title" class="story-mission__title animate-text"{{ ourStory.mission.title | placeholderAttr | safe }}>{{ ourStory.mission.title.text | hl | markdownInline | safe }}</h2>
+          <div class="story-mission__cols" data-reveal>
+{% for col in ourStory.mission.cols %}            <div class="story-mission__col">
+              <h3>{{ col.heading | safe }}</h3>
+              <p{{ col.text | placeholderAttr | safe }}>{{ col.text.text | markdownInline | safe }}</p>
+            </div>
+{% endfor %}          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 5. alternating story blocks -->
-    <div class="story-blocks">
-      {%- for block in ourStory.storyBlocks %}{% if not loop.first %}
-{% endif %}
-      <article class="story-block">
-        <svg class="story-block__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>
-        <div class="story__wrap story-block__grid">
-          {%- if loop.index % 2 == 1 %}
-          <div class="story-block__copy">
-            <h3 class="story-block__heading">{{ block.heading | safe }}</h3>
-            <p{{ block.copy | placeholderAttr | safe }}>{{ block.copy.text | markdownInline | safe }}</p>
-            <a class="story-block__link" href="{{ block.linkHref }}">{{ block.linkLabel | markdownInline | safe }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5M12 4V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+{% for block in ourStory.storyBlocks %}      <section class="page-section{% if loop.index % 2 == 1 %} page-section--alt{% else %} page-section--flip{% endif %}" aria-label="{{ block.heading | escapeHtml | safe }}">
+        <svg class="page-section__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="page__wrap page-section__grid page-section__grid--media">
+          <div class="page-section__copy" data-reveal data-reveal-delay="50">
+            <h2 class="page-section__heading">{{ block.heading | safe }}</h2>
+            <div class="page-content">
+              <p{{ block.copy | placeholderAttr | safe }}>{{ block.copy.text | markdownInline | safe }}</p>
+              <a class="story-block__link" href="{{ block.linkHref }}">{{ block.linkLabel | markdownInline | safe }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5M12 4V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
           </div>
-          <div class="story-block__media">
-            {% if block.photo %}<figure class="tp"><img src="{{ block.photo if block.photo[0] == '/' else '/' + block.photo }}" alt="{{ block.photoDescription | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo>
-              <span class="sr">Placeholder — a photo of {{ block.photoDescription | safe }} is not yet in place</span>
-            </figure>{% endif %}
-          </div>
-          {%- else %}
-          <div class="story-block__media">
-            {% if block.photo %}<figure class="tp"><img src="{{ block.photo if block.photo[0] == '/' else '/' + block.photo }}" alt="{{ block.photoDescription | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo>
-              <span class="sr">Placeholder — a photo of {{ block.photoDescription | safe }} is not yet in place</span>
-            </figure>{% endif %}
-          </div>
-          <div class="story-block__copy">
-            <h3 class="story-block__heading">{{ block.heading | safe }}</h3>
-            <p{{ block.copy | placeholderAttr | safe }}>{{ block.copy.text | markdownInline | safe }}</p>
-            <a class="story-block__link" href="{{ block.linkHref }}">{{ block.linkLabel | markdownInline | safe }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5M12 4V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          </div>
-          {%- endif %}
+          <div class="page-section__media" data-reveal data-reveal-delay="400">{{ storyPhoto(block.photo, block.photoDescription, true) }}</div>
         </div>
-      </article>
-      {%- endfor %}
-    </div>
-
-    <!-- 6. closing destination bars -->
-    <section class="story-closing" aria-label="Keep exploring AIIS">
-      <div class="story__wrap">
-        <ul class="story-closing__list">
-          {%- for link in ourStory.closing %}
-          <li><a class="story-closing__link" href="{{ link.path }}">{{ link.label | markdownInline | safe }}</a></li>
-          {%- endfor %}
-        </ul>
-      </div>
-    </section>
-
-  </div><!-- /build:our-story -->
+      </section>
+{% endfor %}    </div>
 {% endblock %}

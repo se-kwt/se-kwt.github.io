@@ -201,6 +201,19 @@ export default function (eleventyConfig) {
     return m ? { lead: m[0].trim(), rest: str.slice(m[0].length) } : { lead: "", rest: str };
   });
 
+  // Message pages (pageVariant: message): splits the text blocks into the opening (everything up to and including the first full
+  // paragraph, e.g. "Dear Parents," + the first paragraph), the body, and the sign-off (a last block that sets lines with <br>).
+  eleventyConfig.addFilter("messageSplit", (blocks) => {
+    const all = (blocks || []).filter((b) => b.type !== "image" || b.src);
+    const plain = (b) => String(b.body || "").replace(/<[^>]+>/g, "").trim();
+    const last = all[all.length - 1];
+    const signoff = last && last.type === "richtext" && /<br\s*\/?>/i.test(String(last.body || "")) ? last : null;
+    const rest = signoff ? all.slice(0, -1) : all;
+    let cut = rest.findIndex((b) => b.type !== "richtext" || plain(b).length > 100);
+    cut = cut < 0 ? rest.length : cut + 1;
+    return { opening: rest.slice(0, cut), body: rest.slice(cut), signoff };
+  });
+
   // Inner pages: groups a page's flat `blocks` list into the sections of the Our Story layout.
   //  - hero:     the first photo that has a real file, shown in the full-width frame under the title (removed from the flow)
   //  - intro:    everything before the first "## Heading" text block (the lead-in copy)

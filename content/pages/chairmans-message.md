@@ -1,5 +1,6 @@
 ---
 title: "Chairman's Message"
+pageVariant: message
 blocks:
   - type: richtext
     body: "Dear Parents,"

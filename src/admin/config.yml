@@ -248,6 +248,21 @@ collections:
             fields:
               - { label: Photo, name: src, widget: image, required: false }
               - { label: "Alt text", name: alt, widget: string, required: false }
+          - label: "Page style"
+            name: pageVariant
+            widget: select
+            required: false
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }]
+            hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
+          - { label: "Intro line (message pages)", name: intro, widget: text, required: false, hint: "One short sentence shown in larger type under the headline, before the letter begins. Leave empty to skip it. Message pages only." }
+          - label: "Portrait (message pages)"
+            name: portrait
+            widget: object
+            required: false
+            hint: "The photo beside the opening paragraph. Leave empty if there is no photo. Message pages only."
+            fields:
+              - { label: Photo, name: src, widget: image, required: false }
+              - { label: "Alt text", name: alt, widget: string, required: false, hint: "Describe the photo, e.g. Portrait of the Principal." }
           - { label: "Head: noindex comment (hidden)", name: headNoindexComment, widget: hidden, required: false }
           - { label: "Head: intro comment (hidden)", name: headIntroComment, widget: hidden, required: false }
           - { label: "Head: safety-nets comment (hidden)", name: headSafetyNetsComment, widget: hidden, required: false }

@@ -180,6 +180,36 @@
         sec.media ? h("div", { className: "page-section__media" }, Block(sec.media, 0)) : null));
   }
 
+  // Message pages (pageVariant: message): same split as the `messageSplit` filter in eleventy.config.js and the markup of
+  // src/_layouts/page-message.njk: opening paragraph beside the portrait, crest divider, body, sign-off.
+  function messageSplit(rawBlocks) {
+    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
+    function plain(b) { return String(b.body || "").replace(/<[^>]+>/g, "").trim(); }
+    var last = all[all.length - 1];
+    var signoff = last && last.type === "richtext" && /<br\s*\/?>/i.test(String(last.body || "")) ? last : null;
+    var rest = signoff ? all.slice(0, -1) : all;
+    var cut = -1;
+    rest.forEach(function (b, i) { if (cut < 0 && (b.type !== "richtext" || plain(b).length > 100)) cut = i; });
+    cut = cut < 0 ? rest.length : cut + 1;
+    return { opening: rest.slice(0, cut), body: rest.slice(cut), signoff: signoff };
+  }
+
+  function MessageIntro(data) {
+    var msg = messageSplit(data.blocks);
+    var portrait = data.portrait && data.portrait.src ? data.portrait : null;
+    return h("section", { className: "page-intro page-message" },
+      h("div", { className: "page__wrap" },
+        data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
+        data.intro ? h("div", { className: "page-lead" }, html(inlineMd(data.intro), "p")) : null,
+        h("div", { className: "page-message__duo" + (portrait ? " page-message__duo--portrait" : "") },
+          h("div", { className: "page-message__open page-content" }, msg.opening.map(Block)),
+          portrait ? h("figure", { className: "page-message__portrait tp" }, h("img", { src: assetUrl(portrait.src), alt: portrait.alt || "" })) : null),
+        msg.body.length || msg.signoff ? h("div", { className: "page-divider page-message__divider", role: "separator" }, h("img", { src: "/assets/logos/crest-web.png", alt: "" })) : null,
+        msg.body.length || msg.signoff ? h("div", { className: "page-message__body page-content" },
+          msg.body.map(Block),
+          msg.signoff ? h("div", { className: "page-message__signoff" }, Block(msg.signoff, "signoff")) : null) : null));
+  }
+
   function PagePreview(props) {
     var data = props.entry.get("data").toJS();
     var closing = data.closing || [];
@@ -209,7 +239,7 @@
               h("div", { className: "page-hero__frame" }, notch,
                 h("figure", { className: "tp" }, h("img", { src: assetUrl(heroPhoto.src), alt: heroPhoto.alt || "" }))))
           : notch),
-      h("section", { className: "page-intro" },
+      data.pageVariant === "message" ? MessageIntro(data) : h("section", { className: "page-intro" },
         h("div", { className: "page__wrap" },
           data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
           leadHtml ? html(leadHtml, "div", { className: "page-lead" + (leadHtml.replace(/<[^>]+>/g, "").length > 240 ? " page-lead--long" : "") }) : null,

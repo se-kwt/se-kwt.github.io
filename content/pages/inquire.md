@@ -9,16 +9,16 @@ blocks:
     body: "## What happens after you enquire"
   - type: richtext
     body: "Every enquiry is read by a member of our admissions team, who will get back to you with the information you need for your child&rsquo;s grade and curriculum, CBSE or Cambridge IGCSE."
-  - type: features
+  - type: steps
     items:
-      - heading: "1. We receive your enquiry"
-        text: "The admissions office notes your child&rsquo;s age, grade and preferred curriculum so that our reply is relevant to you."
-      - heading: "2. We get in touch"
-        text: "A member of the team contacts you with answers to your questions and an overview of the next steps. [AIIS to confirm: expected response time]"
-      - heading: "3. You visit, if you wish"
-        text: "Families are welcome to see the classrooms and meet our staff before deciding. Arrange this through our visit page."
-      - heading: "4. You continue to admission"
-        text: "When you are ready, we guide you through registration, assessment and confirmation, as set out in our admission process."
+      - title: "We receive your enquiry"
+        body: "The admissions office notes your child&rsquo;s age, grade and preferred curriculum so that our reply is relevant to you."
+      - title: "We get in touch"
+        body: "A member of the team contacts you with answers to your questions and an overview of the next steps. [AIIS to confirm: expected response time]"
+      - title: "You visit, if you wish"
+        body: "Families are welcome to see the classrooms and meet our staff before deciding. Arrange this through our visit page."
+      - title: "You continue to admission"
+        body: "When you are ready, we guide you through registration, assessment and confirmation, as set out in our admission process."
   - type: richtext
     body: "## Send your enquiry"
   - type: richtext

@@ -7,18 +7,18 @@ blocks:
     body: "Applying to AIIS is straightforward. This page is your quick checklist: what to do, what to bring and where to start. For the full detail behind each stage, see our [Admission Process](/admission-process/)."
   - type: richtext
     body: "## Steps to apply"
-  - type: features
+  - type: steps
     items:
-      - heading: "1. Enquire"
-        text: "Contact the school office to start the conversation, or [book a campus visit](/visit-campus/) to see AIIS first-hand."
-      - heading: "2. Register online"
-        text: "Complete the application form through our online registration portal and choose CBSE or Cambridge IGCSE."
-      - heading: "3. Submit documents"
-        text: "Upload or hand in the documents listed below so your application can be reviewed."
-      - heading: "4. Assessment and meeting"
-        text: "Your child sits a written test suited to their grade. Selected students and parents then meet the Principal."
-      - heading: "5. Confirm and pay"
-        text: "Admission is confirmed based on test results, the meeting and seat availability. Fees then secure the place."
+      - title: "Enquire"
+        body: "Contact the school office to start the conversation, or [book a campus visit](/visit-campus/) to see AIIS first-hand."
+      - title: "Register online"
+        body: "Complete the application form through our online registration portal and choose CBSE or Cambridge IGCSE."
+      - title: "Submit documents"
+        body: "Upload or hand in the documents listed below so your application can be reviewed."
+      - title: "Assessment and meeting"
+        body: "Your child sits a written test suited to their grade. Selected students and parents then meet the Principal."
+      - title: "Confirm and pay"
+        body: "Admission is confirmed based on test results, the meeting and seat availability. Fees then secure the place."
   - type: richtext
     body: "[Start your online registration](https://aiis.schoolmanageronline.com)"
   - type: richtext
