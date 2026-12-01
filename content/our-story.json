@@ -3,7 +3,8 @@
   "hero": {
     "eyebrow": "About Us",
     "title": "Our Story",
-    "photoDescription": "the AIIS campus"
+    "photoDescription": "the AIIS campus",
+    "photo": "assets/photos/pages/open-ground.jpg"
   },
   "lead": {
     "title": "==We Nurture== Tomorrow’s Global ==Citizens==",
@@ -55,7 +56,8 @@
       },
       "linkLabel": "Read Our Vision & Mission",
       "linkHref": "/vision-mission",
-      "photoDescription": "a teacher with students"
+      "photoDescription": "a teacher with students",
+      "photo": "assets/photos/pages/primary-school.jpg"
     },
     {
       "heading": "A Richly Diverse Classroom",
@@ -65,7 +67,8 @@
       },
       "linkLabel": "Explore School Life",
       "linkHref": "/clubs",
-      "photoDescription": "students from different backgrounds together"
+      "photoDescription": "students from different backgrounds together",
+      "photo": "assets/photos/values/global-outlook-photo.jpg"
     },
     {
       "heading": "Ready for a Changing World",
@@ -75,7 +78,8 @@
       },
       "linkLabel": "See Our Curriculum",
       "linkHref": "/curriculum-choices",
-      "photoDescription": "a student presenting project work"
+      "photoDescription": "a student presenting project work",
+      "photo": "assets/photos/pages/subject-enrichment-activities.jpg"
     }
   ],
   "closing": [

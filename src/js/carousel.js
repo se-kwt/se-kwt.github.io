@@ -118,6 +118,7 @@ export function init() {
     const slide = btn.closest('[data-slide-index]');
     const idx = Number(slide.dataset.slideIndex);
     if (!slide.classList.contains('is-current') || 'clone' in slide.dataset) { centre(idx); return; }
+    if (!btn.dataset.videoSrc) return; // a card with no video only centres itself
     openVideoModal({ src: btn.dataset.videoSrc, title: btn.dataset.videoTitle, trigger: btn });
   });
   // keyboard focus moving onto a visible side card centres it (a pointer click is handled by the click listener above)

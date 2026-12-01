@@ -17,7 +17,7 @@
         <div class="hero__reel-stage">
           <div class="hero__reel-mask" data-k="hero-reel-mask">
             <div class="hero__reel-wipe" data-k="hero-reel-wipe">
-              <video data-k="hero-video" src="{{ homepage.hero.video }}" muted autoplay loop playsinline preload="auto" aria-label="{{ amp(homepage.hero.videoAlt) }}"></video>
+              <video data-k="hero-video" src="{{ homepage.hero.video }}"{% if homepage.hero.poster %} poster="{{ homepage.hero.poster }}"{% endif %} muted autoplay loop playsinline preload="auto" aria-label="{{ amp(homepage.hero.videoAlt) }}"></video>
             </div>
           </div>
           <div class="hero__shape" data-k="hero-shape-bottom"><button class="hero__ctl" type="button" data-hero-toggle data-k="hero-video-control" aria-pressed="false"><span class="sr">Pause background video</span><span class="hero__ctl-disc" aria-hidden="true"><i></i><i></i></span></button></div>
@@ -182,10 +182,10 @@
           <div class="teachers__slider" data-k="teachers-slider">
             <ul class="teachers__track" data-track>{% for slide in homepage.teachers.slides %}
             <li class="teachers__slide" data-k="teachers-slide1" data-slide-index="{{ loop.index0 }}" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ homepage.teachers.slides.length }}">
-              <figure class="tp teachers__photo" data-k="teachers-slide1-photo">
+              <figure class="tp teachers__photo" data-k="teachers-slide1-photo">{% if slide.photo and slide.photo.src %}<img src="{{ slide.photo.src }}" alt="{{ amp(slide.photo.alt) }}" loading="lazy">{% endif %}
                 <figcaption class="teachers__caption" data-k="teachers-slide1-caption"><span class="teachers__corner teachers__corner--l" data-k="teachers-slide1-corner" aria-hidden="true"></span><span class="teachers__corner teachers__corner--r" aria-hidden="true"></span><p data-k="teachers-slide1-role"{{ slide.role | placeholderAttr | safe }}>{{ amp(slide.role.text or slide.role) }}</p><h3 data-k="teachers-slide1-name"{{ slide.name | placeholderAttr | safe }}>{{ amp(slide.name.text or slide.name) }}</h3></figcaption>
               </figure>
-              <button class="teachers__play" type="button" data-temp-video data-k="teachers-slide1-play" data-video-src="{{ slide.video }}" data-video-title="{{ amp(slide.videoTitle) }}"><span class="teachers__disc" data-k="teachers-slide1-play-icon" aria-hidden="true"></span><span class="sr"{{ slide.playLabel | placeholderAttr | safe }}>Play Full Video: {{ amp(slide.name.text or slide.name) }}</span></button>
+              {% if slide.video %}<button class="teachers__play" type="button" data-temp-video data-k="teachers-slide1-play" data-video-src="{{ slide.video }}" data-video-title="{{ amp(slide.videoTitle) }}"><span class="teachers__disc" data-k="teachers-slide1-play-icon" aria-hidden="true"></span><span class="sr"{{ slide.playLabel | placeholderAttr | safe }}>Play Full Video: {{ amp(slide.name.text or slide.name) }}</span></button>{% else %}<button class="teachers__play teachers__play--still" type="button" data-k="teachers-slide1-play"><span class="sr">Show {{ amp(slide.name.text or slide.name) }}</span></button>{% endif %}
             </li>{% endfor %}
             </ul>
           </div>

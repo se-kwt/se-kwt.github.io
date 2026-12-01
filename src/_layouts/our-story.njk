@@ -9,9 +9,9 @@
       <h1 id="story-hero-title" class="story-hero__title">{{ ourStory.hero.title | safe }}</h1>
       <div class="story-hero__frame">
         <span class="story-hero__notch" aria-hidden="true"></span>
-        <figure class="tp" data-temp-photo>
+        {% if ourStory.hero.photo %}<figure class="tp"><img src="{{ ourStory.hero.photo if ourStory.hero.photo[0] == '/' else '/' + ourStory.hero.photo }}" alt="{{ ourStory.hero.photoDescription | safe }}"></figure>{% else %}<figure class="tp" data-temp-photo>
           <span class="sr">Placeholder — a photo of {{ ourStory.hero.photoDescription | safe }} is not yet in place</span>
-        </figure>
+        </figure>{% endif %}
       </div>
     </section>
 
@@ -75,15 +75,15 @@
             <a class="story-block__link" href="{{ block.linkHref }}">{{ block.linkLabel | markdownInline | safe }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5M12 4V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
           <div class="story-block__media">
-            <figure class="tp" data-temp-photo>
+            {% if block.photo %}<figure class="tp"><img src="{{ block.photo if block.photo[0] == '/' else '/' + block.photo }}" alt="{{ block.photoDescription | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo>
               <span class="sr">Placeholder — a photo of {{ block.photoDescription | safe }} is not yet in place</span>
-            </figure>
+            </figure>{% endif %}
           </div>
           {%- else %}
           <div class="story-block__media">
-            <figure class="tp" data-temp-photo>
+            {% if block.photo %}<figure class="tp"><img src="{{ block.photo if block.photo[0] == '/' else '/' + block.photo }}" alt="{{ block.photoDescription | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo>
               <span class="sr">Placeholder — a photo of {{ block.photoDescription | safe }} is not yet in place</span>
-            </figure>
+            </figure>{% endif %}
           </div>
           <div class="story-block__copy">
             <h3 class="story-block__heading">{{ block.heading | safe }}</h3>

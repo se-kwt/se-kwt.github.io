@@ -29,6 +29,7 @@ collections:
               - { label: Description, name: desc, widget: object, fields: [{ label: Text, name: text, widget: text }, { label: Placeholder, name: placeholder, widget: hidden, required: false }] }
               - { label: "Video URL", name: videoUrl, widget: string }
               - { label: Video, name: video, widget: file, media_folder: "/src/assets/video", public_folder: "/assets/video" }
+              - { label: "Video poster (shown until the video plays)", name: poster, widget: image, required: false, media_folder: "/src/assets/video", public_folder: "/assets/video" }
               - { label: "Video title", name: videoTitle, widget: string }
               - { label: "Video alt text", name: videoAlt, widget: string }
           - label: News
@@ -111,8 +112,9 @@ collections:
                   - { label: Role, name: role, widget: object, fields: [{ label: Text, name: text, widget: string }, { label: Placeholder, name: placeholder, widget: hidden, required: false }] }
                   - { label: Name, name: name, widget: object, fields: [{ label: Text, name: text, widget: string }, { label: Placeholder, name: placeholder, widget: hidden, required: false }] }
                   - { label: "Play label", name: playLabel, widget: hidden, required: false }
-                  - { label: Video, name: video, widget: string }
-                  - { label: "Video title", name: videoTitle, widget: string }
+                  - { label: Photo, name: photo, widget: object, required: false, fields: [{ label: Image, name: src, widget: image, required: false, media_folder: "/src/assets/photos/teachers", public_folder: "/assets/photos/teachers" }, { label: "Alt text", name: alt, widget: string, required: false }, { label: Placeholder, name: placeholder, widget: hidden, required: false }] }
+                  - { label: "Video (optional; leave empty for a photo-only card)", name: video, widget: string, required: false }
+                  - { label: "Video title", name: videoTitle, widget: string, required: false }
           - label: Values
             name: values
             widget: object
@@ -163,6 +165,7 @@ collections:
               - { label: Eyebrow, name: eyebrow, widget: string }
               - { label: Title, name: title, widget: string }
               - { label: "Photo description", name: photoDescription, widget: string }
+              - { label: Photo, name: photo, widget: image, required: false, hint: "Leave empty to show a Temp photo placeholder." }
           - label: Lead
             name: lead
             widget: object
@@ -221,6 +224,7 @@ collections:
               - { label: "Link label", name: linkLabel, widget: string }
               - { label: "Link href", name: linkHref, widget: string }
               - { label: "Photo description", name: photoDescription, widget: string }
+              - { label: Photo, name: photo, widget: image, required: false, hint: "Leave empty to show a Temp photo placeholder." }
           - label: Closing
             name: closing
             widget: list

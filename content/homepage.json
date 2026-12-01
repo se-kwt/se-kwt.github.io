@@ -11,6 +11,7 @@
     },
     "videoUrl": "https://youtu.be/qNLXMzmsoG8",
     "video": "assets/video/hero.mp4",
+    "poster": "assets/video/hero-poster.jpg",
     "videoTitle": "Watch full video",
     "videoAlt": "School life at AIIS"
   },
@@ -171,7 +172,7 @@
     "columns": [
       {
         "icon": {
-          "src": "assets/photos/learning/icon-lightbulb.jpg",
+          "src": "assets/photos/learning/icon-lightbulb.svg",
           "alt": "A glowing lightbulb"
         },
         "title": "CURIOSITY THAT CONNECTS",
@@ -180,7 +181,7 @@
       },
       {
         "icon": {
-          "src": "assets/photos/learning/icon-compass.jpg",
+          "src": "assets/photos/learning/icon-compass.svg",
           "alt": "A compass"
         },
         "title": "PURPOSE THAT CONNECTS",
@@ -189,7 +190,7 @@
       },
       {
         "icon": {
-          "src": "assets/photos/learning/icon-notebook.png",
+          "src": "assets/photos/learning/icon-notebook.svg",
           "alt": "A notebook and pen"
         },
         "title": "PATHWAYS THAT CONNECT",
@@ -214,7 +215,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1741807826/shadyside/xiy8fkmhfhrxiewyshhq/RelationalTeaching_MelandNick1.mp4",
+        "photo": { "src": "assets/photos/pages/middle-school.jpg", "alt": "A teacher working through a textbook with middle-school students", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MS. PRIYA and MS. ANITHA, Kindergarten Team"
       },
       {
@@ -229,7 +231,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1745609649/shadyside/wk1m1zuvscoprpnlha2i/JeffPerlis_50MB.mp4",
+        "photo": { "src": "assets/photos/pages/primary-school.jpg", "alt": "A teacher helping two primary students with a workbook", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MR. RAHUL, Mathematics Teacher"
       },
       {
@@ -244,7 +247,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1741807811/shadyside/hh2apcbaifw1llxsjkfu/RelationalTeaching_Karen.mp4",
+        "photo": { "src": "assets/photos/pages/best-igcse-cambridge-school-in-kuwait.jpg", "alt": "A student working at her desk", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MS. FATIMA, Science Teacher"
       },
       {
@@ -259,7 +263,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1741807824/shadyside/kr3ml4h26f89lcmdgjmr/RelationalTeaching_Lauren.mp4",
+        "photo": { "src": "assets/photos/pages/classrooms.jpg", "alt": "A bright AIIS classroom", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MS. SARAH, English Teacher"
       },
       {
@@ -274,7 +279,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1741807826/shadyside/kidbfiizhzxmurzle6wb/RelationalTeaching_Tony.mp4",
+        "photo": { "src": "assets/photos/pages/subject-enrichment-activities.jpg", "alt": "Students at a subject enrichment activity", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MR. JOSEPH, Visual Arts Teacher"
       },
       {
@@ -289,7 +295,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1765304086/shadyside/qah2ptw3oxwxb1k4frbe/NatashaLopez.mp4",
+        "photo": { "src": "assets/photos/pages/student-leadership-program.jpg", "alt": "Students in the leadership programme", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MR. ARJUN, Physical Education"
       },
       {
@@ -304,7 +311,8 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "video": "https://resources.finalsite.net/videos/t_video_mp4_480/v1765303814/shadyside/son90nouwuxp2yu0mo36/ChloeTorrence.mp4",
+        "photo": { "src": "assets/photos/pages/kindergarten-school.jpg", "alt": "Kindergarten students together", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
+        "video": "",
         "videoTitle": "MS. MEERA, Music Teacher"
       }
     ]
