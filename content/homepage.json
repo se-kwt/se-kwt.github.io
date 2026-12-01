@@ -351,15 +351,15 @@
       ]
     },
     "buttonLabel": "Take the Next Step",
-    "buttonPath": "/form/aiis-online-admissions",
+    "buttonPath": "/inquire",
     "links": [
       {
         "label": "Enquire",
-        "path": "/form/aiis-online-admissions"
+        "path": "/inquire"
       },
       {
         "label": "Book a School Visit",
-        "path": "/form/contact-the-best-indian-school-in-kuwait"
+        "path": "/visit-campus"
       },
       {
         "label": "Apply",

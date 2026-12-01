@@ -430,6 +430,54 @@ collections:
         label: "Community · Mandatory Public Disclosure"
         file: content/pages/mandatory-public-disclosure.md
         fields: *pageFields
+      - name: our-history
+        label: "About Us · Our History"
+        file: content/pages/our-history.md
+        fields: *pageFields
+      - name: our-team
+        label: "About Us · Our Team"
+        file: content/pages/our-team.md
+        fields: *pageFields
+      - name: our-campus
+        label: "About Us · Our Campus"
+        file: content/pages/our-campus.md
+        fields: *pageFields
+      - name: outcomes
+        label: "Academics · Outcomes"
+        file: content/pages/outcomes.md
+        fields: *pageFields
+      - name: inquire
+        label: "Admissions · Admission Enquiry"
+        file: content/pages/inquire.md
+        fields: *pageFields
+      - name: visit-campus
+        label: "Admissions · Visit the Campus"
+        file: content/pages/visit-campus.md
+        fields: *pageFields
+      - name: how-to-apply
+        label: "Admissions · How to Apply"
+        file: content/pages/how-to-apply.md
+        fields: *pageFields
+      - name: admissions-events
+        label: "Admissions · Admissions Events"
+        file: content/pages/admissions-events.md
+        fields: *pageFields
+      - name: parent-life
+        label: "School Life · Parent Life"
+        file: content/pages/parent-life.md
+        fields: *pageFields
+      - name: calendar
+        label: "School Life · School Calendar"
+        file: content/pages/calendar.md
+        fields: *pageFields
+      - name: contact
+        label: "Contact Us"
+        file: content/pages/contact.md
+        fields: *pageFields
+      - name: careers
+        label: "Careers"
+        file: content/pages/careers.md
+        fields: *pageFields
   - name: settings
     label: Site Settings
     files:

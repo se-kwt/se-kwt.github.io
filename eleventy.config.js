@@ -3,53 +3,10 @@ import path from "node:path";
 import MarkdownIt from "markdown-it";
 
 // Inner-page content lives in `content/pages/*.md` — a plain directory Decap
-// CMS (wired up in a later task) can edit directly, not nested under `src/`.
-// Eleventy only scans its configured `input` directory ("src") for templates,
-// so each content file is registered as a *virtual* template (added in
-// Eleventy 3.0, `addTemplate(virtualInputPath, content, data)`) rather than
-// relying on a symlink into `src/`. `content/pages/pages.json` still plays
-// the same role a real Eleventy directory-data file would — it's read once
-// here and its `layout`/`styles`/`permalink` fields are applied to every
-// `.md` file in the directory, exactly like Eleventy's own directory-data
-// cascade would, just computed by hand instead of discovered on disk.
+// CMS edits directly, outside Eleventy's "src" input dir. `src/_data/innerPages.js`
+// reads those files fresh on every build and `src/inner-pages.njk` paginates over
+// them, so `npm run dev` picks up edits to them just like the content/*.json files.
 const PAGES_DIR = "content/pages";
-const PAGES_CONFIG_FILE = "pages.json";
-
-function registerContentPages(eleventyConfig) {
-  const configPath = path.join(PAGES_DIR, PAGES_CONFIG_FILE);
-  const pagesConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
-
-  const files = fs.readdirSync(PAGES_DIR).filter((filename) => filename.endsWith(".md"));
-  for (const filename of files) {
-    const raw = fs.readFileSync(path.join(PAGES_DIR, filename), "utf8");
-    // The virtual path is relative to the `input` dir ("src"), so this
-    // resolves to the same "src/pages/<slug>.md" identity the old symlink
-    // produced — `page.fileSlug` (used by `pagesConfig.permalink`'s
-    // "{{ page.fileSlug }}" template) is computed from this path the same
-    // way it would be for a real on-disk file.
-    eleventyConfig.addTemplate(`pages/${filename}`, raw, { ...pagesConfig });
-  }
-
-  // KNOWN LIMITATION (`--serve`/`--watch` mode only): `addTemplate`'s content
-  // is read once, above, at config-evaluation time. The watch targets below
-  // do make Eleventy notice a `content/pages/*.md` edit and run a rebuild,
-  // but that rebuild re-renders the SAME string captured above, not the
-  // edited file — so the edit is NOT reflected in the output. (Confirmed:
-  // `UserConfig.addTemplate` throws "Virtual template conflict" if this
-  // function is re-invoked from a rebuild hook such as
-  // `eleventy.beforeWatch` to re-read the files, since it refuses to
-  // register the same virtual path twice — there is no public API to
-  // update an already-registered virtual template's content in Eleventy
-  // 3.1.8.) A real fix needs a different content model for these pages
-  // (e.g. global data read fresh per build and paginated, rather than
-  // baked virtual templates) — out of scope for a config tweak. Until then,
-  // editing a file under content/pages/ requires restarting `npm run dev`
-  // to see the change; content/*.json changes do NOT have this problem
-  // (see the `addWatchTarget("content/*.json")` call below — those are read
-  // fresh by src/_data/*.js on every build).
-  eleventyConfig.addWatchTarget(`${PAGES_DIR}/**/*.md`);
-  eleventyConfig.addWatchTarget(configPath);
-}
 
 // `html: true` lets inner-page content author raw HTML (e.g. the literal
 // `<br>` the Chairman's Message sign-off needs); `typographer: true` turns
@@ -200,8 +157,14 @@ export default function (eleventyConfig) {
     const m = String(b.body || "").trim().match(/^##[ \t]+([^#\n][^\n]*)\n?([\s\S]*)$/);
     return m ? { text: m[1].trim(), rest: m[2].trim() } : null;
   };
+  //  - A photo block with no file yet (just a `description` of the photo wanted) never enters the flow: the title band shows a
+  //    designed fallback instead, so a page never carries empty grey tiles. `heroNote` keeps the first such description.
   eleventyConfig.addFilter("pageSections", (blocks) => {
     const all = (blocks || []).slice();
+    const heroNote = (all.find((b) => b.type === "image" && !b.src) || {}).description || "";
+    const kept = all.filter((b) => b.type !== "image" || b.src);
+    all.length = 0;
+    all.push(...kept);
     const heroAt = all.findIndex((b) => b.type === "image" && b.src);
     const hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
     const intro = { heading: "", blocks: [] };
@@ -225,7 +188,43 @@ export default function (eleventyConfig) {
         if (at >= 0) s.media = s.blocks.splice(at, 1)[0];
       }
     }
-    return { hero, intro, sections };
+    return { hero, heroNote, intro, sections };
+  });
+
+  // Pixel size of a photo under src/ (e.g. "/assets/photos/pages/x.jpg"), read from the file header. The title band uses it to
+  // decide how to show the photo: a wide, high-resolution banner runs edge to edge at its own proportions; a small photo is
+  // framed at (at most) a third larger than its real size instead of being stretched across the screen and going soft.
+  // Returns { w, h, ratio } (ratio clamped to 2:1 - 3.75:1) or null when the file is missing or not a JPEG/PNG/WebP.
+  const photoSizes = new Map();
+  const readPhotoSize = (file) => {
+    let buf;
+    try { buf = fs.readFileSync(file); } catch { return null; }
+    if (buf.length > 30 && buf.readUInt32BE(0) === 0x89504e47) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    if (buf.length > 30 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") {
+      const kind = buf.toString("ascii", 12, 16);
+      if (kind === "VP8X") return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+      if (kind === "VP8 ") return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+      if (kind === "VP8L") { const b = buf.readUInt32LE(21); return { w: 1 + (b & 0x3fff), h: 1 + ((b >> 14) & 0x3fff) }; }
+      return null;
+    }
+    if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < buf.length) {
+        if (buf[i] !== 0xff) { i += 1; continue; }
+        const marker = buf[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+    }
+    return null;
+  };
+  eleventyConfig.addFilter("photoInfo", (src) => {
+    const key = String(src || "");
+    if (!key.startsWith("/assets/")) return null;
+    if (!photoSizes.has(key)) photoSizes.set(key, readPhotoSize(path.join("src", key)));
+    const size = photoSizes.get(key);
+    if (!size || !size.w || !size.h) return null;
+    return { ...size, ratio: Math.min(3.75, Math.max(2, size.w / size.h)) };
   });
 
   // Drops the link that points at the page being rendered, so a closing bar never links a page to itself.
@@ -234,13 +233,11 @@ export default function (eleventyConfig) {
     return (links || []).filter((link) => String(link.path || "").replace(/\/+$/, "") !== target);
   });
 
-  registerContentPages(eleventyConfig);
+  // Edits under content/pages/ and content/*.json sit outside "src", so watch them explicitly.
+  eleventyConfig.addWatchTarget(`${PAGES_DIR}/**/*.md`);
 
   // content/*.json (homepage.json, our-story.json, settings.json, site.json)
-  // sit outside Eleventy's "src" input dir, so without this, editing one
-  // while `npm run dev` runs triggers no rebuild at all. src/_data/*.js
-  // already re-reads its file fresh on every call, so this watch target
-  // alone is enough to make dev-mode CMS edits to these files live.
+  // are read fresh by src/_data/*.js on every build.
   eleventyConfig.addWatchTarget("content/*.json");
 
   return {

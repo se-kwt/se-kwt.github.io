@@ -33,6 +33,20 @@
 @media (min-width: 1200px) { .story-hero__frame .tp { aspect-ratio: 21 / 9; } }
 .story-hero__frame .tp img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* until a campus photo is supplied, the title band shows the same designed navy panel as the inner pages (page.css .page-hero__art) */
+.story-hero__frame .tp[data-temp-photo] {
+  aspect-ratio: auto; height: 200px; background-color: var(--c-navy-800);
+  background-image: url("/assets/art/hero-lines-left.svg"), url("/assets/art/closing-spirograph.svg");
+  background-repeat: no-repeat; background-position: left bottom, 85% 50%; background-size: auto 70%, auto 150%;
+}
+.story-hero__frame .tp[data-temp-photo]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(26,25,71,.92) 0%, rgba(26,25,71,.35) 55%, rgba(26,25,71,.7) 100%); }
+.story-hero__frame .tp[data-temp-photo]::after {
+  content: ""; inset: auto; right: 8%; top: 50%; bottom: auto; width: 120px; height: 120px; padding: 0; transform: translateY(-50%);
+  background: url("/assets/logos/crest-web.png") center / contain no-repeat; opacity: .9;
+}
+@media (min-width: 800px) { .story-hero__frame .tp[data-temp-photo] { height: 280px; } .story-hero__frame .tp[data-temp-photo]::after { width: 150px; height: 150px; } }
+@media (min-width: 1200px) { .story-hero__frame .tp[data-temp-photo] { height: 340px; } .story-hero__frame .tp[data-temp-photo]::after { width: 180px; height: 180px; } }
+
 /* the diagonal cut where the title band meets the photo, desktop only (a decorative nod to the reference's own notch) */
 .story-hero__notch { display: none; }
 @media (min-width: 800px) {

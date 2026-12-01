@@ -81,6 +81,6 @@
   "closing": [
     { "label": "Admissions Process", "path": "/admission-process" },
     { "label": "Fees & Schedules", "path": "/fees-schedules" },
-    { "label": "Plan a Visit", "path": "/form/contact-the-best-indian-school-in-kuwait" }
+    { "label": "Plan a Visit", "path": "/visit-campus" }
   ]
 }

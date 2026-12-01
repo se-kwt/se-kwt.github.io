@@ -184,7 +184,9 @@
     "celebrations", "assembly", "aspire-indian-international-school-timings",
     "special-assemblies", "school-anthem", "classrooms", "auditorium", "open-ground",
     "swimming-pool", "gymnasium", "play-area", "badminton", "cricket", "basket-ball", "soccer",
-    "das-trailblazer", "csr-reports", "mandatory-public-disclosure"
+    "das-trailblazer", "csr-reports", "mandatory-public-disclosure",
+    "our-history", "our-team", "our-campus", "outcomes", "inquire", "visit-campus", "how-to-apply",
+    "admissions-events", "parent-life", "calendar", "contact", "careers"
   ];
   INNER_PAGES.forEach(function (file) {
     CMS.registerPreviewTemplate(file, PagePreview);
