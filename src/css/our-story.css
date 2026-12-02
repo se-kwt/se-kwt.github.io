@@ -1,4 +1,4 @@
-/* Our Story page (src/_layouts/our-story.njk). The page is built on the shared inner-page styles (page.css: masthead, sub-nav, accent
+/* Our Story page (src/_layouts/our-story.njk). The page is built on the shared inner-page styles (page.css: masthead, accent
    headline, lead paragraph, callout card, quick-fact tiles, split sections, closing buttons). This file holds only what is specific to
    it: the mission block and the "read more" link under each story block. Colours, type and components are AIIS's own (tokens.css).
    All copy is illustrative placeholder content (marked data-placeholder) until the school supplies the real figures and story. */

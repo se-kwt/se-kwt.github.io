@@ -1,7 +1,7 @@
 /* Shared "inner page" template (content/pages/*.md via src/_layouts/page.njk). Layout, spacing, type scale and motion follow the
    design study's inner pages (Our Story, Our Program, Apply); every colour and font is an AIIS token (tokens.css). Page anatomy:
-   masthead (sub-nav row, left-aligned title, hero photo with its notch) -> mobile "In this section" dropdown -> intro (breadcrumbs,
-   Anton accent heading with Sky marker bars, lead paragraph) -> one band per "## Heading" (serif heading, Sky rule, copy, split
+   masthead (fixed-height band, left-aligned title, notch) -> "In this section" dropdown (< 1000px) -> intro (breadcrumbs,
+   Anton accent heading with Sky marker bars, lead paragraph) -> the page photo -> one band per "## Heading" (serif heading, Sky rule, copy, split
    photo that alternates sides) -> closing navy button row. Blocks: richtext, image, features, points, steps, callout, stats,
    buttons, divider. src/admin/preview.js emits the same class names; keep the two in step.
    Breakpoints match the rest of the site: 600 / 800 / 1000 / 1200px. */
@@ -33,21 +33,15 @@ main:has(> .page) { padding-top: 0; }
 .page [data-reveal][data-reveal-pending] { opacity: 0; transform: translateY(100px); }
 
 /* ---- 1. masthead ------------------------------------------------------------------------------------ */
-.page-masthead { position: relative; z-index: 3; background: var(--c-bg-alt); padding-top: var(--page-top); }
-.page-masthead--plain { margin-bottom: 40px; }
-
-/* sub-nav row: the sibling pages of this menu section, desktop only (the dropdown below takes over on phones) */
-.page-subnav { display: none; }
-@media (min-width: 1000px) {
-  .page-subnav { display: block; margin: 0 0 44px; padding: 0 40px; }
-  .page-subnav ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; margin: 0; padding: 0; list-style: none; }
-  .page-subnav a {
-    display: block; padding: 4px 0; font: 400 12px/1.4 var(--f-sans); color: var(--c-text-2); text-decoration: none;
-    background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0 2px no-repeat; transition: background-size .3s ease, color .3s ease;
-  }
-  .page-subnav a:hover, .page-subnav a:focus-visible { color: var(--c-navy); background-size: 100% 2px; }
-  .page-subnav a[aria-current] { color: var(--c-navy); font-weight: 700; background-size: 100% 2px; }
+/* one fixed-height band on every page: --masthead-h below the header bar, the title sitting at its foot, the notch hanging below it
+   into the white body. A title that wraps grows upward inside the band; only a very long one makes it taller. */
+.page-masthead {
+  --masthead-h: 220px;
+  position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end;
+  box-sizing: border-box; min-height: calc(var(--page-top) + var(--masthead-h)); margin-bottom: 40px;
+  padding-top: calc(var(--page-top) + 20px); background: var(--c-bg-alt);
 }
+@media (min-width: 1000px) { .page-masthead { --masthead-h: 300px; } }
 
 .page-masthead__eyebrow {
   margin: 0 0 8px; padding: 0 20px; text-transform: uppercase; font: 700 12px/1.4 var(--f-sans); letter-spacing: .1em; color: var(--c-accent-700);
@@ -59,37 +53,21 @@ main:has(> .page) { padding-top: 0; }
 @media (max-width: 389.98px) { .page-masthead__title { font-size: 34px; line-height: 40.8px; } }
 @media (min-width: 1000px) { .page-masthead__title { max-width: 730px; padding: 0 20px 0 40px; font-size: 72px; line-height: 86.4px; } .page-masthead__eyebrow { padding-left: 40px; } }
 
-/* hero photo: cream above, white below the half-way line; on desktop a cream notch cuts the photo's top-left corner */
-.page-hero { position: relative; padding: 0 10px; }
-.page-hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: var(--c-white); }
-@media (min-width: 1000px) { .page-hero { padding: 0 20px; } }
-.page-hero__frame { position: relative; }
-.page-hero .tp { width: 100%; max-height: 600px; margin: 0; aspect-ratio: 4 / 3; background: var(--c-grey-1); border-radius: var(--radius, 20px) 0 0 0; }
-.page-hero .tp img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 800px) { .page-hero--wide .tp { aspect-ratio: var(--hero-ratio, 16 / 9); } }
-@media (min-width: 1000px) { .page-hero .tp { border-radius: 0; } }
-
-/* framed: a photo smaller than a banner sits at (at most) a third more than its real size instead of being blown up and going soft */
-.page-hero--framed .page-hero__frame { width: min(100%, var(--hero-max, 960px)); }
-.page-hero--framed .tp { aspect-ratio: var(--hero-ratio, 4 / 3); }
-@media (min-width: 1000px) { .page-hero--framed .page-hero__frame { margin-left: 20px; } }
-
-/* the notch: a cream tab with a rounded foot and two concave flares, built from radial gradients (no art needed).
-   Over the photo (desktop only) it hangs from the top edge; on a plain masthead it hangs below the band into the white body. */
-.page-hero__notch, .page-masthead__notch { position: absolute; z-index: 2; height: 40px; background: var(--c-bg-alt); border-radius: 0 0 20px 0; pointer-events: none; }
-.page-hero__notch::before, .page-hero__notch::after, .page-masthead__notch::before, .page-masthead__notch::after {
+/* the notch: a cream tab with a rounded foot and two concave flares, built from radial gradients (no art needed); it hangs below the
+   band into the white body */
+.page-masthead__notch {
+  position: absolute; z-index: 2; left: -20px; bottom: -40px; width: 100%; max-width: 730px; height: 40px;
+  background: var(--c-bg-alt); border-radius: 0 0 20px 0; pointer-events: none;
+}
+.page-masthead__notch::before, .page-masthead__notch::after {
   content: ""; position: absolute; width: 20px; height: 20px;
   background: radial-gradient(circle at 100% 100%, transparent 19.5px, var(--c-bg-alt) 20px);
 }
-.page-hero__notch::before, .page-masthead__notch::before { top: 0; right: -20px; }
-.page-hero__notch::after, .page-masthead__notch::after { bottom: -20px; left: 20px; }
-.page-hero__notch { display: none; top: 0; left: 0; width: 52.1428571429%; }
-.page-hero--framed .page-hero__notch { width: 62%; }
-@media (min-width: 1000px) { .page-hero__notch { display: block; } }
-.page-masthead__notch { left: -20px; bottom: -40px; width: 100%; max-width: 730px; }
+.page-masthead__notch::before { top: 0; right: -20px; }
+.page-masthead__notch::after { bottom: -20px; left: 20px; }
 @media (min-width: 1000px) { .page-masthead__notch { max-width: 760px; } }
 
-/* ---- "In this section" dropdown (< 1000px; the sub-nav row above takes over from 1000px) ---- */
+/* ---- "In this section" dropdown (< 1000px; desktop relies on the header menu and the breadcrumbs) ---- */
 .page-secnav { display: none; }
 @media (max-width: 999.98px) {
   .page-secnav { display: block; position: relative; z-index: 2; background: var(--c-white); padding: 20px 20px 0; }
@@ -151,6 +129,16 @@ main:has(> .page) { padding-top: 0; }
 @media (min-width: 1000px) { .page-lead--long p { font-size: 22px; line-height: 34px; } }
 .page-lead a { color: var(--c-navy); font-weight: 700; text-decoration: underline; text-decoration-color: var(--c-highlight); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .page-lead a:hover, .page-lead a:focus-visible { text-decoration-color: var(--c-accent); }
+
+/* ---- 2b. the page photo: content-width under the intro, its natural shape up to 640px tall. A photo under 1000px wide stops at a
+   third larger than its real size (--photo-max) so it stays sharp. ---- */
+.page-photo { padding: 8px 0 40px; }
+@media (min-width: 1000px) { .page-photo { padding: 16px 0 64px; } }
+.page-photo__frame {
+  width: min(100%, var(--photo-max, 100%)); max-height: 640px; margin: 0; overflow: hidden;
+  aspect-ratio: var(--photo-ratio, 16 / 9); background: var(--c-grey-1); border-radius: var(--radius, 20px);
+}
+.page-photo__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- 3. sections: one band per "## Heading" -------------------------------------------------------- */
 .page-section { position: relative; overflow: hidden; padding: 56px 0; background: var(--c-white); }

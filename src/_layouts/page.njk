@@ -1,48 +1,37 @@
 {#- The shared inner-page layout. Page anatomy, top to bottom (class prefix `page-`):
-      masthead   light band: sub-nav row (desktop), eyebrow, left-aligned title, then either the hero photo with its notch or a plain notch
-      section nav the mobile "In this section" dropdown (< 600px)
+      masthead   light band of a fixed height: eyebrow, left-aligned title at the bottom, the notch below it
+      section nav the "In this section" dropdown (< 1000px)
       intro      breadcrumbs, the lead as the Anton accent heading, the first paragraph as the lead paragraph, the rest of the opening copy
+      photo      the page photo (heroImage, else the first photo in the blocks), content-width
       sections   one per "## Heading": serif heading, Sky rule, copy; a photo makes it a split that alternates sides
       closing    the navy button row
     A page variant (the Phase B message pages) extends this file and overrides only the block it needs:
-      {% extends "./page.njk" %}  then  {% block intro %}...{% endblock %}  (blocks: masthead, intro, sections, closing)
+      {% extends "./page.njk" %}  then  {% block intro %}...{% endblock %}  (blocks: masthead, intro, photo, sections, closing)
     The block/section markup lives in src/_includes/page-blocks.njk so a variant can import the same macros. A page can also set
     `pageVariant` in its front matter (add it to FIELDS in src/inner-pages.11tydata.js): it only adds a `page--<variant>` class. -#}
 {% extends "./base.njk" %}
 {% from "page-blocks.njk" import renderBlock, renderSection, tables %}
 {% set pageTitle = title %}
 {% set nav = page.url | sectionNav(site.menu) %}
-{#- the eyebrow only shows when it adds something: the menu section is already in the breadcrumbs and the sub-nav -#}
+{#- the eyebrow only shows when it adds something: the menu section is already in the breadcrumbs -#}
 {% set eyebrowText = eyebrow if (eyebrow and not (nav and (eyebrow | lower | trim) == (nav.title | lower | trim))) else "" %}
 {% set closingLinks = (closing or settings.closing) | exceptPath(page.url) %}
 {% set sectioned = blocks | pageSections %}
 {% set heroPhoto = heroImage if (heroImage and heroImage.src) else sectioned.hero %}
 {% set photo = (heroPhoto.src | photoInfo) if heroPhoto else null %}
-{% if not heroPhoto %}{% set heroKind = "plain" %}{% elif photo and photo.w < 1000 %}{% set heroKind = "framed" %}{% else %}{% set heroKind = "wide" %}{% endif %}
-{% set framedW = ((photo.w * 1.3) | round) if photo else 960 %}
-{% set frameMax = framedW if framedW < 960 else 960 %}
+{#- a photo narrower than 1000px is shown at most a third larger than its real size, so it never goes soft -#}
+{% set photoMax = ((photo.w * 1.3) | round) if (photo and photo.w < 1000) else 0 %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
 {% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}" data-section="page" data-k="page-root">
 
-{% block masthead %}    <!-- 1. masthead: title band + hero photo / notch -->
-    <div class="page-masthead page-masthead--{{ "hero" if heroKind != "plain" else "plain" }}">
-{% if nav %}      <nav class="page-subnav" aria-label="{{ site.labels.inSection }}">
-        <ul>
-{% for link in nav.links %}          <li><a href="{{ link.path }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label | markdownInline | safe }}</a></li>
-{% endfor %}        </ul>
-      </nav>
-{% endif %}{% if eyebrowText %}      <p class="page-masthead__eyebrow">{{ eyebrowText | markdownInline | safe }}</p>
+{% block masthead %}    <!-- 1. masthead: a fixed-height title band with the notch; no photo (the page photo sits under the intro) -->
+    <div class="page-masthead">
+{% if eyebrowText %}      <p class="page-masthead__eyebrow">{{ eyebrowText | markdownInline | safe }}</p>
 {% endif %}      <h1 id="page-title" class="page-masthead__title animate-text">{{ pageTitle | markdownInline | safe }}</h1>
-{% if heroKind == "plain" %}      <span class="page-masthead__notch" aria-hidden="true"></span>
-{% else %}      <div class="page-hero page-hero--{{ heroKind }}">
-        <div class="page-hero__frame"{% if heroKind == "framed" %} style="--hero-max: {{ frameMax }}px"{% endif %}>
-          <span class="page-hero__notch" aria-hidden="true"></span>
-          <figure class="tp"{% if photo %} style="--hero-ratio: {{ photo.ratio if heroKind == "wide" else (photo.w / photo.h) }}"{% endif %}><img src="{{ heroPhoto.src }}" alt="{{ (heroPhoto.alt or heroPhoto.description) | escapeHtml | safe }}"{% if photo %} width="{{ photo.w }}" height="{{ photo.h }}"{% endif %}></figure>
-        </div>
-      </div>
-{% endif %}    </div>
+      <span class="page-masthead__notch" aria-hidden="true"></span>
+    </div>
 {% if nav %}
-    <!-- mobile "In this section" dropdown (< 600px) -->
+    <!-- "In this section" dropdown (< 1000px) -->
     <section class="page-secnav" data-section-subnav>
       <header><h2 class="page-secnav__title"><span class="inner"><span>{{ nav.title | markdownInline | safe }}</span><span aria-hidden="true">{{ nav.title | markdownInline | safe }}</span></span></h2><button class="page-secnav__toggle" type="button" aria-expanded="false" aria-controls="page-secnav-list" aria-label="{{ site.labels.inSection }}"></button></header>
       <nav id="page-secnav-list" class="page-secnav__list" aria-label="{{ site.labels.inSection }} (menu)">
@@ -80,6 +69,14 @@
 {% endif %}      </div>
     </section>
 {% endblock %}
+{% block photo %}{% if heroPhoto %}
+    <!-- 2b. the page photo: content-width, under the intro -->
+    <div class="page-photo">
+      <div class="page__wrap">
+        <figure class="tp page-photo__frame" data-reveal{% if photo %} style="--photo-ratio: {{ photo.w }} / {{ photo.h }};{% if photoMax %} --photo-max: {{ photoMax }}px;{% endif %}"{% endif %}><img src="{{ heroPhoto.src }}" alt="{{ (heroPhoto.alt or heroPhoto.description) | escapeHtml | safe }}"{% if photo %} width="{{ photo.w }}" height="{{ photo.h }}"{% endif %}></figure>
+      </div>
+    </div>
+{% endif %}{% endblock %}
 {% block sections %}
     <!-- 3. sections: one per "## Heading", tinted and white bands alternating -->
     <div class="page-sections">

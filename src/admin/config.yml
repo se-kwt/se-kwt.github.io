@@ -244,7 +244,7 @@ collections:
             name: heroImage
             widget: object
             required: false
-            hint: "The wide photo under the title. Leave empty to use the page's first photo, or a placeholder if it has none."
+            hint: "The wide photo under the intro text (the title band itself has no photo). Leave empty to use the page's first photo, or a placeholder if it has none."
             fields:
               - { label: Photo, name: src, widget: image, required: false }
               - { label: "Alt text", name: alt, widget: string, required: false }

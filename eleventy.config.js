@@ -144,8 +144,8 @@ export default function (eleventyConfig) {
     return "";
   });
 
-  // Inner pages: the pages of the menu section that links to `url`, for the masthead's desktop sub-nav row, the breadcrumbs and
-  // the mobile "In this section" dropdown. Returns { title, path, links: [{ label, path, parent, current }], current } or null
+  // Inner pages: the pages of the menu section that links to `url`, for the breadcrumbs and the "In this section" dropdown
+  // (under 1000px). Returns { title, path, links: [{ label, path, parent, current }], current } or null
   // when the page is not in the menu. Grouped links (Amenities > Sports) stay in the flat list, tagged with their `parent`.
   eleventyConfig.addFilter("sectionNav", (url, menu) => {
     const target = String(url || "").replace(/\/+$/, "");
@@ -215,7 +215,7 @@ export default function (eleventyConfig) {
   });
 
   // Inner pages: groups a page's flat `blocks` list into the sections of the Our Story layout.
-  //  - hero:     the first photo that has a real file, shown in the full-width frame under the title (removed from the flow)
+  //  - hero:     the first photo that has a real file, shown content-width under the intro (removed from the flow)
   //  - intro:    everything before the first "## Heading" text block (the lead-in copy)
   //  - sections: one per "## Heading" block, holding the blocks up to the next heading
   // A section that has a photo and nothing wide in it (cards, point lists, steps, fact tiles, buttons, tables) gets that photo as its `media`,
@@ -261,9 +261,9 @@ export default function (eleventyConfig) {
     return { hero, heroNote, intro, sections };
   });
 
-  // Pixel size of a photo under src/ (e.g. "/assets/photos/pages/x.jpg"), read from the file header. The title band uses it to
-  // decide how to show the photo: a wide, high-resolution banner runs edge to edge at its own proportions; a small photo is
-  // framed at (at most) a third larger than its real size instead of being stretched across the screen and going soft.
+  // Pixel size of a photo under src/ (e.g. "/assets/photos/pages/x.jpg"), read from the file header. The page photo (under the
+  // intro) uses it to keep the photo's own proportions and, for a small photo, to stop at a third larger than its real size
+  // instead of being stretched across the content width and going soft.
   // Returns { w, h, ratio } (ratio clamped to 2:1 - 3.75:1) or null when the file is missing or not a JPEG/PNG/WebP.
   const photoSizes = new Map();
   const readPhotoSize = (file) => {

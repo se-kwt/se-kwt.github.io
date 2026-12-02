@@ -228,17 +228,12 @@
     }
     var introRest = firstConsumed ? intro.blocks.slice(1) : intro.blocks;
     var hasBody = openingHtml.trim() || introRest.length || intro.media;
-    var notch = h("span", { className: heroPhoto ? "page-hero__notch" : "page-masthead__notch", "aria-hidden": "true" });
 
     return h("div", { className: "page", style: { "--page-top": "28px" } },
-      h("div", { className: "page-masthead page-masthead--" + (heroPhoto ? "hero" : "plain") },
+      h("div", { className: "page-masthead" },
         data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
         html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),
-        heroPhoto
-          ? h("div", { className: "page-hero page-hero--wide" },
-              h("div", { className: "page-hero__frame" }, notch,
-                h("figure", { className: "tp" }, h("img", { src: assetUrl(heroPhoto.src), alt: heroPhoto.alt || "" }))))
-          : notch),
+        h("span", { className: "page-masthead__notch", "aria-hidden": "true" })),
       data.pageVariant === "message" ? MessageIntro(data) : h("section", { className: "page-intro" },
         h("div", { className: "page__wrap" },
           data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
@@ -249,6 +244,9 @@
                 openingHtml.trim() ? html(wrapTables(openingHtml), "div") : null,
                 introRest.map(Block))),
             intro.media ? h("div", { className: "page-section__media" }, Block(intro.media, 0)) : null) : null)),
+      heroPhoto ? h("div", { className: "page-photo" },
+        h("div", { className: "page__wrap" },
+          h("figure", { className: "tp page-photo__frame" }, h("img", { src: assetUrl(heroPhoto.src), alt: heroPhoto.alt || "" })))) : null,
       h("div", { className: "page-sections" }, sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })),
       closing.length ? h("section", { className: "page-closing" + (sectioned.sections.length && sectioned.sections.length % 2 === 0 ? " page-closing--flush" : "") },
         h("div", { className: "page__wrap" },
