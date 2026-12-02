@@ -34,24 +34,26 @@ main:has(> .page) { padding-top: 0; }
 
 /* ---- 1. masthead ------------------------------------------------------------------------------------ */
 /* one fixed-height band on every page: --masthead-h below the header bar, the title sitting at its foot, the notch hanging below it
-   into the white body. A title that wraps grows upward inside the band; only a very long one makes it taller. */
+   into the white body. A title that wraps grows upward inside the band; only a very long one makes it taller.
+   --edge is the header bar's own side margin (header.css: 10px on the phone bar, 20px + 40px from 1000px up), so the title and the
+   logo share one left edge. */
 .page-masthead {
-  --masthead-h: 220px;
+  --masthead-h: 200px; --edge: 10px;
   position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end;
   box-sizing: border-box; min-height: calc(var(--page-top) + var(--masthead-h)); margin-bottom: 40px;
   padding-top: calc(var(--page-top) + 20px); background: var(--c-bg-alt);
 }
-@media (min-width: 1000px) { .page-masthead { --masthead-h: 300px; } }
+@media (min-width: 1000px) { .page-masthead { --edge: 60px; } }
 
 .page-masthead__eyebrow {
-  margin: 0 0 8px; padding: 0 20px; text-transform: uppercase; font: 700 12px/1.4 var(--f-sans); letter-spacing: .1em; color: var(--c-accent-700);
+  margin: 0 0 8px; padding: 0 var(--edge); text-transform: uppercase; font: 700 12px/1.4 var(--f-sans); letter-spacing: .1em; color: var(--c-accent-700);
 }
 .page-masthead__title {
-  position: relative; max-width: 1000px; margin: 0; padding: 0 20px 20px; text-wrap: balance;
-  font: 900 48px / 57.6px var(--f-sans); color: var(--c-navy);
+  position: relative; margin: 0; padding: 0 var(--edge) 20px; text-wrap: balance;
+  font: 900 clamp(34px, 9.5vw, 48px) / 1.2 var(--f-sans); color: var(--c-navy);
 }
-@media (max-width: 389.98px) { .page-masthead__title { font-size: 34px; line-height: 40.8px; } }
-@media (min-width: 1000px) { .page-masthead__title { max-width: 730px; padding: 0 20px 0 40px; font-size: 72px; line-height: 86.4px; } .page-masthead__eyebrow { padding-left: 40px; } }
+/* the size eases down as the window narrows so even the longest titles stay inside the one standard band */
+@media (min-width: 1000px) { .page-masthead__title { padding-right: var(--edge); font-size: clamp(50px, 5vw, 72px); } }
 
 /* the notch: a cream tab with a rounded foot and two concave flares, built from radial gradients (no art needed); it hangs below the
    band into the white body */
