@@ -1,54 +1,96 @@
+{#- The shared inner-page layout. Page anatomy, top to bottom (class prefix `page-`):
+      masthead   light band of a fixed height: eyebrow, left-aligned title at the bottom, the notch below it
+      section nav the "In this section" dropdown (< 1000px)
+      intro      breadcrumbs, the lead as the Anton accent heading, the first paragraph as the lead paragraph, the rest of the opening copy
+      photo      the page photo (heroImage, else the first photo in the blocks), content-width
+      sections   one per "## Heading": serif heading, Sky rule, copy; a photo makes it a split that alternates sides
+      closing    the navy button row
+    A page variant (the Phase B message pages) extends this file and overrides only the block it needs:
+      {% extends "./page.njk" %}  then  {% block intro %}...{% endblock %}  (blocks: masthead, intro, photo, sections, closing)
+    The block/section markup lives in src/_includes/page-blocks.njk so a variant can import the same macros. A page can also set
+    `pageVariant` in its front matter (add it to FIELDS in src/inner-pages.11tydata.js): it only adds a `page--<variant>` class. -#}
 {% extends "./base.njk" %}
+{% from "page-blocks.njk" import renderBlock, renderSection, tables %}
 {% set pageTitle = title %}
-{% set eyebrowText = eyebrow or (page.url | menuSection(site.menu)) %}
+{% set nav = page.url | sectionNav(site.menu) %}
+{#- the eyebrow only shows when it adds something: the menu section is already in the breadcrumbs -#}
+{% set eyebrowText = eyebrow if (eyebrow and not (nav and (eyebrow | lower | trim) == (nav.title | lower | trim))) else "" %}
 {% set closingLinks = (closing or settings.closing) | exceptPath(page.url) %}
 {% set sectioned = blocks | pageSections %}
 {% set heroPhoto = heroImage if (heroImage and heroImage.src) else sectioned.hero %}
+{% set photo = (heroPhoto.src | photoInfo) if heroPhoto else null %}
+{#- a photo narrower than 1000px is shown at most a third larger than its real size, so it never goes soft -#}
+{% set photoMax = ((photo.w * 1.3) | round) if (photo and photo.w < 1000) else 0 %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
-{% macro renderBlock(block) %}{% if block.type == "richtext" %}{% if block.raw %}{{ block.body | replace("<table", '<div class="page-table"><table') | replace("</table>", "</table></div>") | safe }}{% else %}{{ block.body | markdown | replace("<table", '<div class="page-table"><table') | replace("</table>", "</table></div>") | safe }}{% endif %}{% elif block.type == "image" %}{% if block.src %}<figure class="tp"><img src="{{ block.src }}" alt="{{ block.description | escapeHtml | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo><span class="sr">{{ block.description | safe }}</span></figure>{% endif %}{% elif block.type == "features" %}<ul class="page-features">{% for item in block.items %}<li class="page-features__item"><h3>{{ item.heading | safe }}</h3><p>{{ item.text | safe }}</p></li>{% endfor %}</ul>{% elif block.type == "points" %}<ul class="page-points">{% for item in block.items %}<li class="page-points__item">{{ item | markdownInline | safe }}</li>{% endfor %}</ul>{% endif %}
-{% endmacro %}
-{% macro renderSection(sec, cls, leadText) %}
-    <section class="page-section {{ cls }}"{% if sec.heading %} aria-label="{{ sec.heading | escapeHtml | safe }}"{% endif %}>
-      <svg class="page-section__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>
-      <div class="page__wrap page-section__grid{% if sec.media %} page-section__grid--media{% endif %}">
-        <div class="page-section__copy page-content">
-{% if leadText %}          <p class="page-section__statement">{{ leadText | markdownInline | safe }}</p>
-{% endif %}{% if sec.heading %}          <h2 class="page-section__heading">{{ sec.heading | markdownInline | safe }}</h2>
-{% endif %}{% for b in sec.blocks %}          {{ renderBlock(b) }}
-{% endfor %}        </div>
-{% if sec.media %}        <div class="page-section__media">{{ renderBlock(sec.media) }}</div>
-{% endif %}      </div>
-    </section>
-{% endmacro %}
-{% block content %}  <!-- build:page --><div class="page" data-section="page" data-k="page-root">
+{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}" data-section="page" data-k="page-root">
 
-    <!-- 1. title band + full-bleed photo -->
-    <section class="page-hero" aria-labelledby="page-hero-title">
-{% if eyebrowText %}      <p class="page-hero__eyebrow">{{ eyebrowText | markdownInline | safe }}</p>
-{% endif %}      <h1 id="page-hero-title" class="page-hero__title">{{ pageTitle | markdownInline | safe }}</h1>
-      <div class="page-hero__frame">
-        <span class="page-hero__notch" aria-hidden="true"></span>
-{% if heroPhoto %}        <figure class="tp"><img src="{{ heroPhoto.src }}" alt="{{ (heroPhoto.alt or heroPhoto.description) | escapeHtml | safe }}"></figure>
-{% else %}        <figure class="tp" data-temp-photo>
-          <span class="sr">Placeholder — a photo for {{ pageTitle | striptags | safe }} is not yet in place</span>
-        </figure>
-{% endif %}      </div>
+{% block masthead %}    <!-- 1. masthead: a fixed-height title band with the notch; no photo (the page photo sits under the intro) -->
+    <div class="page-masthead">
+{% if eyebrowText %}      <p class="page-masthead__eyebrow">{{ eyebrowText | markdownInline | safe }}</p>
+{% endif %}      <h1 id="page-title" class="page-masthead__title animate-text">{{ pageTitle | markdownInline | safe }}</h1>
+      <span class="page-masthead__notch" aria-hidden="true"></span>
+    </div>
+{% if nav %}
+    <!-- "In this section" dropdown (< 1000px) -->
+    <section class="page-secnav" data-section-subnav>
+      <header><h2 class="page-secnav__title"><span class="inner"><span>{{ nav.title | markdownInline | safe }}</span><span aria-hidden="true">{{ nav.title | markdownInline | safe }}</span></span></h2><button class="page-secnav__toggle" type="button" aria-expanded="false" aria-controls="page-secnav-list" aria-label="{{ site.labels.inSection }}"></button></header>
+      <nav id="page-secnav-list" class="page-secnav__list" aria-label="{{ site.labels.inSection }} (menu)">
+        <ul>
+{% for link in nav.links %}          <li{% if link.current %} class="is-current"{% endif %}><a href="{{ link.path }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label | markdownInline | safe }}</a></li>
+{% endfor %}        </ul>
+      </nav>
     </section>
-
-    <!-- 2. lead statement + intro copy -->
-{% if lead or sectioned.intro.blocks.length or sectioned.intro.media %}{{ renderSection(sectioned.intro, "page-section--intro", lead) }}{% endif %}
-    <!-- 3. alternating sections -->
-    <div class="page-sections">
-{% for sec in sectioned.sections %}{{ renderSection(sec, "page-section--flip" if loop.index % 2 == 0 else "") }}{% endfor %}    </div>
-{% if closingLinks.length %}
-    <!-- 4. closing destination bars -->
-    <section class="page-closing" aria-label="Keep exploring AIIS">
+{% endif %}{% endblock %}
+{% block intro %}
+    <!-- 2. intro: breadcrumbs, accent heading, lead paragraph, opening copy -->
+{% set introBlocks = sectioned.intro.blocks %}
+{% set leadHtml = "" %}{% set openingHtml = "" %}{% set firstConsumed = false %}
+{% if introBlocks.length and introBlocks[0].type == "richtext" %}{% set rendered = introBlocks[0].body if introBlocks[0].raw else (introBlocks[0].body | markdown) %}{% set parts = rendered | splitLead %}{% set leadHtml = parts.lead %}{% set openingHtml = parts.rest %}{% set firstConsumed = true %}{% endif %}
+    <section class="page-intro" aria-label="Introduction">
       <div class="page__wrap">
-        <ul class="page-closing__list">
-{% for link in closingLinks %}          <li><a class="page-closing__link" href="{{ link.path }}">{{ link.label | markdownInline | safe }}</a></li>
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% if nav.current.parent %}            <li><span>{{ nav.current.parent }}</span></li>
+{% endif %}{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+{% if lead %}        <h2 class="page-intro__heading animate-text">{{ lead | accentHeading | safe }}</h2>
+{% endif %}{% if leadHtml %}        <div class="page-lead{% if (leadHtml | striptags | length) > 240 %} page-lead--long{% endif %}" data-reveal>{{ leadHtml | safe }}</div>
+{% endif %}{% if (openingHtml | trim) or introBlocks.length > 1 or (introBlocks.length and not firstConsumed) or sectioned.intro.media %}        <div class="page-section__grid{% if sectioned.intro.media %} page-section__grid--media{% endif %} page-intro__body">
+          <div class="page-section__copy" data-reveal data-reveal-delay="50"><div class="page-content">
+{% if firstConsumed %}{% if openingHtml | trim %}            {{ tables(openingHtml) }}
+{% endif %}{% for b in introBlocks %}{% if not loop.first %}            {{ renderBlock(b) }}
+{% endif %}{% endfor %}{% else %}{% for b in introBlocks %}            {{ renderBlock(b) }}
+{% endfor %}{% endif %}          </div></div>
+{% if sectioned.intro.media %}          <div class="page-section__media" data-reveal data-reveal-delay="400">{{ renderBlock(sectioned.intro.media) }}</div>
+{% endif %}        </div>
+{% endif %}      </div>
+    </section>
+{% endblock %}
+{% block photo %}{% if heroPhoto %}
+    <!-- 2b. the page photo: content-width, under the intro -->
+    <div class="page-photo">
+      <div class="page__wrap">
+        <figure class="tp page-photo__frame" data-reveal{% if photo %} style="--photo-ratio: {{ photo.w }} / {{ photo.h }};{% if photoMax %} --photo-max: {{ photoMax }}px;{% endif %}"{% endif %}><img src="{{ heroPhoto.src }}" alt="{{ (heroPhoto.alt or heroPhoto.description) | escapeHtml | safe }}"{% if photo %} width="{{ photo.w }}" height="{{ photo.h }}"{% endif %}></figure>
+      </div>
+    </div>
+{% endif %}{% endblock %}
+{% block sections %}
+    <!-- 3. sections: one per "## Heading", tinted and white bands alternating -->
+    <div class="page-sections">
+{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}    </div>
+{% endblock %}
+{% block closing %}{% if closingLinks.length %}
+    <!-- 4. closing: the navy button row -->
+    <section class="page-closing{% if sectioned.sections.length and sectioned.sections.length % 2 == 0 %} page-closing--flush{% endif %}" aria-label="Keep exploring AIIS">
+      <div class="page__wrap">
+        <ul class="page-buttons" data-reveal>
+{% for link in closingLinks %}          <li><a class="page-btn" href="{{ link.path }}">{{ link.label | markdownInline | safe }}</a></li>
 {% endfor %}        </ul>
       </div>
     </section>
-{% endif %}
+{% endif %}{% endblock %}
   </div><!-- /build:page -->
 {% endblock %}

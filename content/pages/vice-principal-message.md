@@ -1,12 +1,13 @@
 ---
 title: "Vice Principal's Message"
+pageVariant: message
+portrait:
+  src: /assets/photos/pages/vice-principal-message.png
+  alt: "Portrait of the AIIS Vice Principal, Husena Khedawala"
 headIntroComment: false
 headSafetyNetsComment: false
 headTestHarnessComment: false
 blocks:
-  - type: image
-    description: "Portrait of the AIIS Vice Principal, Husena Khedawala"
-    src: /assets/photos/pages/vice-principal-message.png
   - type: richtext
     body: "School life is made up of small, everyday moments &mdash; a question asked, a doubt cleared, a quiet success celebrated. Over time those moments add up to the lessons that shape the path each child walks, and that belief has guided my whole career in education."
   - type: richtext

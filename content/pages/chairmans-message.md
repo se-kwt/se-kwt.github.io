@@ -1,5 +1,9 @@
 ---
 title: "Chairman's Message"
+pageVariant: message
+portrait:
+  src: /assets/photos/pages/chairmans-message.jpg
+  alt: "Portrait of the AIIS Chairman, K. O. Mathew"
 blocks:
   - type: richtext
     body: "Dear Parents,"

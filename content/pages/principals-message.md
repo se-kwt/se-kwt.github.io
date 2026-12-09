@@ -1,9 +1,10 @@
 ---
 title: "Principal's Message"
+pageVariant: message
+portrait:
+  src: /assets/photos/pages/principals-message.jpg
+  alt: "Portrait of the AIIS Principal, Dr. Geetika Ahuja"
 blocks:
-  - type: image
-    description: "Portrait of the AIIS Principal, Dr. Geetika Ahuja"
-    src: /assets/photos/pages/principals-message.jpg
   - type: richtext
     body: "<em>&ldquo;Every child carries the potential to light up the world.&rdquo;</em>"
   - type: richtext

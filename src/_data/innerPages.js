@@ -1,0 +1,19 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+
+// Every inner page, read fresh from `content/pages/*.md` on each build (Eleventy
+// re-evaluates data files on every rebuild, so `npm run dev` picks up edits).
+// `src/inner-pages.njk` paginates over this list, one output page per entry.
+// Each entry is the page's front matter plus `slug` (the filename without ".md").
+const PAGES_DIR = "content/pages";
+
+export default () =>
+  fs
+    .readdirSync(PAGES_DIR)
+    .filter((filename) => filename.endsWith(".md"))
+    .sort()
+    .map((filename) => {
+      const { data } = matter(fs.readFileSync(path.join(PAGES_DIR, filename), "utf8"));
+      return { ...data, slug: filename.slice(0, -".md".length) };
+    });

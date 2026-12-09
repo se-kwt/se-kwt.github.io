@@ -1,12 +1,15 @@
 {
   "_source": "AIIS Website Sitemap, August 2026 (owner's document), navigation list supplied by the owner in November 2026. Labels and root-relative paths are used verbatim; the site is expected to live at aiiskwt.com. A link with a `parent` sits in that section's nested submenu (Sports, under AMENITIES). Corrected 2026-11-21 during Task 7: the owner's sitemap modeled Community as a `group` nested under ABOUT US, but the live baseline (git tag baseline-static-site) renders COMMUNITY as its own independent top-level nav section with no nested relationship to ABOUT US — this file now matches the live baseline structure, which is what this migration must reproduce byte-for-byte; the labels/paths themselves are unchanged from the owner's document.",
   "menu": [
-    { "title": "ABOUT US", "path": "/chairmans-message", "links": [
+    { "title": "ABOUT US", "path": "/our-story", "links": [
       { "label": "Our Story", "path": "/our-story" },
+      { "label": "Our History", "path": "/our-history" },
       { "label": "Chairman's Message", "path": "/chairmans-message" },
       { "label": "Principal's Message", "path": "/principals-message" },
       { "label": "Vision and Mission", "path": "/vision-mission" },
-      { "label": "Vice Principal's Message", "path": "/vice-principal-message" } ] },
+      { "label": "Vice Principal's Message", "path": "/vice-principal-message" },
+      { "label": "Our Team", "path": "/our-team" },
+      { "label": "Our Campus", "path": "/our-campus" } ] },
     { "title": "ACADEMICS", "path": "/kindergarten-school", "links": [
       { "label": "Kindergarten", "path": "/kindergarten-school" },
       { "label": "Primary School", "path": "/primary-school" },
@@ -15,10 +18,15 @@
       { "label": "Curriculum", "path": "/curriculum-choices" },
       { "label": "Weekly Test", "path": "/weekly-test-curriculum" },
       { "label": "Subject Enrichment Activities", "path": "/subject-enrichment-activities" },
-      { "label": "IGCSE", "path": "/best-igcse-cambridge-school-in-kuwait" } ] },
+      { "label": "IGCSE", "path": "/best-igcse-cambridge-school-in-kuwait" },
+      { "label": "Outcomes", "path": "/outcomes" } ] },
     { "title": "ADMISSIONS", "path": "/fees-schedules", "links": [
       { "label": "Fees & Schedules", "path": "/fees-schedules" },
-      { "label": "Admission Process", "path": "/admission-process" } ] },
+      { "label": "Admission Process", "path": "/admission-process" },
+      { "label": "Admission Enquiry", "path": "/inquire" },
+      { "label": "Visit the Campus", "path": "/visit-campus" },
+      { "label": "How to Apply", "path": "/how-to-apply" },
+      { "label": "Admissions Events", "path": "/admissions-events" } ] },
     { "title": "SCHOOL LIFE", "path": "/clubs", "links": [
       { "label": "Clubs", "path": "/clubs" },
       { "label": "Student Article / Magazine", "path": "/student-article-magazine" },
@@ -29,6 +37,8 @@
       { "label": "Assembly", "path": "/assembly" },
       { "label": "School Timings", "path": "/aspire-indian-international-school-timings" },
       { "label": "Special Assemblies", "path": "/special-assemblies" },
+      { "label": "Parent Life", "path": "/parent-life" },
+      { "label": "School Calendar", "path": "/calendar" },
       { "label": "School Anthem", "path": "/school-anthem" } ] },
     { "title": "AMENITIES", "path": "/classrooms", "links": [
       { "label": "Classrooms", "path": "/classrooms" },
@@ -46,19 +56,19 @@
       { "label": "CSR Reports", "path": "/csr-reports" },
       { "label": "Mandatory Public Disclosure", "path": "/mandatory-public-disclosure" } ] }
   ],
-  "quickLinks": { "title": "QUICK LINKS", "path": "/form/aiis-online-admissions", "links": [
-    { "label": "Admission Enquiry", "path": "/form/aiis-online-admissions" },
+  "quickLinks": { "title": "QUICK LINKS", "path": "/inquire", "links": [
+    { "label": "Admission Enquiry", "path": "/inquire" },
     { "label": "Online Registration", "path": "https://aiis.schoolmanageronline.com", "external": true },
-    { "label": "Career", "path": "/aiis-career-new" },
-    { "label": "Contact Us", "path": "/form/contact-the-best-indian-school-in-kuwait" },
+    { "label": "Career", "path": "/careers" },
+    { "label": "Contact Us", "path": "/contact" },
     { "label": "Gallery", "path": "/web/gallery" } ] },
   "newsCards": { "label": "News and Events", "path": "/news-events" },
   "footer": [
     { "label": "Admission Process", "path": "/admission-process" },
     { "label": "Fee Structure", "path": "/fees-schedules" },
-    { "label": "Weekly Test", "path": "/weekly-test" },
-    { "label": "Careers", "path": "/career-opportunities-at-aiis-kuwait" },
-    { "label": "Contact Us", "path": "/form/contact-the-best-indian-school-in-kuwait" },
+    { "label": "Weekly Test", "path": "/weekly-test-curriculum" },
+    { "label": "Careers", "path": "/careers" },
+    { "label": "Contact Us", "path": "/contact" },
     { "label": "Calendar", "path": "/calendar" }
   ],
   "divisions": [

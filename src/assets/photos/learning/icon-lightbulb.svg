@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <rect width="360" height="360" fill="#fff"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(0 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(15 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(30 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(45 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(60 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(75 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(90 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(105 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(120 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(135 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(150 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(165 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(180 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(195 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(210 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(225 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(240 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(255 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(270 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(285 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(300 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(315 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(330 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <ellipse cx="180" cy="180" rx="150" ry="62" transform="rotate(345 180 180)" fill="none" stroke="#5CB9EB" stroke-width="1.1" opacity=".55"/>
+  <g fill="none" stroke="#2C2B7A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 98c-37 0-64 28-64 62 0 24 12 38 24 52 8 9 12 18 12 30h56c0-12 4-21 12-30 12-14 24-28 24-52 0-34-27-62-64-62z" fill="#fff"/>
+    <path d="M154 260h52M158 280h44M168 299h24"/>
+    <path d="M180 64v-18M118 86l-12-13M242 86l12-13M88 148H70M272 148h18" stroke="#FF6600"/>
+  </g>
+</svg>
