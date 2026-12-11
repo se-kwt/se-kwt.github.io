@@ -122,7 +122,6 @@
                 <h3 class="flipcard__head"><strong class="flipcard__verb">{{ amp(card.verb) }}</strong> <span class="flipcard__grades">{{ amp(card.grades) }}</span></h3>
                 <div class="flipcard__more"><p class="flipcard__school">{{ amp(card.school) }}</p></div>
               </header>
-              <span class="flipcard__corner" data-k="divisions-card1-corner" aria-hidden="true"></span>
               <button class="flipcard__btn" type="button" data-flip-toggle aria-expanded="false" aria-controls="division{{ loop.index }}-back"><span class="sr">Read more: {{ amp(card.verb) }}, {{ amp(card.grades) }}</span></button>
               <span class="plus" data-k="divisions-card1-toggle" aria-hidden="true"><span></span></span>
             </div>
@@ -133,7 +132,6 @@
                 <p class="flipcard__school">{{ amp(card.school) }}</p>
                 <p class="flipcard__text"><span class="flipcard__lead">{{ amp(card.lead) }}</span>{{ amp(card.trail) }}</p>
               </div>
-              <span class="flipcard__corner" aria-hidden="true"></span>
               <button class="flipcard__btn" type="button" data-flip-toggle aria-expanded="false" aria-controls="division{{ loop.index }}-back"><span class="sr">Close: {{ amp(card.verb) }}, {{ amp(card.grades) }}</span></button>
               <span class="plus" aria-hidden="true"><span></span></span>
             </div>
