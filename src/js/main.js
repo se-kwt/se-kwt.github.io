@@ -7,6 +7,7 @@ import * as hero from './hero.js';
 import * as news from './news.js';
 import * as animateText from './animate-text.js';
 import * as parallax from './parallax.js';
+import * as colorLens from './color-lens.js';
 import * as flipCards from './flip-cards.js';
 import * as reveals from './reveals.js';
 import * as learning from './learning.js';
@@ -27,6 +28,7 @@ runModules([
   news,
   animateText,
   parallax,
+  colorLens,
   flipCards,
   reveals,
   learning,
