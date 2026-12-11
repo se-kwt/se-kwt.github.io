@@ -1,4 +1,4 @@
-/* Teachers: Fraunces statement with the crest icon, a centred, looping 7-card video carousel (Slick-style: 410 x 560 cards on a 440 px pitch,
+/* Teachers: Montserrat statement with the crest icon, a centred, looping 7-card video carousel (Slick-style: 410 x 560 cards on a 440 px pitch,
    313 x 420 below 1000 px, neighbours peek in at both sides), pager + arrows, Orange line art.
    Geometry from the reference measurements; motion from the reference measurements item 8 (track transition 500 ms ease). */
 .teachers {
@@ -17,7 +17,7 @@
 }
 
 /* statement */
-.teachers__heading { margin: 0 40px 40px; font: 700 34px/40.8px var(--f-serif); color: var(--c-navy); }
+.teachers__heading { margin: 0 40px 40px; font: 700 34px/40.8px var(--f-heading); color: var(--c-navy); }
 .teachers__heading .word { display: inline-block; position: relative; transform-origin: 0% 100%; }
 .teachers__icon { display: block; width: 81px; height: 50px; object-fit: contain; object-position: center; }
 @media (min-width: 1000px) {
@@ -84,7 +84,7 @@
 /* pager and arrows */
 .teachers__controls { position: relative; z-index: 2; padding-top: 30px; text-align: center; }
 .teachers__paging { display: block; font: 400 14px/21px var(--f-sans); color: var(--c-text); }
-.teachers__cur, .teachers__tot { font: 700 18px/21.6px var(--f-serif); color: var(--c-navy); }
+.teachers__cur, .teachers__tot { font: 700 18px/21.6px var(--f-heading); color: var(--c-navy); }
 .teachers__tot { font-size: 14px; }
 .teachers__sep { display: inline-block; width: 40px; text-align: center; color: var(--c-text-2); font: 400 14px/21px var(--f-sans); }
 .teachers__arrows { display: flex; justify-content: center; align-items: center; margin-top: 10px; }

@@ -23,7 +23,7 @@
 @media (min-width: 1200px) { .divisions__heading { font-size: 120px; } }
 .divisions__heading em {
   display: block; color: var(--c-navy);
-  font: 700 20px/120% var(--f-sans); font-style: normal;
+  font: 700 20px/120% var(--f-heading); font-style: normal;
 }
 @media (min-width: 800px) { .divisions__heading em { font-size: 26px; } }
 @media (min-width: 1200px) { .divisions__heading em { font-size: 32px; } }
@@ -90,7 +90,7 @@
 
 .flipcard__head {
   margin: 0 0 10px; color: var(--c-accent);
-  font: 700 20px/140% var(--f-serif); font-style: normal; text-transform: none;
+  font: 700 20px/140% var(--f-heading); font-style: normal; text-transform: none;
 }
 @media (min-width: 800px) { .flipcard__head { font-size: 30px; } }
 @media (min-width: 900px) { .flipcard__head { font-size: 20px; } }

@@ -326,7 +326,7 @@
 
   // ---- registration --------------------------------------------------------
 
-  CMS.registerPreviewStyle("https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Geologica:wght@100..900&display=swap");
+  CMS.registerPreviewStyle("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@100..900&family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap");
   ["tokens", "base", "page"].forEach(function (name) { CMS.registerPreviewStyle("/css/" + name + ".css"); });
   CMS.registerPreviewStyle("/admin/preview.css");
 

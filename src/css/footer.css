@@ -31,7 +31,7 @@
 @media (max-width: 799px) { .footer__campus { text-align: center; } }
 @media (min-width: 1000px) { .footer__campus { padding: 20px 0 20px 20px; } }
 .footer__name {
-  position: relative; z-index: 0; display: inline; margin-bottom: 5px; font: 700 20px/140% var(--f-serif); color: var(--c-navy);
+  position: relative; z-index: 0; display: inline; margin-bottom: 5px; font: 700 20px/140% var(--f-heading); color: var(--c-navy);
   background: linear-gradient(to right, transparent 50%, var(--c-highlight) 50%); background-origin: 0; background-size: 200% 40%;
   background-repeat: repeat-x; background-position: -100% 100%;
 }

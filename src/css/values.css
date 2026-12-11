@@ -38,7 +38,7 @@
 /* "YOU CAN SHINE." is 5.66 em wide at 120 px (words 5.19 em + two spaces set at the h2's size), wider than the reference's 4.93 em box (its own last line is shorter): the Anton words are set
    smaller to fit it, as on the hero and learning titles; the h2 keeps the reference's size, line-height and box */
 .values-intro h2 > .word { vertical-align: top; font-size: min(1em, calc((100vw - 40px) / 5.85)); }
-.values-intro h2 em { display: block; font: 700 20px/24px var(--f-sans); font-style: normal; color: var(--c-navy); }
+.values-intro h2 em { display: block; font: 700 20px/24px var(--f-heading); font-style: normal; color: var(--c-navy); }
 @media (min-width: 800px) {
   .values-intro h2 { font-size: 100px; line-height: 120px; }
   .values-intro h2 em { font-size: 26px; line-height: 31.2px; }

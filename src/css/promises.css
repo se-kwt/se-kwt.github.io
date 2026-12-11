@@ -1,4 +1,4 @@
-/* Promise rows: lead-in, Fraunces statement with Sky marker, inset photo, cut-out figure, ring of lines around it.
+/* Promise rows: lead-in, Montserrat statement with Sky marker, inset photo, cut-out figure, ring of lines around it.
    Geometry from the reference measurements plus the breakpoints the reference uses (800 / 1000 / 1200 / 1400 / 1440 px);
    motion from the reference measurements item 5. Colours: Navy text, Sky marker and line art. */
 .promises { margin-top: 40px; padding-top: 30px; } /* the gap below the news strip: 40 px, 68 px from 800 px, 80 px from 1000 px */
@@ -56,7 +56,7 @@
 .promise__media { display: contents; }
 .promise__title {
   grid-area: title; margin: 0 20px 40px;
-  font: 700 34px/120% var(--f-serif); color: var(--c-navy);
+  font: 700 34px/120% var(--f-heading); color: var(--c-navy);
 }
 .promise__spacer { display: inline-block; width: 50px; } /* first-line indent below 1000 px, as on the reference */
 @media (min-width: 1000px) { .promise__spacer { display: none; } }

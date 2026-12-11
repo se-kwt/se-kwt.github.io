@@ -22,7 +22,7 @@
 @media (min-width: 800px) { .closing h2 { font-size: 160px; } }
 @media (min-width: 1200px) { .closing h2 { font-size: 200px; } }
 .closing h2 .word { display: block; position: relative; transform-origin: 0% 100%; }
-.closing h2 em { display: block; margin-bottom: 30px; font: 700 20px/100% var(--f-sans); font-style: normal; color: var(--c-white); }
+.closing h2 em { display: block; margin-bottom: 30px; font: 700 20px/100% var(--f-heading); font-style: normal; color: var(--c-white); }
 .closing h2 em .word { display: inline-block; }
 @media (min-width: 800px) { .closing h2 em { font-size: 26px; } }
 @media (min-width: 1200px) { .closing h2 em { font-size: 32px; } }

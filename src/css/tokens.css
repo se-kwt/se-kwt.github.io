@@ -1,4 +1,4 @@
-/* Colour values are the official AIIS brand values (brand guidelines v2.0, Aug 2026, pp. 11-14), listed in tools/brand-palette.json; fonts are the reference families. */
+/* Colour values are the official AIIS brand values (brand guidelines v2.0, Aug 2026, pp. 11-14), listed in tools/brand-palette.json; fonts are Montserrat and Inter from the same guidelines (p. 6), with Anton kept for the big capital titles. */
 :root {
   --c-navy: #2C2B7A;
   --c-navy-800: #1A1947;   /* Navy 800: large dark bands, photo overlays */
@@ -15,6 +15,6 @@
   --c-white: #FFFFFF;
 
   --f-display: "Anton", Impact, "Arial Narrow", sans-serif;
-  --f-serif: "Fraunces", Georgia, serif;
-  --f-sans: "Geologica", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-heading: "Montserrat", Arial, sans-serif;   /* brand primary: headings and key messages */
+  --f-sans: "Inter", Arial, sans-serif;           /* brand secondary: body text and interface */
 }

@@ -19,7 +19,7 @@
 
 /* statement */
 .learning__intro { position: relative; z-index: 100; max-width: 293px; margin: 0 auto 20px; text-align: center; }
-.learning__statement { margin: 0; font: 700 34px/40.8px var(--f-serif); color: var(--c-navy); position: relative; }
+.learning__statement { margin: 0; font: 700 34px/40.8px var(--f-heading); color: var(--c-navy); position: relative; }
 .learning__spacer { display: none; }
 .learning__statement .word { display: inline-block; position: relative; transform-origin: 0% 100%; }
 @media (min-width: 1000px) {
@@ -36,7 +36,7 @@
   font: 400 60px/60px var(--f-display); text-transform: uppercase; text-align: center; color: var(--c-navy);
 }
 .learning__title .word { display: inline-block; position: relative; transform-origin: 0% 100%; }
-.learning__title em { display: block; font: 700 20px/24px var(--f-sans); text-transform: uppercase; }
+.learning__title em { display: block; font: 700 20px/24px var(--f-heading); text-transform: uppercase; }
 /* inverse-corner fillers where the title box meets the video */
 .learning__title h2::before, .learning__title h2::after {
   content: ""; position: absolute; display: block; width: 20px; height: 20px;
