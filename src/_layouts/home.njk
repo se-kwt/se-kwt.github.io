@@ -1,5 +1,6 @@
 {% extends "./base.njk" %}
-{% set styles = ["tokens", "base", "header", "intro", "hero", "news", "promises", "divisions", "learning", "teachers", "values", "closing", "footer", "video-modal"] %}
+{% set styles = ["tokens", "base", "header", "intro", "hero", "news", "shapes", "promises", "divisions", "learning", "teachers", "values", "closing", "footer", "video-modal"] %}
+{% from "shapes.njk" import shape %}
 {% block content %}{% macro amp(s) %}{{ s | escape | replace("&#39;", "'") | safe }}{% endmacro %}    <section class="hero" data-section="hero" data-k="hero-root">
       <div class="hero__band" aria-hidden="true"></div>
       <div class="hero__intro">
@@ -142,9 +143,8 @@
       </div>
     </section>
     <section class="learning" data-section="learning" data-k="learning-root">
-      <span class="learning__lines learning__lines--top" data-k="learning-lines-top" aria-hidden="true"></span>
-      <span class="learning__lines learning__lines--bottom" data-k="learning-lines-bottom" aria-hidden="true"></span>
       <div class="learning__wrap">
+        {{ shape("cluster", class="learning__shapes") }}
         <div class="learning__intro">
           <h2 class="learning__statement animate-text" data-k="learning-heading"><span class="learning__spacer" aria-hidden="true"></span>{{ homepage.learning.heading | hl(homepage.learning.headingDataK) | safe }}</h2>
         </div>

@@ -29,24 +29,18 @@
 @media (min-width: 1200px) { .divisions__heading em { font-size: 32px; } }
 .divisions__heading .word { display: inline-block; transform-origin: 0% 100%; }
 
-/* ---- stage: faint grid and soft brand tints behind a three-column grid ---- */
+/* ---- stage: faint grid behind a three-column grid ---- */
 .divisions__stage { position: relative; z-index: 0; }
-.divisions__lines {
-  position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 40% 45% at 8% 20%, color-mix(in srgb, var(--c-highlight) 12%, transparent), transparent 100%),
-    radial-gradient(ellipse 40% 45% at 92% 80%, color-mix(in srgb, var(--c-accent) 7%, transparent), transparent 100%);
-}
 /* the grid fades out at the top and bottom so it has no hard edge against the neighbouring sections */
-.divisions__lines::before {
-  --line: color-mix(in srgb, var(--c-navy) 7%, transparent);
-  content: ""; position: absolute; inset: 0;
+.divisions__lines {
+  --line: color-mix(in srgb, var(--c-navy) 5%, transparent);
+  position: absolute; z-index: -1; inset: 0; pointer-events: none;
   background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 48px 48px; background-position: 50% 0;
+  background-size: 28px 28px; background-position: 50% 0;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
 }
-@media (max-width: 799px) { .divisions__lines::before { background-size: 32px 32px; } }
+@media (max-width: 799px) { .divisions__lines { background-size: 20px 20px; } }
 
 .divisions__grid { display: flex; flex-wrap: wrap; padding: 10px 20px 40px; }
 @media (min-width: 600px) { .divisions__grid { margin: 0 -20px; } }
@@ -146,17 +140,25 @@
 .divisions__grid.cols-active .flipcard:not(.active) .flipcard__school { color: var(--c-white); }
 .divisions__grid.cols-active .flipcard:not(.active) .flipcard__photo { filter: saturate(0); }
 
-/* corner notch, bottom right: cut out of the card's painted layers so the section background shows through it */
+/* corner notch, bottom right: cut out of the card's painted layers so the section background shows through it.
+   The mask is only the parts to keep (left of the notch, above it, and the curved edge between), so nothing is painted along
+   the notch's outer sides; subtracting a shape from a full mask leaves a hairline there. */
 .flipcard__photo, .flipcard__shade, .flipcard__front::after, .flipcard__back::before, .flipcard__texture {
-  --notch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='70'%3E%3Cpath d='M0 70A20 20 0 0 0 20 50V40A20 20 0 0 1 40 20H60A20 20 0 0 0 80 0V70Z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--notch) 100% 100% no-repeat, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: var(--notch) 100% 100% no-repeat, linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  --notch-w: 80px; --notch-h: 70px;
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='70'%3E%3Cpath d='M0 0H80A20 20 0 0 1 60 20H40A20 20 0 0 0 20 40V50A20 20 0 0 1 0 70Z'/%3E%3C/svg%3E");
+  -webkit-mask:
+    linear-gradient(#000 0 0) left top / calc(100% - var(--notch-w) + 2px) 100% no-repeat,
+    linear-gradient(#000 0 0) left top / 100% calc(100% - var(--notch-h) + 2px) no-repeat,
+    var(--corner) right bottom no-repeat;
+  mask:
+    linear-gradient(#000 0 0) left top / calc(100% - var(--notch-w) + 2px) 100% no-repeat,
+    linear-gradient(#000 0 0) left top / 100% calc(100% - var(--notch-h) + 2px) no-repeat,
+    var(--corner) right bottom no-repeat;
 }
 @media (min-width: 800px) {
   .flipcard__photo, .flipcard__shade, .flipcard__front::after, .flipcard__back::before, .flipcard__texture {
-    --notch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='80'%3E%3Cpath d='M0 80A20 20 0 0 0 20 60V40A20 20 0 0 1 40 20H80A20 20 0 0 0 100 0V80Z'/%3E%3C/svg%3E");
+    --notch-w: 100px; --notch-h: 80px;
+    --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='80'%3E%3Cpath d='M0 0H100A20 20 0 0 1 80 20H40A20 20 0 0 0 20 40V60A20 20 0 0 1 0 80Z'/%3E%3C/svg%3E");
   }
 }
 

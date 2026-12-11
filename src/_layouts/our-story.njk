@@ -9,7 +9,7 @@
 {% set closing = ourStory.closing %}
 {% set blocks = [] %}
 {% set pageVariant = "our-story" %}
-{% set styles = ["tokens", "base", "header", "intro", "hero", "page", "our-story", "footer"] %}
+{% set styles = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "our-story", "footer"] %}
 {% macro storyPhoto(photo, description, lazy) %}{% if photo %}<figure class="tp"><img src="{{ photo if photo[0] == '/' else '/' + photo }}" alt="{{ description | safe }}"{% if lazy %} loading="lazy"{% endif %}></figure>{% else %}<figure class="tp" data-temp-photo>
             <span class="sr">Placeholder — a photo of {{ description | safe }} is not yet in place</span>
           </figure>{% endif %}{% endmacro %}

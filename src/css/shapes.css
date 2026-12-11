@@ -1,0 +1,22 @@
+/* Decorative shapes: see src/_includes/shapes.njk for how to place one. */
+.shape { display: block; height: auto; max-width: 100%; margin: 0 auto; pointer-events: none; user-select: none; }
+
+/* default widths; override with --shape-w on the shape or any parent */
+.shape--cluster { width: var(--shape-w, 440px); }
+.shape--mark    { width: var(--shape-w, 160px); }
+.shape--corner  { width: var(--shape-w, 200px); }
+.shape--strip   { width: var(--shape-w, 360px); }
+.shape--dots    { width: var(--shape-w, 150px); }
+.shape--ring    { width: var(--shape-w, 80px); }
+.shape--wedge   { width: var(--shape-w, 80px); }
+.shape--plus    { width: var(--shape-w, 32px); }
+
+/* pinned to a corner of a .has-shapes parent; hidden on small screens, where there is no spare room.
+   Nudge with --shape-x / --shape-y. */
+.has-shapes { position: relative; }
+.shape--pinned { display: none; position: absolute; margin: 0; }
+@media (min-width: 1000px) { .shape--pinned { display: block; } }
+.shape--top-left     { top: var(--shape-y, 24px); left: var(--shape-x, 24px); }
+.shape--top-right    { top: var(--shape-y, 24px); right: var(--shape-x, 24px); }
+.shape--bottom-left  { bottom: var(--shape-y, 24px); left: var(--shape-x, 24px); }
+.shape--bottom-right { bottom: var(--shape-y, 24px); right: var(--shape-x, 24px); }

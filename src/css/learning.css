@@ -1,4 +1,4 @@
-/* Learning section: statement, overlapping Anton title panel over the video, three icon columns, Sky line art.
+/* Learning section: statement, overlapping Anton title panel over the video, three icon columns.
    Geometry from the reference measurements and the reference's computed styles (breakpoints 600 / 1000); motion from the reference measurements items 7 and 11. */
 .learning {
   position: relative; z-index: 1; padding: 0 10px; background: var(--c-bg-alt);
@@ -8,13 +8,14 @@
 .learning__wrap { padding: 60px 10px; background: var(--c-white); border-radius: 20px; }
 @media (min-width: 1000px) { .learning__wrap { padding: 130px 0; } }
 
-/* line art: real elements standing in for the reference's ::before / ::after backgrounds */
-.learning__lines { position: absolute; z-index: 1; display: block; pointer-events: none; background: no-repeat 0 0 / cover; }
-.learning__lines--top { left: 0; top: 30px; width: 131px; height: 54px; background-image: url("../assets/art/learning-lines-top.svg"); }
-.learning__lines--bottom { right: 0; bottom: -17px; width: 131px; height: 34px; background-image: url("../assets/art/learning-lines-bottom.svg"); }
+/* geometric shapes in the open corner left of the statement (desktop only); left follows the centred panel below */
+.learning__shapes { display: none; }
 @media (min-width: 1000px) {
-  .learning__lines--top { top: 70px; width: 510px; height: 214px; }
-  .learning__lines--bottom { bottom: -65px; width: 510px; height: 130px; }
+  .learning__wrap { position: relative; }
+  .learning__shapes { display: block; position: absolute; left: 60px; top: 180px; width: 200px; height: auto; pointer-events: none; }
+}
+@media (min-width: 1200px) {
+  .learning__shapes { left: calc(max(60px, (100% - 1400px) / 2) + 30px); top: 125px; width: min(440px, 32%); }
 }
 
 /* statement */
@@ -64,7 +65,7 @@
 .learning__ctl[aria-pressed="true"] i:last-of-type { display: none; }
 .learning__ctl:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
 @media (min-width: 1000px) {
-  .learning__panel { flex-direction: row; }
+  .learning__panel { flex-direction: row; width: calc(100% - 120px); max-width: 1400px; margin: 0 auto 60px; }
   .learning__title { position: absolute; top: auto; bottom: auto; left: 0; width: 490px; }
   .learning__title h2 { padding: 20px 20px 40px; border-radius: 0 20px 20px 0; font-size: 120px; line-height: 144px; }
   .learning__title em { font-size: 32px; line-height: 38.4px; }
@@ -72,7 +73,7 @@
   .learning__title h2 > .word { font-size: 114px; vertical-align: top; }
   .learning__title h2::before { left: 410px; top: -20px; bottom: auto; transform: none; }
   .learning__title h2::after { left: 410px; top: 100%; bottom: auto; transform: rotate(90deg); }
-  .learning__frame { width: 990px; height: 525px; aspect-ratio: auto; margin-left: 410px; }
+  .learning__frame { width: calc(100% - 410px); min-height: 440px; margin-left: 410px; } /* keeps the 16:9 shape, so the captions in the video are not cut off */
   .learning__ctl { right: 20px; bottom: 20px; font-size: 18px; }
 }
 

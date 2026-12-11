@@ -1,0 +1,17 @@
+{#
+  Decorative shapes (artwork in src/assets/art/shapes/, styles in src/css/shapes.css).
+
+    {% from "shapes.njk" import shape %}
+    <section class="my-section has-shapes">
+      {{ shape("corner", "top-right") }}
+      ...
+    </section>
+
+  name:     cluster | mark | corner | strip | dots | ring | wedge | plus
+  position: top-left | top-right | bottom-left | bottom-right (pinned to the parent, desktop only);
+            leave it out to place the shape in the normal flow (shows on every screen size)
+  class:    optional extra class, for a section that needs its own placement
+#}
+{% macro shape(name, position="", class="") -%}
+<img class="shape shape--{{ name }}{% if position %} shape--pinned shape--{{ position }}{% endif %}{% if class %} {{ class }}{% endif %}" src="/assets/art/shapes/{{ name }}.svg" alt="" loading="lazy">
+{%- endmacro %}
