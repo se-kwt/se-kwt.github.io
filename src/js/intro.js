@@ -2,6 +2,8 @@
 // script in <head> and stored in <html data-intro>; this module runs the timeline and releases the hero entrance.
 // Timeline, ms after the window load event: 0 seal, 800 rings, 3000 circle, 4300 fade + reveal, 4500 video + badge,
 // 5000 loader out + title + line art, 6000 header in. Repeat visit: hero entrance only (0 title+video, 500 badge, 1000 art+header).
+import { startRings } from './intro-rings.js';
+
 export const name = 'intro';
 export const section = 'intro';
 
@@ -25,8 +27,11 @@ export function init() {
   const behind = () => document.querySelectorAll('.skip-link, header.hdr, #site-menu, main, footer');
   const setInert = (on) => behind().forEach((el) => { el.inert = on; });
 
+  let stopRings = () => {};
+
   const finish = () => {
     timers.forEach(clearTimeout);
+    stopRings();
     setInert(false);
     html.classList.remove('intro-playing', 'intro-active', 'hero-pre');
     hero?.classList.add('is-title', 'is-frame', 'is-badge', 'is-art');
@@ -55,7 +60,7 @@ export function init() {
     }
     const step = (cls) => intro.classList.add(cls);
     step('is-seal');
-    at(800, () => step('is-rings'));
+    at(800, () => { step('is-rings'); stopRings = startRings(intro.querySelector('.intro__rings svg')); });
     if (HOLD) { at(1900, () => intro.classList.add('is-held')); return; } // test-only freeze: seal in, rings running, nothing further scheduled
     at(3000, () => step('is-circle'));
     at(4300, () => step('is-fade'));
