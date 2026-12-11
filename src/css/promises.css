@@ -1,6 +1,6 @@
-/* Promise rows: lead-in, Fraunces statement with Sky marker, inset photo, cut-out figure on a soft glow.
+/* Promise rows: lead-in, Fraunces statement with Sky marker, inset photo, cut-out figure, ring of lines around it.
    Geometry from the reference measurements plus the breakpoints the reference uses (800 / 1000 / 1200 / 1400 / 1440 px);
-   motion from the reference measurements item 5. Colours: Navy text, Sky marker, Sky and light Orange glow. */
+   motion from the reference measurements item 5. Colours: Navy text, Sky marker and line art. */
 .promises { margin-top: 40px; padding-top: 30px; } /* the gap below the news strip: 40 px, 68 px from 800 px, 80 px from 1000 px */
 @media (min-width: 800px) { .promises { margin-top: 68px; } }
 @media (min-width: 1000px) { .promises { margin-top: 80px; padding-top: 60px; } }
@@ -89,7 +89,7 @@
   .promise--right .promise__inset .tp { margin-left: auto; }
 }
 
-/* ---- cut-out figure and soft glow ---- */
+/* ---- cut-out figure, ring of lines and floor shadow ---- */
 .promise__cutout {
   grid-area: cutout; position: relative; align-self: start; max-width: 100%;
   top: 20px; right: 20px;
@@ -103,32 +103,32 @@
 .promise__cutout .tp > img { position: absolute; inset: 0; height: 100%; }
 .promise__cutout .tp::after { right: 12px; bottom: 12px; }
 
-/* Soft glow behind the figure: Sky upper left, light Orange lower right, both fading out inside the box. */
-.promise__glow { position: absolute; z-index: -1; inset: 0 -10%; pointer-events: none; }
-.promise__glow::before, .promise__glow::after {
-  content: ""; position: absolute; inset: 0;
-  background:
-    radial-gradient(closest-side, rgb(92 185 235 / .85), rgb(92 185 235 / .5) 50%, transparent) 0 22% / 82% 70% no-repeat,
-    radial-gradient(closest-side, rgb(255 151 81 / .7), rgb(255 151 81 / .4) 50%, transparent) 100% 80% / 82% 70% no-repeat;
-}
-.promise__glow::before { display: none; }
-
-/* Colour lens (js/color-lens.js): figure and glow are black and white; full colour under the mouse, fading out with no hard edge. */
+/* Colour lens (js/color-lens.js): black and white figure; full colour under the mouse, fading out with no hard edge. */
 .lens__colour { display: none; }
 /* Desktop with a mouse only: phone and tablet widths (up to 1024 px) and touch screens stay in full colour. */
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   .lens { --lens-r: clamp(270px, 32vw, 470px); }
   .lens .tp > img:not(.lens__colour) { filter: grayscale(1); }
-  .lens .promise__glow::before { display: block; filter: grayscale(1); opacity: .7; }
-  .lens .lens__colour, .lens .promise__glow::after {
+  .lens .lens__colour {
     opacity: 0; transition: opacity .35s; pointer-events: none;
     -webkit-mask-image: radial-gradient(circle var(--lens-r) at var(--lens-at), #000 20%, rgb(0 0 0 / .65) 50%, rgb(0 0 0 / .2) 78%, transparent 100%);
     mask-image: radial-gradient(circle var(--lens-r) at var(--lens-at), #000 20%, rgb(0 0 0 / .65) 50%, rgb(0 0 0 / .2) 78%, transparent 100%);
   }
   .lens .lens__colour { display: block; --lens-at: var(--lens-x, 50%) var(--lens-y, 50%); }
-  /* the glow box is 10% wider than the figure on each side (1/12 of its own width) */
-  .lens .promise__glow::after { --lens-at: calc(var(--lens-x, 50%) + 8.3333%) var(--lens-y, 50%); }
-  .lens--on .lens__colour, .lens--on .promise__glow::after { opacity: 1; }
+  .lens--on .lens__colour { opacity: 1; }
+}
+
+/* A ring of fine lines around the figure: the far half passes behind it, the near half in front, so it reads as part of the scene. */
+.promise__orbit { position: absolute; top: 0; left: -7%; width: 114%; height: 100%; pointer-events: none; background-color: var(--c-highlight); -webkit-mask: var(--orbit-art) no-repeat center / 100% 100%; mask: var(--orbit-art) no-repeat center / 100% 100%; }
+.promise__orbit--back { z-index: -1; --orbit-art: url("../assets/art/promise-orbit-back.svg"); }
+.promise__orbit--front { z-index: 1; opacity: .85; --orbit-art: url("../assets/art/promise-orbit-front.svg"); }
+.promise--right .promise__orbit { transform: scaleX(-1); }
+[data-k="promise2-container"] .promise__orbit { background-color: var(--c-accent); }
+
+/* Soft floor shadow under the feet, so the figure stands instead of floating. */
+.promise__shadow {
+  position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -3%; height: 9%; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(26 25 71 / .3), rgb(26 25 71 / .12) 55%, transparent);
 }
 
 /* ---- desktop (>= 1000): the statement joins the photo in one flex box ---- */
