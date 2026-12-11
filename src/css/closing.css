@@ -1,12 +1,11 @@
-/* Closing band: Navy 900 panel with the Orange-to-Sky spirograph, big Anton words, "Take the Next Step" button and a vertical line
+/* Closing band: Navy 900 panel with the Orange-to-Sky spirograph, big Anton words, "Take the Next Step" button and three links
    (the reference measurements item 10). It scrolls over the pinned values panel (values.js), so it stacks above it. */
 .closing {
-  position: relative; z-index: 1; overflow: hidden; padding: 100px 0 180px;
+  position: relative; z-index: 1; overflow: hidden; padding: 100px 0 140px;
   font: 400 14px/21px var(--f-sans); color: var(--c-text);
 }
-@media (min-width: 800px) { .closing { height: 1057px; padding: 130px 0 0; } }
+@media (min-width: 800px) { .closing { padding: 130px 0 150px; } }
 @media (min-width: 1000px) { .closing { font-size: 18px; line-height: 27px; } }
-@media (min-width: 1200px) { .closing { height: 1244px; } }
 .closing::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--c-navy-800); }
 
 .closing__spiral { position: absolute; top: 0; left: 0; z-index: 0; display: block; width: 1000px; aspect-ratio: 3 / 2; pointer-events: none; }
@@ -30,41 +29,42 @@
 .closing h2 > .word { font-size: min(1em, calc((100vw - 30px) / 3.26)); }
 
 .closing__foot { position: relative; margin-top: 60px; text-align: center; line-height: 0; }
-.closing__foot::after {
-  content: ""; position: absolute; left: 50%; top: calc(100% + 60px); width: 1px; height: 280px; background: var(--c-accent);
-  transform: translate3d(-50%, 0, 0); transition: all 1s;
-}
-.closing[data-fx] .closing__foot::after { height: 0; }
-.closing[data-fx].animate .closing__foot::after { height: 280px; }
 
+/* solid Orange pill ending in the same scalloped "+" as the photo cards (.plus, divisions.css) */
 .large-button {
-  position: relative; display: inline-block; margin: 0; padding: 17px 40px; overflow: hidden; border: 0; border-bottom: 2px solid var(--c-white);
-  background: linear-gradient(to bottom, transparent 50%, var(--c-accent) 50%); background-size: 100% 200%; background-position: left top;
-  color: var(--c-accent); font: 700 24px/28px var(--f-sans); letter-spacing: 0; text-decoration: none; text-align: center; cursor: pointer;
-  transition: .7s all;
+  position: relative; display: inline-flex; align-items: center; gap: 18px; margin: 0; padding: 10px 10px 10px 32px; border: 0; border-radius: 999px;
+  background: var(--c-accent); color: var(--c-navy-800); font: 700 20px/28px var(--f-sans); text-decoration: none; cursor: pointer;
+  transition: background-color .3s;
 }
+@media (min-width: 800px) { .large-button { font-size: 24px; } }
 .large-button .inner { position: relative; display: inline-block; overflow: hidden; }
 .large-button .inner > span { display: block; transform: translateY(0); transition: transform .5s; }
 .large-button .inner > span:last-child { position: absolute; left: 0; bottom: -100%; z-index: 1; }
-.large-button:hover, .large-button:focus-visible {
-  border-bottom-color: transparent; background-position: right bottom; color: var(--c-navy-800); text-decoration: none; transition: .3s all;
-}
+.large-button .plus { position: relative; right: auto; bottom: auto; flex: none; }
+.large-button:hover, .large-button:focus-visible { background: var(--c-white); color: var(--c-navy-800); text-decoration: none; }
 .large-button:hover .inner > span, .large-button:focus-visible .inner > span { transform: translateY(-100%); }
+.large-button:hover .plus, .large-button:focus-visible .plus { transform: rotate(45deg); }
+.large-button:hover .plus::before, .large-button:focus-visible .plus::before { width: 16px; height: 16px; background: var(--c-navy); }
+.large-button:hover .plus > span::before, .large-button:focus-visible .plus > span::before { transform: rotate(90deg); }
+.large-button:hover .plus > span::after, .large-button:focus-visible .plus > span::after { transform: rotate(90deg) scale(1.02); }
 .large-button:focus-visible { outline: 2px solid var(--c-white); outline-offset: 4px; }
 
-/* the three destinations behind "Take the Next Step", set in the 60 px gap between the button and the line */
+/* the three destinations behind "Take the Next Step", divided by hairlines */
 .closing__links {
-  position: absolute; left: 50%; top: calc(100% + 20px); display: flex; gap: 12px 28px; margin: 0; padding: 0; list-style: none;
-  transform: translateX(-50%); white-space: nowrap; font: 400 14px/20px var(--f-sans);
+  position: absolute; left: 50%; top: calc(100% + 28px); display: flex; margin: 0; padding: 0; list-style: none;
+  transform: translateX(-50%); white-space: nowrap; font: 500 16px/24px var(--f-sans);
 }
+.closing__links li { padding: 0 24px; }
+.closing__links li + li { border-left: 1px solid color-mix(in srgb, var(--c-white) 35%, transparent); }
 .closing__links a {
-  color: var(--c-white); text-decoration: none; background: linear-gradient(var(--c-white), var(--c-white)) 0 100% / 0% 1px no-repeat;
+  display: inline-block; padding: 2px 0; color: var(--c-white); text-decoration: none;
+  background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0% 2px no-repeat;
   transition: background-size .3s, background-position 0s .3s;
 }
-.closing__links a:hover, .closing__links a:focus-visible { background-position: 100% 100%; background-size: 100% 1px; }
+.closing__links a:hover, .closing__links a:focus-visible { background-position: 100% 100%; background-size: 100% 2px; }
 .closing__links a:focus-visible { outline: 2px solid var(--c-white); outline-offset: 3px; }
-@media (max-width: 420px) { .closing__links { gap: 12px 16px; } }
+@media (max-width: 420px) { .closing__links { font-size: 14px; } .closing__links li { padding: 0 12px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .closing__foot::after, .large-button, .large-button .inner > span, .closing__links a { transition: none !important; }
+  .large-button, .large-button .inner > span, .large-button .plus, .large-button .plus::before, .large-button .plus > span::before, .large-button .plus > span::after, .closing__links a { transition: none !important; }
 }

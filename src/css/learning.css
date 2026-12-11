@@ -12,7 +12,8 @@
 .learning__shapes { display: none; }
 @media (min-width: 1000px) {
   .learning__wrap { position: relative; }
-  .learning__shapes { display: block; position: absolute; left: 60px; top: 180px; width: 200px; height: auto; pointer-events: none; }
+  /* the artwork has spare room above and below for its rotating circles; the shift keeps it sitting where it did */
+  .learning__shapes { display: block; position: absolute; left: 60px; top: 180px; width: 200px; height: auto; pointer-events: none; transform: translateY(-16.56%); }
 }
 @media (min-width: 1200px) {
   .learning__shapes { left: calc(max(60px, (100% - 1400px) / 2) + 30px); top: 125px; width: min(440px, 32%); }

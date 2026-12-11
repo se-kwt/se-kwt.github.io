@@ -215,7 +215,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/middle-school.jpg", "alt": "A teacher working through a textbook with middle-school students", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MS. PRIYA and MS. ANITHA, Kindergarten Team"
       },
@@ -231,7 +230,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/primary-school.jpg", "alt": "A teacher helping two primary students with a workbook", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MR. RAHUL, Mathematics Teacher"
       },
@@ -247,7 +245,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/best-igcse-cambridge-school-in-kuwait.jpg", "alt": "A student working at her desk", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MS. FATIMA, Science Teacher"
       },
@@ -263,7 +260,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/classrooms.jpg", "alt": "A bright AIIS classroom", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MS. SARAH, English Teacher"
       },
@@ -279,7 +275,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/subject-enrichment-activities.jpg", "alt": "Students at a subject enrichment activity", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MR. JOSEPH, Visual Arts Teacher"
       },
@@ -295,7 +290,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/student-leadership-program.jpg", "alt": "Students in the leadership programme", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MR. ARJUN, Physical Education"
       },
@@ -311,7 +305,6 @@
         "playLabel": {
           "placeholder": "sample teacher name in the play button label"
         },
-        "photo": { "src": "assets/photos/pages/kindergarten-school.jpg", "alt": "Kindergarten students together", "placeholder": "photo from the AIIS site standing in until this teacher's own photo is ready" },
         "video": "",
         "videoTitle": "MS. MEERA, Music Teacher"
       }
@@ -324,6 +317,11 @@
         "photo": {
           "src": "assets/photos/values/caring-teachers-photo.jpg",
           "alt": "A teacher standing with two students in lab coats in the school science lab"
+        },
+        "panel": {
+          "lead": "Our teachers know every child by name",
+          "text": "and use that to notice who needs a helping hand, who needs encouragement and who is ready for a bigger challenge.",
+          "placeholder": "sample panel copy (not confirmed by the school)"
         }
       },
       {
@@ -331,6 +329,11 @@
         "photo": {
           "src": "assets/photos/values/global-outlook-photo.jpg",
           "alt": "Students presenting at a World Heritage Day assembly, with a globe backdrop"
+        },
+        "panel": {
+          "lead": "We prepare students for a wider world",
+          "text": "through CBSE and Cambridge IGCSE pathways, and occasions like World Heritage Day that bring many cultures into school life.",
+          "placeholder": "sample panel copy (not confirmed by the school)"
         }
       },
       {
@@ -338,6 +341,11 @@
         "photo": {
           "src": "assets/photos/values/values-learning-photo.jpg",
           "alt": "A teacher with an arm around a row of sash-wearing students at a moral-values assembly"
+        },
+        "panel": {
+          "lead": "We connect knowledge with values",
+          "text": "so that honesty, respect and responsibility are practised every day, from the morning assembly to the last lesson.",
+          "placeholder": "sample panel copy (not confirmed by the school)"
         }
       }
     ],

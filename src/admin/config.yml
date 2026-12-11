@@ -126,6 +126,7 @@ collections:
                 fields:
                   - { label: Title, name: title, widget: string }
                   - { label: Photo, name: photo, widget: object, fields: [{ label: Image, name: src, widget: image, required: false, media_folder: "/src/assets/photos/values", public_folder: "/assets/photos/values" }, { label: "Alt text", name: alt, widget: string }] }
+                  - { label: "Side panel (opens when the photo is clicked)", name: panel, widget: object, required: false, fields: [{ label: "Opening words (shown in bold)", name: lead, widget: string, required: false }, { label: "Rest of the paragraph", name: text, widget: text, required: false }, { label: Placeholder, name: placeholder, widget: hidden, required: false }] }
               - label: Heading
                 name: heading
                 widget: object

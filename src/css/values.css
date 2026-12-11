@@ -4,11 +4,25 @@
 .values {
   position: relative; z-index: 0; margin-bottom: 40px; padding: 60px 20px;
   font: 400 14px/21px var(--f-sans); color: var(--c-text);
-  background-image: linear-gradient(to right, var(--c-bg-alt) 58%, var(--c-white) 58%);
+  --split: 58%; /* where the off-blue strip ends and the white panel begins */
+  background-image: linear-gradient(to right, var(--c-bg-alt) var(--split), var(--c-white) var(--split));
 }
-@media (min-width: 800px) { .values { padding: 130px 20px 50px; background-image: linear-gradient(to right, var(--c-bg-alt) 278px, var(--c-white) 278px); } }
+/* the grid stays on the off-blue strip; the white panel is plain. Clipped rather than narrowed, so its lines still meet the ones above */
+.values > .gridlines { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+/* soft shadow cast by the white panel's left edge onto the strip */
+.values::before {
+  content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: var(--split); pointer-events: none;
+  box-shadow: -14px 0 44px -6px color-mix(in srgb, var(--c-navy) 14%, transparent);
+}
+@media (min-width: 800px) { .values { --split: 278px; padding: 130px 20px 50px; } }
 @media (min-width: 1000px) { .values { font-size: 18px; line-height: 27px; } }
-@media (min-width: 1200px) { .values { padding: 190px 20px 110px; background-image: linear-gradient(to right, var(--c-bg-alt) 512px, var(--c-white) 512px); } }
+@media (min-width: 1200px) { .values { --split: 512px; padding: 190px 20px 110px; } }
+/* phones and tablets have no white panel: the strip and its grid run the full width, and the notch on each photo matches it */
+@media (max-width: 999px) {
+  .values { --split: 100%; }
+  .values::before { display: none; }
+  .values .colorblock { --corner: var(--c-bg-alt); background: var(--c-bg-alt); }
+}
 
 .values__cols { display: flex; flex-direction: column; }
 @media (min-width: 600px) { .values__cols { margin: 0 -20px; } .values__col { padding: 0 20px; } }
@@ -56,9 +70,11 @@
 .values-spiral { margin: 0; }
 .values-spiral__in { margin: 0; transition: transform .5s ease; }
 .values-spiral img {
-  display: block; width: 60px; height: 60px; margin: 30px auto 0; animation: values-rotate 30s linear infinite; transition: all .3s;
+  display: block; width: 96px; height: 96px; margin: 30px auto 0; transition: all .3s;
+  /* turns around the navy disc, which sits a little up and left of the artwork's centre, so it spins without wobbling */
+  transform-origin: 44% 44%; animation: values-rotate 12s linear infinite;
 }
-@media (min-width: 800px) { .values-spiral img { width: 100px; height: 100px; } }
+@media (min-width: 800px) { .values-spiral img { width: 160px; height: 160px; } }
 @keyframes values-rotate { to { transform: rotate(360deg); } }
 .values[data-fx] .values-spiral__in { transform: scale(0); }
 .values[data-fx].animate .values-spiral__in { transform: scale(1); }
@@ -101,7 +117,8 @@
   .value-button:hover .value-fig h2::before, .value-button:hover .value-fig h2::after,
   .value-button:focus-within .value-fig h2::before, .value-button:focus-within .value-fig h2::after { right: 60px; }
 }
-.value-open { position: absolute; top: 0; left: 0; z-index: 101; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: transparent; }
+.value-open { position: absolute; top: 0; left: 0; z-index: 101; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: transparent; cursor: pointer; }
+.value-open:focus-visible { outline: 3px solid var(--c-accent); outline-offset: -3px; }
 
 .colorblock {
   --corner: var(--c-white);

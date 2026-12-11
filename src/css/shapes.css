@@ -20,3 +20,24 @@
 .shape--top-right    { top: var(--shape-y, 24px); right: var(--shape-x, 24px); }
 .shape--bottom-left  { bottom: var(--shape-y, 24px); left: var(--shape-x, 24px); }
 .shape--bottom-right { bottom: var(--shape-y, 24px); right: var(--shape-x, 24px); }
+
+/* The divisions grid, run as one continuous backdrop through two neighbouring sections: --start fades in at the top of the upper
+   one, --end fades out at the bottom of the lower one. The upper grid is anchored to its bottom edge and the lower one to its top,
+   so the cells meet exactly at the seam. The parent needs its own stacking context (position + z-index). */
+.gridlines {
+  --line: color-mix(in srgb, var(--c-navy) 2.5%, transparent);
+  --cell: 28px; --fade: 240px;
+  position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell); background-position: 50% 0;
+}
+@media (max-width: 799px) { .gridlines { --cell: 20px; --fade: 120px; } }
+.gridlines--start {
+  background-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade));
+}
+.gridlines--end {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to top, transparent, #000 var(--fade));
+}

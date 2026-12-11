@@ -1,5 +1,5 @@
 {% extends "./base.njk" %}
-{% set styles = ["tokens", "base", "header", "intro", "hero", "news", "shapes", "promises", "divisions", "learning", "teachers", "values", "closing", "footer", "video-modal"] %}
+{% set styles = ["tokens", "base", "header", "intro", "hero", "news", "shapes", "promises", "divisions", "learning", "teachers", "values", "value-panel", "closing", "footer", "video-modal"] %}
 {% from "shapes.njk" import shape %}
 {% block content %}{% macro amp(s) %}{{ s | escape | replace("&#39;", "'") | safe }}{% endmacro %}    <section class="hero" data-section="hero" data-k="hero-root">
       <div class="hero__band" aria-hidden="true"></div>
@@ -178,6 +178,7 @@
       </div>
     </section>
     <section class="teachers" data-section="teachers" data-k="teachers-root">
+      <span class="gridlines gridlines--start" aria-hidden="true"></span>
       <span class="teachers__lines teachers__lines--bottom" data-k="teachers-lines-bottom" aria-hidden="true"></span>
       <div class="teachers__inner">
         <h2 class="teachers__heading animate-text" data-k="teachers-heading"><img class="teachers__icon" data-k="teachers-heading-icon" src="/assets/logos/crest-web.png" alt="" width="96" height="73">{{ homepage.teachers.heading | hl(homepage.teachers.headingDataK) | safe }}</h2>
@@ -186,7 +187,7 @@
           <div class="teachers__slider" data-k="teachers-slider">
             <ul class="teachers__track" data-track>{% for slide in homepage.teachers.slides %}
             <li class="teachers__slide" data-k="teachers-slide1" data-slide-index="{{ loop.index0 }}" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ homepage.teachers.slides.length }}">
-              <figure class="tp teachers__photo" data-k="teachers-slide1-photo">{% if slide.photo and slide.photo.src %}<img src="{{ slide.photo.src }}" alt="{{ amp(slide.photo.alt) }}" loading="lazy">{% endif %}
+              <figure class="tp teachers__photo" data-k="teachers-slide1-photo">{% if slide.photo and slide.photo.src %}<img src="{{ slide.photo.src }}" alt="{{ amp(slide.photo.alt) }}" loading="lazy">{% else %}<img src="/assets/art/teacher-placeholder.svg" alt="" loading="lazy">{% endif %}
                 <figcaption class="teachers__caption" data-k="teachers-slide1-caption"><span class="teachers__corner teachers__corner--l" data-k="teachers-slide1-corner" aria-hidden="true"></span><span class="teachers__corner teachers__corner--r" aria-hidden="true"></span><p data-k="teachers-slide1-role"{{ slide.role | placeholderAttr | safe }}>{{ amp(slide.role.text or slide.role) }}</p><h3 data-k="teachers-slide1-name"{{ slide.name | placeholderAttr | safe }}>{{ amp(slide.name.text or slide.name) }}</h3></figcaption>
               </figure>
               {% if slide.video %}<button class="teachers__play" type="button" data-temp-video data-k="teachers-slide1-play" data-video-src="{{ slide.video }}" data-video-title="{{ amp(slide.videoTitle) }}"><span class="teachers__disc" data-k="teachers-slide1-play-icon" aria-hidden="true"></span><span class="sr"{{ slide.playLabel | placeholderAttr | safe }}>Play Full Video: {{ amp(slide.name.text or slide.name) }}</span></button>{% else %}<button class="teachers__play teachers__play--still" type="button" data-k="teachers-slide1-play"><span class="sr">Show {{ amp(slide.name.text or slide.name) }}</span></button>{% endif %}
@@ -205,6 +206,7 @@
       </div>
     </section>
     <section class="values" data-section="values" data-k="values-root">
+      <span class="gridlines gridlines--end" aria-hidden="true"></span>
       <div class="values__cols" data-k="values-columns">
         <div class="values__col values__col--list">{% for card in homepage.values.cards %}
           <div class="value-button-container" data-k="values-button1">
@@ -213,7 +215,7 @@
                 <figcaption><h2>{{ amp(card.title) }}</h2></figcaption>
                 <img src="{{ card.photo.src }}" alt="{{ amp(card.photo.alt) }}" loading="lazy">
               </figure>
-              <span class="value-open" data-k="values-button1-open"></span>
+              {% if card.panel and card.panel.text %}<button class="value-open" type="button" data-k="values-button1-open" data-value-panel="value-panel-{{ loop.index }}" aria-haspopup="dialog"><span class="sr">Read more: {{ amp(card.title) }}</span></button>{% endif %}
               <div class="colorblock" data-k="values-button1-corner"><span class="plus" data-k="values-button1-toggle" aria-hidden="true"><span></span></span></div>
             </div>
           </div>{% endfor %}
@@ -225,7 +227,7 @@
               {{ homepage.values.heading.mid | words | safe }}
               <em data-k="values-heading-small1">{{ homepage.values.heading.small2 | words | safe }}</em>
               {{ homepage.values.heading.trail | words | safe }}</h2>
-            <div class="values-spiral" data-k="values-spiral"><div class="values-spiral__in"><img src="/assets/art/values-spiral.svg" alt="" width="100" height="100"></div></div>
+            <div class="values-spiral" data-k="values-spiral"><div class="values-spiral__in"><img src="/assets/art/shapes/mark.svg" alt="" width="100" height="100"></div></div>
           </div>
         </div>
       </div>
@@ -238,11 +240,19 @@
           <span class="word" data-k="closing-heading-big1">{{ amp(homepage.closing.heading.big[1]) }}</span>
           <span class="word" data-k="closing-heading-big1">{{ amp(homepage.closing.heading.big[2]) }}</span></h2>
         <div class="closing__foot">
-          <a class="large-button" href="{{ homepage.closing.buttonPath }}" data-k="closing-button"><span class="inner" data-k="closing-button-label"><span>{{ amp(homepage.closing.buttonLabel) }}</span><span aria-hidden="true">{{ amp(homepage.closing.buttonLabel) }}</span></span></a>
+          <a class="large-button" href="{{ homepage.closing.buttonPath }}" data-k="closing-button"><span class="inner" data-k="closing-button-label"><span>{{ amp(homepage.closing.buttonLabel) }}</span><span aria-hidden="true">{{ amp(homepage.closing.buttonLabel) }}</span></span><span class="plus" aria-hidden="true"><span></span></span></a>
           <ul class="closing__links" aria-label="{{ amp(homepage.closing.buttonLabel) }}">{% for link in homepage.closing.links %}
             <li><a href="{{ link.path }}" data-k="closing-link">{{ amp(link.label) }}</a></li>{% endfor %}
           </ul>
         </div>
       </div>
-    </section>
+    </section>{% for card in homepage.values.cards %}{% if card.panel and card.panel.text %}
+    <dialog class="value-panel" id="value-panel-{{ loop.index }}" aria-labelledby="value-panel-{{ loop.index }}-title">
+      <span class="gridlines" aria-hidden="true"></span>
+      <div class="value-panel__body" tabindex="-1" autofocus>
+        <h2 class="value-panel__title" id="value-panel-{{ loop.index }}-title">{{ amp(card.title | lower) }}</h2>
+        <p class="value-panel__text"{{ card.panel | placeholderAttr | safe }}><strong>{{ amp(card.panel.lead) }}</strong> {{ amp(card.panel.text) }}</p>
+      </div>
+      <button class="value-panel__close" type="button" data-value-close aria-label="Close"><span class="plus" aria-hidden="true"><span></span></span></button>
+    </dialog>{% endif %}{% endfor %}
 {% endblock %}
