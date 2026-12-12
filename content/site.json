@@ -4,9 +4,9 @@
     { "title": "ABOUT US", "path": "/our-story", "links": [
       { "label": "Our Story", "path": "/our-story" },
       { "label": "Our History", "path": "/our-history" },
+      { "label": "Vision and Mission", "path": "/vision-mission" },
       { "label": "Chairman's Message", "path": "/chairmans-message" },
       { "label": "Principal's Message", "path": "/principals-message" },
-      { "label": "Vision and Mission", "path": "/vision-mission" },
       { "label": "Vice Principal's Message", "path": "/vice-principal-message" },
       { "label": "Our Team", "path": "/our-team" },
       { "label": "Our Campus", "path": "/our-campus" } ] },
