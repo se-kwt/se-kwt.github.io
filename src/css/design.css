@@ -66,6 +66,10 @@
 /* ---- the opening pair: a text card beside a photo (Our Story, and the "story" block on other pages) ------ */
 .ds-intro__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; text-align: left; }
 @media (min-width: 1000px) { .ds-intro__grid { grid-template-columns: minmax(0, 482fr) minmax(0, 693fr); } }
+/* an opening that ends on the two boxes needs a full section's space below them */
+.page-intro:has(.ds-intro__grid) { padding-bottom: 56px; }
+@media (min-width: 800px) { .page-intro:has(.ds-intro__grid) { padding-bottom: 80px; } }
+@media (min-width: 1000px) { .page-intro:has(.ds-intro__grid) { padding-bottom: 104px; } }
 
 /* founding promise: an off-white panel, the same off-white as the other sections */
 .ds-promise { position: relative; z-index: 0; display: flex; flex-direction: column; overflow: hidden; padding: 28px 24px; border-radius: 20px; background: var(--c-bg-alt); }
