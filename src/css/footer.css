@@ -1,85 +1,135 @@
-/* Footer: the reference's off-white footer (measured: #F2F3EE, mapped to Neutral 50) with a white notice strip, logo, location grid,
-   link row, social icons and notice. AIIS has one campus block where the reference site has four: it sits in the first column and the others stay empty. */
 .footer {
-  position: relative; z-index: 1; padding: 60px 20px 42px; background: var(--c-bg-alt);
-  font: 400 18px/27px var(--f-sans); color: var(--c-text);
+  --footer-muted: var(--c-grey-2);
+  --footer-line: color-mix(in srgb, var(--c-highlight) 30%, transparent);
+  --footer-panel: color-mix(in srgb, var(--c-white) 7%, transparent);
+  --footer-overlap: 64px; /* how far the banner box rides up over the section above; every page's last section keeps more room than this */
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--footer-overlap));
+  /* navy starts 1px early so no white hairline shows where the home page's navy closing band meets it */
+  background: linear-gradient(to bottom, transparent calc(var(--footer-overlap) - 1px), var(--c-navy-800) calc(var(--footer-overlap) - 1px));
+  color: var(--c-white);
+  font: 400 1rem/1.5 var(--f-sans);
 }
-.footer::after { content: ""; position: absolute; left: 0; bottom: 0; z-index: -1; width: 100%; height: 42px; background: var(--c-white); border-top: 1px solid var(--c-navy); }
-.footer__banner { position: relative; max-width: 1180px; margin: 0 auto; }
-
-.footer__logo { margin: 0 0 40px; font: 400 14px/21px var(--f-sans); }
-.footer__logo a { display: block; padding: 0; font-weight: 900; color: var(--c-navy); }
-.footer__logo img { display: block; width: 113px; height: 180px; margin: 0 auto; object-fit: contain; }
-@media (min-width: 1000px) { .footer__logo { margin-bottom: 20px; font-size: 18px; line-height: 27px; } }
-
-.footer__middle { position: relative; margin-bottom: 20px; }
-@media (min-width: 1000px) {
-  .footer__middle::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--c-navy); }
-  .footer[data-fx] .footer__middle::after { width: 0; transition: all .5s 1.3s; }
-  .footer[data-fx].animate .footer__middle::after { width: 100%; }
+.footer.footer--no-banner { --footer-overlap: 0px; }
+.footer a { color: inherit; text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.footer :focus-visible { outline: 2px solid var(--c-highlight); outline-offset: 4px; }
+.footer :where(h2, h3, p, ul) { margin: 0; }
+.footer :where(ul) { padding: 0; list-style: none; }
+/* full width with the header's own side margins, so the footer's edges sit under the logo and the menu icons at every screen size */
+.footer__inner { padding-inline: 10px; }
+@media (min-width: 1000px) { .footer__inner { padding-inline: 60px; } }
+.footer__icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+.footer__icon { width: 1.25em; height: 1.25em; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.footer__admissions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 34px clamp(22px, 2.8vw, 52px);
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--c-navy-800) 60%, transparent), transparent),
+    url("/assets/art/closing-spirograph.svg") center 57% / cover no-repeat,
+    linear-gradient(110deg, var(--c-navy-800) 13%, var(--c-navy) 58%, color-mix(in srgb, var(--c-navy-800) 48%, var(--c-accent)) 100%);
 }
-.footer__locations { width: 100%; padding-bottom: 20px; font: 400 14px/21px var(--f-sans); }
-@media (min-width: 1000px) { .footer__locations { padding-bottom: 0; font-size: 18px; line-height: 27px; } }
-.footer__campuses { display: flex; flex-wrap: wrap; align-items: center; margin: 0 -15px; }
-@media (min-width: 800px) { .footer__campuses { flex-wrap: nowrap; } }
-.footer__campus {
-  position: relative; width: 100%; margin-bottom: 40px; padding: 0 15px; text-align: center;
-  font: 200 14px/150% var(--f-sans); color: var(--c-text);
+.footer__admissions h2 {
+  font: 400 clamp(2rem, 3.1vw, 3.75rem)/1.08 var(--f-display);
+  text-transform: uppercase;
 }
-@media (min-width: 600px) { .footer__campus { width: 50%; } }
-@media (min-width: 800px) { .footer__campus { width: 25%; margin: 0; text-align: left; } }
-@media (max-width: 799px) { .footer__campus { text-align: center; } }
-@media (min-width: 1000px) { .footer__campus { padding: 20px 0 20px 20px; } }
-.footer__name {
-  position: relative; z-index: 0; display: inline; margin-bottom: 5px; font: 700 20px/140% var(--f-heading); color: var(--c-navy);
-  background: linear-gradient(to right, transparent 50%, var(--c-highlight) 50%); background-origin: 0; background-size: 200% 40%;
-  background-repeat: repeat-x; background-position: -100% 100%;
+.footer__admissions p { margin-top: 10px; color: var(--footer-muted); font-size: 1.125rem; }
+.footer__curricula { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.footer__curricula li { padding: 3px 11px; border: 1px solid var(--footer-line); border-radius: 99px; background: var(--footer-panel); font-size: .875rem; }
+.footer__actions { display: flex; flex-direction: column; align-items: flex-end; gap: 22px; }
+/* the orange pill is the shared .large-button (closing.css); these only stop the footer's link styles from restyling it */
+.footer .large-button { color: var(--c-navy-800); text-decoration: none; }
+.footer__action-links { display: grid; grid-template-columns: auto auto; row-gap: 8px; font-weight: 500; }
+.footer__action-links li { padding-inline: 20px; }
+.footer__action-links li:nth-child(odd) { padding-left: 0; }
+.footer__action-links li:nth-child(even) { padding-right: 0; border-left: 1px solid color-mix(in srgb, var(--c-white) 35%, transparent); }
+.footer__nav {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: space-between;
+  gap: 20px;
+  padding: 44px 0 40px;
 }
-.footer__grades, .footer__phone { font-size: 14px; font-style: normal; font-weight: 900; line-height: 150%; text-transform: uppercase; color: var(--c-text-900); }
-.footer__grades { margin-bottom: 20px; }
-.footer__phone { margin-top: 15px; }
-.footer__address, .footer__city { display: block; }
-.footer__campus a, .footer__links a {
-  background: linear-gradient(var(--c-navy), var(--c-navy)) 0 100% / 0% 1px no-repeat; color: inherit; text-decoration: none;
-  transition: background-size .3s, background-position 0s .3s;
+.footer__nav h3 {
+  margin-bottom: 10px;
+  color: var(--c-accent-light);
+  font: 800 .875rem/1.3 var(--f-heading);
+  text-transform: uppercase;
 }
-.footer__phone a { color: var(--c-navy); }
-.footer__campus a:hover, .footer__campus a:focus-visible, .footer__links a:hover, .footer__links a:focus-visible { background-position: 100% 100%; background-size: 100% 1px; }
-.footer a:focus-visible { outline: 2px solid var(--c-navy); outline-offset: 3px; }
-
-.footer__bottom { display: flex; flex-flow: column wrap; align-items: center; justify-content: center; margin-bottom: 20px; font: 400 14px/21px var(--f-sans); }
-@media (min-width: 1000px) { .footer__bottom { flex-flow: row nowrap; justify-content: space-between; font-size: 18px; line-height: 27px; } }
-
-.footer__links { max-width: 496px; margin-bottom: 20px; }
-@media (min-width: 800px) { .footer__links { margin-bottom: 0; } }
-@media (min-width: 1000px) { .footer__links { max-width: none; } }
-.footer__links ul { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 -15px; padding: 0; list-style: none; }
-@media (min-width: 1000px) { .footer__links ul { justify-content: flex-start; } }
-.footer__links li { position: relative; display: block; margin: 0 15px; }
-.footer__links a { position: relative; display: inline; padding: 0; font-size: 12px; font-weight: 400; line-height: 120%; text-transform: uppercase; color: var(--c-text); }
-.footer__links a:hover, .footer__links a:focus-visible { color: var(--c-navy); }
-
-.footer__social nav { margin: -5px; }
-.footer__social ul { display: flex; flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; list-style: none; }
-.footer__social li { margin: 5px; line-height: 0; }
-.footer__social a {
-  position: relative; display: block; width: 40px; height: 40px; padding: 0; overflow: hidden; font-weight: 900; text-decoration: none;
-  color: transparent; text-indent: -100vw;
+.footer__nav a { display: inline-block; padding-block: 3px; }
+.footer__details {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1fr;
+  align-items: center;
+  padding-block: 28px;
+  border-block: 1px solid var(--footer-line);
 }
-.footer__social .ic {
-  position: absolute; left: 0; top: 0; z-index: 0; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-  text-indent: 0; transition: all .5s;
+.footer__identity { display: flex; align-items: center; gap: 15px; padding-right: 18px; }
+.footer__identity img { width: clamp(58px, 5.4vw, 90px); height: auto; }
+.footer__school-name { font: 800 clamp(.91rem, 1.2vw, 1.24rem)/1.25 var(--f-heading); text-transform: uppercase; }
+.footer__identity p + p { margin-top: 6px; color: var(--footer-muted); font-size: .875rem; }
+.footer__newsletter { padding-inline: clamp(14px, 1.65vw, 28px); border-inline: 1px solid var(--footer-line); }
+.footer__newsletter-controls { display: flex; gap: 8px; }
+.footer__newsletter input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--footer-line);
+  border-radius: 999px;
+  background: var(--footer-panel);
+  color: var(--c-white);
+  font: inherit;
 }
-.footer__social .ic svg { width: 16px; height: 16px; fill: none; stroke: var(--c-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.footer__social .ic--hover { top: 100%; z-index: 1; background: var(--c-accent); }
-.footer__social .ic--hover svg { stroke: var(--c-navy-800); }
-.footer__social a:hover .ic, .footer__social a:focus-visible .ic { transform: translateY(-100%); }
-
-.footer__legal { font: 200 14px/27px var(--f-sans); }
-.footer__legal p { margin: 0; text-align: center; font: 200 18px/27px var(--f-sans); }
-.footer__legal span { font-size: 14px; }
-@media (max-width: 999px) { .footer__legal p { font-size: 14px; line-height: 21px; } .footer__legal span { line-height: 21px; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .footer__social .ic, .footer__campus a, .footer__links a { transition: none !important; }
+.footer__newsletter input::placeholder { color: var(--footer-muted); opacity: 1; }
+.footer__newsletter button { padding: 8px 18px; border: 1px solid var(--footer-line); border-radius: 999px; background: var(--footer-panel); color: var(--c-white); font: 700 1rem/1.2 var(--f-sans); }
+.footer__newsletter p { margin-top: 6px; color: var(--footer-muted); font-size: .875rem; }
+.footer__contact { padding-left: clamp(14px, 1.65vw, 28px); font-style: normal; }
+.footer__contact-list { display: grid; gap: 7px; }
+.footer__contact li { display: flex; align-items: flex-start; gap: 9px; }
+.footer__contact .footer__icon { color: var(--c-accent-light); }
+.footer__base {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-block: 21px 25px;
+  color: var(--footer-muted);
+  font-size: .875rem;
+}
+.footer__affiliations, .footer__utility { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 15px; }
+.footer__affiliations { justify-content: center; }
+.footer__affiliations li { padding-left: 8px; border-left: 2px solid var(--c-highlight); }
+.footer__affiliations li:last-child { border-color: var(--c-accent-light); }
+.footer__affiliations strong { display: block; color: var(--c-white); }
+.footer__utility { justify-content: flex-end; }
+.footer__utility a { display: inline-block; padding-block: 4px; }
+@media (max-width: 1199.98px) {
+  .footer__nav { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 25px; }
+  .footer__nav a { padding-block: 5px; }
+}
+@media (max-width: 1050px) {
+  .footer { --footer-overlap: 48px; }
+  .footer__admissions { grid-template-columns: 1fr; }
+  .footer__actions { align-items: flex-start; }
+  .footer__base { grid-template-columns: 1fr 1fr; }
+  .footer__affiliations { justify-content: flex-end; }
+  .footer__base nav { grid-column: 1 / -1; }
+  .footer__utility { justify-content: flex-start; }
+}
+@media (max-width: 720px) {
+  .footer { --footer-overlap: 32px; }
+  .footer__admissions { gap: 20px; padding: 24px 18px; border-radius: 16px; }
+  .footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 14px; padding-block: 32px; }
+  .footer__action-links { grid-template-columns: auto; }
+  .footer__action-links li:nth-child(n) { padding: 0; border: 0; }
+  .footer__details, .footer__base { grid-template-columns: 1fr; }
+  .footer__details { padding-block: 0; }
+  .footer__identity, .footer__contact, .footer__newsletter { padding: 19px 0; border: 0; }
+  .footer__newsletter { border-block: 1px solid var(--footer-line); }
+  .footer__affiliations { justify-content: flex-start; }
 }

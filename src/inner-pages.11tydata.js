@@ -9,7 +9,7 @@ const FIELDS = [
 ];
 
 export default {
-  styles: ["tokens", "base", "header", "intro", "hero", "shapes", "page", "footer"],
+  styles: ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "footer"],
   pagination: { data: "innerPages", size: 1, alias: "pg" },
   permalink: (data) => `/${data.pg.slug}/index.html`,
   eleventyComputed: {
