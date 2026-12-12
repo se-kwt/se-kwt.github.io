@@ -283,6 +283,8 @@ main:has(> .page) { padding-top: 0; }
 .page-cards .ds-frame:hover > .plus > span::before, .page-cards .ds-frame:focus-within > .plus > span::before { transform: rotate(90deg); }
 .page-cards .ds-frame:hover > .plus > span::after, .page-cards .ds-frame:focus-within > .plus > span::after { transform: rotate(90deg) scale(1.02); }
 @media (prefers-reduced-motion: reduce) { .page-cards .ds-frame__photo::before, .page-cards .ds-frame__photo::after, .page-cards__over, .page-cards__more { transition: none; } }
+/* four cards: two by two, then all in one row on wide screens */
+@media (min-width: 1100px) { .page-content .page-cards:has(> :nth-child(4):last-child) .page-cards__item { flex-basis: calc(25% - 21px); } }
 
 /* ---- opening panels: photos side by side; the one pointed at widens and shows its details; a bar underneath */
 .page-panels { margin: 40px 0 8px; text-align: left; }
@@ -463,4 +465,25 @@ main:has(> .page) { padding-top: 0; }
   .page--vision .page-section:nth-child(2) .page-content > p:first-of-type { grid-row: 3; padding-bottom: 0; }
   .page--vision .page-section:nth-child(2) .page-section__media { grid-row: 1 / span 4; position: relative; top: 0; }
   .page--vision .page-section__grid .page-content > ol { grid-column: 1 / -1; margin-top: 56px; }
+}
+
+/* ---- Our Campus (pageVariant: campus): the dot grid behind the two photos set beside their text ------------ */
+.page--campus .page-section__media .ds-frame::before {
+  content: ""; position: absolute; top: -32px; right: -24px; width: 120px; height: 120px;
+  background: url("/assets/art/shapes/dots.svg") center / contain no-repeat;
+}
+.page--campus .page-section__media .ds-frame__photo { margin: 0; }
+/* the quick facts: a slim marker under each figure, clear of its label */
+.page--campus .page-content .page-stats { margin: 40px 0 0; }
+.page--campus .page-stats__item { gap: 16px; }
+.page--campus .page-stats .hl { padding: 0 8px; background-size: 200% 18%; }
+/* the play area photo is cropped to keep the child in view when its panel is narrow */
+.page--campus .page-panels__item:nth-child(4) .page-panels__img { object-position: 32% 50%; }
+/* tablets: four panels side by side are too narrow for their words, so they sit two by two with every description showing */
+@media (min-width: 800px) and (max-width: 1099.98px) {
+  .page--campus .page-content .page-panels__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  .page--campus .page-content .page-panels.is-enhanced .page-panels__item { min-height: 340px; }
+  .page--campus .page-panels.is-enhanced .page-panels__item .page-panels__more { grid-template-rows: 1fr; opacity: 1; }
+  .page--campus .page-panels__cap { right: 80px; bottom: 22px; }
+  .page--campus .page-content .page-panels.is-enhanced .page-panels__text { width: auto; }
 }

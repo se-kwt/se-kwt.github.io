@@ -128,3 +128,19 @@ test("message pages set the portrait beside the whole letter", () => {
   }
   assert.match(main("chairmans-message"), /class="page-message__closing"[^>]*>\s*<p>Thank you for trusting us/);
 });
+
+test("Our Campus is built from the design system pieces", () => {
+  const page = main("our-campus");
+  assert.match(page, /class="page page--campus page--banner"/);
+  assert.match(page, /class="ds-intro__grid"/);
+  assert.equal([...page.matchAll(/class="page-stats__item"/g)].length, 4);
+  // classrooms and auditorium each get a notched photo beside their text
+  assert.equal([...page.matchAll(/class="page-section__media"/g)].length, 2);
+  assert.equal([...page.matchAll(/class="page-cards__item"/g)].length, 4);
+  assert.equal([...page.matchAll(/class="page-panels__item[ "]/g)].length, 4);
+  assert.match(page, /class="page-panels__button" href="\/visit-campus"/);
+  assert.doesNotMatch(page, /AIIS to confirm/);
+  for (const slug of ["classrooms", "auditorium", "badminton", "cricket", "basket-ball", "soccer", "open-ground", "swimming-pool", "gymnasium", "play-area"]) {
+    assert.match(page, new RegExp(`href="/${slug}"`), slug);
+  }
+});
