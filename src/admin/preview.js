@@ -239,7 +239,7 @@
   }
 
   // Message pages (pageVariant: message): same split as the `messageSplit` filter in eleventy.config.js and the markup of
-  // src/_layouts/page-message.njk: opening paragraph beside the portrait, crest divider, body, sign-off.
+  // src/_layouts/page-message.njk: the portrait beside the letter (opening, body, closing line, sign-off).
   function messageSplit(rawBlocks) {
     var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
     function plain(b) { return String(b.body || "").replace(/<[^>]+>/g, "").trim(); }
@@ -249,7 +249,10 @@
     var cut = -1;
     rest.forEach(function (b, i) { if (cut < 0 && (b.type !== "richtext" || plain(b).length > 100)) cut = i; });
     cut = cut < 0 ? rest.length : cut + 1;
-    return { opening: rest.slice(0, cut), body: rest.slice(cut), signoff: signoff };
+    var tail = rest.slice(cut);
+    var end = tail[tail.length - 1];
+    var closing = end && end.type === "richtext" && plain(end).length < 90 ? end : null;
+    return { opening: rest.slice(0, cut), body: closing ? tail.slice(0, -1) : tail, closing: closing, signoff: signoff };
   }
 
   function MessageIntro(data) {
@@ -259,13 +262,19 @@
       h("div", { className: "page__wrap" },
         data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
         data.intro ? h("div", { className: "page-lead" }, html(inlineMd(data.intro), "p")) : null,
-        h("div", { className: "page-message__duo" + (portrait ? " page-message__duo--portrait" : "") },
-          h("div", { className: "page-message__open page-content" }, msg.opening.map(Block)),
-          portrait ? h("figure", { className: "page-message__portrait tp" }, h("img", { src: assetUrl(portrait.src), alt: portrait.alt || "" })) : null),
-        msg.body.length || msg.signoff ? h("div", { className: "page-divider page-message__divider", role: "separator" }, h("img", { src: "/assets/logos/crest-web.png", alt: "" })) : null,
-        msg.body.length || msg.signoff ? h("div", { className: "page-message__body page-content" },
-          msg.body.map(Block),
-          msg.signoff ? h("div", { className: "page-message__signoff" }, Block(msg.signoff, "signoff")) : null) : null));
+        h("div", { className: "page-message__split" + (portrait ? " page-message__split--portrait" : "") },
+          portrait ? h("div", { className: "page-message__side" },
+            h("div", { className: "ds-frame page-message__portrait" },
+              h("img", { className: "shape shape--dots ds-frame__dots", src: "/assets/art/shapes/dots.svg", alt: "" }),
+              h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(portrait.src), alt: portrait.alt || "" })),
+              h("span", { className: "plus", "aria-hidden": "true" }, h("span")))) : null,
+          h("div", { className: "page-message__text page-content" },
+            h("div", { className: "page-message__open" }, msg.opening.map(function (b, i) {
+              return h("div", { className: i === msg.opening.length - 1 ? "page-message__lead" : "page-message__greet", key: i }, Block(b, i));
+            })),
+            msg.body.length ? h("div", { className: "page-message__body" }, msg.body.map(Block)) : null,
+            msg.closing ? h("div", { className: "page-message__closing" }, Block(msg.closing, "closing")) : null,
+            msg.signoff ? h("div", { className: "page-message__signoff" }, Block(msg.signoff, "signoff")) : null))));
   }
 
   // The `pageArt` rule in eleventy.config.js: an editor's Banner photo takes the title band; otherwise the page's first photo does

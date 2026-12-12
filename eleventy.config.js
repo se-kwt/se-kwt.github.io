@@ -211,7 +211,8 @@ export default function (eleventyConfig) {
   });
 
   // Message pages (pageVariant: message): splits the text blocks into the opening (everything up to and including the first full
-  // paragraph, e.g. "Dear Parents," + the first paragraph), the body, and the sign-off (a last block that sets lines with <br>).
+  // paragraph, e.g. "Dear Parents," + the first paragraph), the body, a short closing line (the last text block before the
+  // sign-off, under 90 characters), and the sign-off (a last block that sets lines with <br>).
   eleventyConfig.addFilter("messageSplit", (blocks) => {
     const all = (blocks || []).filter((b) => b.type !== "image" || b.src);
     const plain = (b) => String(b.body || "").replace(/<[^>]+>/g, "").trim();
@@ -220,7 +221,10 @@ export default function (eleventyConfig) {
     const rest = signoff ? all.slice(0, -1) : all;
     let cut = rest.findIndex((b) => b.type !== "richtext" || plain(b).length > 100);
     cut = cut < 0 ? rest.length : cut + 1;
-    return { opening: rest.slice(0, cut), body: rest.slice(cut), signoff };
+    const tail = rest.slice(cut);
+    const end = tail[tail.length - 1];
+    const closing = end && end.type === "richtext" && plain(end).length < 90 ? end : null;
+    return { opening: rest.slice(0, cut), body: closing ? tail.slice(0, -1) : tail, closing, signoff };
   });
 
   // Inner pages: groups a page's flat `blocks` list into the sections of the Our Story layout.

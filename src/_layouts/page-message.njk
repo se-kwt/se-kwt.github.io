@@ -1,18 +1,15 @@
-{#- Message pages (chairman / principal / vice principal; front matter `pageVariant: message`), laid out like the design study's
-    "from the president" page: breadcrumbs, the accent heading, an optional lead-in line, a split of the opening paragraph and the
-    portrait, the AIIS crest divider, the body and the styled sign-off. Everything else (masthead, section dropdown) comes from
-    page.njk. Fields: `lead` (accent heading), `intro` (lead-in line, optional), `portrait` {src, alt} (optional - without it the opening
-    paragraph simply runs full width). The same markup is produced by src/admin/preview.js. -#}
+{#- Message pages (chairman / principal / vice principal; front matter `pageVariant: message`): breadcrumbs, the optional accent
+    heading and lead-in line, then a split with the tall portrait (a notched card that stays in view on desktop) beside the whole
+    letter: opening, body, closing line and sign-off. Everything else (masthead, section dropdown) comes from page.njk. Fields:
+    `lead` (accent heading), `intro` (lead-in line, optional), `portrait` {src, alt} (optional - without it the letter is centred).
+    The same markup is produced by src/admin/preview.js. -#}
 {% extends "./page.njk" %}
 {% from "page-blocks.njk" import renderBlock %}
 {% from "shapes.njk" import shape %}
 {% block intro %}
 {% set msg = blocks | messageSplit %}
-    <!-- 2. message: breadcrumbs, heading, opening + portrait, crest divider, body, sign-off -->
-    <section class="page-intro page-message has-shapes" aria-label="Message">
-      <span class="gridlines gridlines--start" aria-hidden="true"></span>
-      {{ shape("ring", "top-left", "page-intro__ring") }}
-      {{ shape("wedge", "top-right", "page-intro__wedge") }}
+    <!-- 2. message: breadcrumbs, then the portrait beside the letter -->
+    <section class="page-intro page-message" aria-label="Message">
       <div class="page__wrap">
         <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
           <ol>
@@ -25,19 +22,25 @@
 {% if lead %}        <h2 class="page-intro__heading animate-text">{{ lead | accentHeading | safe }}</h2>
 {% endif %}{% if intro %}        <div class="page-lead" data-reveal><p>{{ intro | markdownInline | safe }}</p></div>
 {% endif %}
-        <div class="page-message__duo{% if portrait and portrait.src %} page-message__duo--portrait{% endif %}">
-          <div class="page-message__open page-content" data-reveal data-reveal-delay="50">
-{% for b in msg.opening %}            {{ renderBlock(b) }}
-{% endfor %}          </div>
-{% if portrait and portrait.src %}          <figure class="page-message__portrait tp" data-reveal data-reveal-delay="300"><img src="{{ portrait.src }}" alt="{{ (portrait.alt or title) | escapeHtml | safe }}"></figure>
-{% endif %}        </div>
-{% if msg.body.length or msg.signoff %}
-        <div class="page-divider page-message__divider" role="separator"><img src="/assets/logos/crest-web.png" alt="" width="254" height="193" loading="lazy"></div>
-        <div class="page-message__body page-content" data-reveal>
-{% for b in msg.body %}          {{ renderBlock(b) }}
-{% endfor %}{% if msg.signoff %}          <div class="page-message__signoff">{{ renderBlock(msg.signoff) }}</div>
-{% endif %}        </div>
-{% endif %}
+        <div class="page-message__split{% if portrait and portrait.src %} page-message__split--portrait{% endif %}">
+{% if portrait and portrait.src %}          <div class="page-message__side">
+            <div class="ds-frame page-message__portrait">
+              {{ shape("dots", class="ds-frame__dots") }}
+              <figure class="tp ds-frame__photo"><img src="{{ portrait.src }}" alt="{{ (portrait.alt or title) | escapeHtml | safe }}"></figure>
+              <span class="plus" aria-hidden="true"><span></span></span>
+            </div>
+          </div>
+{% endif %}          <div class="page-message__text page-content">
+            <div class="page-message__open" data-reveal>
+{% for b in msg.opening %}              <div class="{{ 'page-message__lead' if loop.last else 'page-message__greet' }}">{{ renderBlock(b) }}</div>
+{% endfor %}            </div>
+{% if msg.body.length %}            <div class="page-message__body" data-reveal>
+{% for b in msg.body %}              {{ renderBlock(b) }}
+{% endfor %}            </div>
+{% endif %}{% if msg.closing %}            <div class="page-message__closing" data-reveal>{{ renderBlock(msg.closing) }}</div>
+{% endif %}{% if msg.signoff %}            <div class="page-message__signoff" data-reveal>{{ renderBlock(msg.signoff) }}</div>
+{% endif %}          </div>
+        </div>
       </div>
     </section>
 {% endblock %}

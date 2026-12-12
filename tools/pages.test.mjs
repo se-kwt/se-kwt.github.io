@@ -116,3 +116,15 @@ test("Vision and Mission keeps its text and photos in the design system layout",
   assert.equal([...page.matchAll(/class="page-section__media"/g)].length, 2);
   assert.equal([...page.matchAll(/<li>[^<]*\([^<]*<\/li>|<li>Pride in Heritage and Glory in Future<\/li>/g)].length, 10);
 });
+
+test("message pages set the portrait beside the whole letter", () => {
+  for (const slug of ["chairmans-message", "principals-message", "vice-principal-message"]) {
+    const page = main(slug);
+    assert.match(page, /class="page-message__split page-message__split--portrait"/, slug);
+    assert.match(page, /class="ds-frame page-message__portrait"/, slug);
+    assert.ok(page.indexOf("page-message__portrait") < page.indexOf("page-message__open"), slug);
+    assert.ok(page.indexOf("page-message__open") < page.indexOf("page-message__signoff"), slug);
+    assert.doesNotMatch(page, /page-message__divider/, slug);
+  }
+  assert.match(main("chairmans-message"), /class="page-message__closing"[^>]*>\s*<p>Thank you for trusting us/);
+});
