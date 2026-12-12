@@ -52,6 +52,6 @@ blocks:
       - title: "Welcome"
         body: "Successful candidates are supported through joining formalities and settling in. [AIIS to confirm: onboarding steps]"
   - type: richtext
-    body: "<p>Want to know the school first? Read <a href=\"/our-history\">our story</a>, meet <a href=\"/our-team\">our team</a> or <a href=\"/visit-campus\">plan a campus visit</a>.</p>\n"
+    body: "<p>Want to know the school first? Read <a href=\"/our-history\">our story</a> or <a href=\"/visit-campus\">plan a campus visit</a>.</p>\n"
     raw: true
 ---

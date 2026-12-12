@@ -44,7 +44,7 @@ test("a banner that is also the first photo is shown once", () => {
 
 test("every inner page has a photo behind its title", () => {
   const slugs = fs.readdirSync("content/pages").filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
-  assert.equal(slugs.length, 49);
+  assert.equal(slugs.length, 48);
   const without = slugs.filter((slug) => !/class="page[^"]* page--banner"/.test(main(slug)));
   assert.deepEqual(without, []);
   for (const slug of slugs) {

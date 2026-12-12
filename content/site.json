@@ -8,7 +8,6 @@
       { "label": "Chairman's Message", "path": "/chairmans-message" },
       { "label": "Principal's Message", "path": "/principals-message" },
       { "label": "Vice Principal's Message", "path": "/vice-principal-message" },
-      { "label": "Our Team", "path": "/our-team" },
       { "label": "Our Campus", "path": "/our-campus" } ] },
     { "title": "ACADEMICS", "path": "/kindergarten-school", "links": [
       { "label": "Kindergarten", "path": "/kindergarten-school" },
@@ -68,7 +67,6 @@
     {"label": "Our History", "path": "/our-history", "group": "About Aspire"},
     {"label": "Vision and Mission", "path": "/vision-mission", "group": "About Aspire"},
     {"label": "Principal’s Message", "path": "/principals-message", "group": "About Aspire"},
-    {"label": "Our Team", "path": "/our-team", "group": "About Aspire"},
     {"label": "Our Campus", "path": "/our-campus", "group": "About Aspire"},
     {"label": "Careers", "path": "/careers", "group": "About Aspire"},
     {"label": "Kindergarten", "path": "/kindergarten-school", "group": "Academics"},

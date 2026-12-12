@@ -580,10 +580,6 @@ collections:
         label: "About Us · Our History"
         file: content/pages/our-history.md
         fields: *pageFields
-      - name: our-team
-        label: "About Us · Our Team"
-        file: content/pages/our-team.md
-        fields: *pageFields
       - name: our-campus
         label: "About Us · Our Campus"
         file: content/pages/our-campus.md
