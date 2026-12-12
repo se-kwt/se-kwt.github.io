@@ -1,12 +1,16 @@
 ---
 title: "Our Campus"
+heroImage:
+  src: /assets/photos/pages/open-ground.jpg
+  alt: "The school building and courts"
 eyebrow: "ABOUT US"
 lead: "A campus where classrooms, stage, pool and playing fields work together."
 blocks:
   - type: richtext
     body: "Our campus is more than a set of buildings. It is where learning, performance, sport and play sit side by side, so that a student&rsquo;s day moves naturally between the classroom and the field. This page is a guide to the spaces that make up school life at AIIS."
   - type: image
-    description: "Wide view of the AIIS campus, showing the main school building and the open ground (photo to be supplied by AIIS)"
+    description: "A classroom"
+    src: /assets/photos/pages/classrooms.jpg
   - type: richtext
     body: "## Campus at a glance"
   - type: richtext
@@ -27,6 +31,9 @@ blocks:
         text: "Multimedia-enabled rooms with curated digital resources and real-time feedback. <a href=\"/classrooms\">Explore our classrooms</a>."
       - heading: "Auditorium"
         text: "The stage for annual day, award ceremonies, training sessions and inter-school competitions. <a href=\"/auditorium\">See the auditorium</a>."
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
   - type: richtext
     body: "## Spaces for sport and play"
   - type: richtext
@@ -57,8 +64,8 @@ blocks:
     body: "The best way to understand a campus is to walk through it. Families are welcome to see the classrooms and facilities in person, meet our team and ask questions."
   - type: points
     items:
-      - "Address: [AIIS to confirm: campus address]"
-      - "Phone: [AIIS to confirm: campus phone number]"
+      - "Address: Street 100, Block 1, Abbasiya School Complex, Kuwait"
+      - "Phone: [+965 5519 5455](tel:+96555195455)"
       - "Visiting hours: [AIIS to confirm: visit days and times]"
       - "[Book a campus visit](/visit-campus)"
       - "[Make an inquiry](/inquire)"

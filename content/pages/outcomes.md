@@ -1,12 +1,16 @@
 ---
 title: "Outcomes"
+heroImage:
+  src: /assets/photos/pages/middle-school.jpg
+  alt: "A teacher with middle school students"
 eyebrow: "ACADEMICS"
 lead: "Ready for the next chapter, and for everything after"
 blocks:
   - type: richtext
     body: "A school is measured by where its students go next. At AIIS, the CBSE and Cambridge IGCSE pathways are designed to lead somewhere: confident board results, well-matched university places in Kuwait, India and abroad, and young people who are ready for life beyond the classroom."
   - type: image
-    description: "Photo wanted: a group of AIIS senior students, in uniform, celebrating together on results day or at a graduation event"
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## Board results"
   - type: richtext
@@ -56,8 +60,14 @@ blocks:
     body: "## Alumni stories"
   - type: richtext
     body: "[AIIS to provide: two or three short alumni stories, each with name, graduating year, what they study or do now, and a line about their time at AIIS. Written permission is needed before publishing names or photos.]"
+  - type: image
+    description: "A student with her workbook"
+    src: /assets/photos/pages/best-igcse-cambridge-school-in-kuwait.jpg
   - type: richtext
     body: "## Begin your child&rsquo;s journey"
   - type: richtext
     body: "Every outcome starts with a first step. [Make an enquiry](/inquire), read about [admission](/admission-process), or [visit the campus](/visit-campus) and meet our teachers."
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
 ---

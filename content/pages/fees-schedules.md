@@ -1,10 +1,16 @@
 ---
 title: "Fees &amp; Schedules"
+heroImage:
+  src: /assets/photos/pages/primary-school.jpg
+  alt: "A teacher with primary students"
 lead: "CBSE fee structure, academic year 2026&ndash;2027"
 headIntroComment: false
 headSafetyNetsComment: false
 headTestHarnessComment: false
 blocks:
+  - type: image
+    description: "The school building and courts"
+    src: /assets/photos/pages/open-ground.jpg
   - type: richtext
     body: "## Tuition fees (KD)"
   - type: richtext
@@ -23,4 +29,7 @@ blocks:
   - type: richtext
     body: "<ul>\n            <li>Transport fees are paid in advance for the term and are non-refundable.</li>\n            <li>Using the bus even once in a term means the full term&rsquo;s transport fee is due &mdash; no partial discount applies.</li>\n            <li>Dropping transport requires a month&rsquo;s written notice to the Registration Office; verbal or messaging notice to drivers or staff is not accepted.</li>\n          </ul>\n"
     raw: true
+  - type: image
+    description: "A classroom"
+    src: /assets/photos/pages/classrooms.jpg
 ---

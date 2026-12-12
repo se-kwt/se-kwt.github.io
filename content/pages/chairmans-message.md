@@ -1,5 +1,8 @@
 ---
 title: "Chairman's Message"
+heroImage:
+  src: /assets/photos/pages/open-ground.jpg
+  alt: "The school building and courts"
 pageVariant: message
 portrait:
   src: /assets/photos/pages/chairmans-message.jpg

@@ -1,5 +1,8 @@
 ---
 title: "Indoor Gymnasium"
+heroImage:
+  src: /assets/photos/pages/gymnasium.jpg
+  alt: "The indoor sports hall"
 blocks:
   - type: image
     description: "Students exercising in the AIIS indoor gymnasium"
@@ -8,4 +11,7 @@ blocks:
     body: "The indoor gymnasium gives students a space to build balance, coordination, flexibility and strength through structured physical activity."
   - type: richtext
     body: "Beyond fitness, the confidence built here tends to show up elsewhere too &mdash; in the classroom, and on the field in inter-school competition."
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
 ---

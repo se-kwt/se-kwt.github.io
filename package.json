@@ -6,6 +6,7 @@
     "build": "eleventy",
     "dev": "eleventy --serve",
     "test:oauth": "node --test netlify/oauth.test.mjs",
+    "test:pages": "node --test tools/pages.test.mjs",
     "migrate:pages": "node tools/migrate-pages.mjs"
   },
   "devDependencies": {

@@ -1,5 +1,8 @@
 ---
 title: "Student Article / Magazine"
+heroImage:
+  src: /assets/photos/pages/primary-school.jpg
+  alt: "A teacher with primary students"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -15,4 +18,7 @@ blocks:
   - type: richtext
     body: "<ul class=\"page-points\">\n            <li class=\"page-points__item\">Class Display Board</li>\n            <li class=\"page-points__item\">Inter-House Creative Writing</li>\n            <li class=\"page-points__item\">Online Student Magazine</li>\n            <li class=\"page-points__item\">Annual Magazine</li>\n            <li class=\"page-points__item\">DAS Digest</li>\n          </ul>\n"
     raw: true
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
 ---

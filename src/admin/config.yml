@@ -253,11 +253,11 @@ collections:
           - { label: "Head title override (hidden, soccer.md only)", name: headTitle, widget: hidden, required: false }
           - { label: Eyebrow, name: eyebrow, widget: string, required: false, hint: "Small orange label above the title. Leave empty to use the menu section the page belongs to (e.g. ABOUT US)." }
           - { label: Lead, name: lead, widget: string, required: false, hint: "The big headline that opens the page. Put ==double equals== around the words to highlight with the blue bar; with none marked, the last word is highlighted for you." }
-          - label: "Hero photo (optional)"
+          - label: "Banner photo (optional)"
             name: heroImage
             widget: object
             required: false
-            hint: "The wide photo under the intro text (the title band itself has no photo). Leave empty to use the page's first photo, or a placeholder if it has none."
+            hint: "The wide photo across the top of the page, best about 1500 x 400. The title is written over its left side. Leave empty to use the page's first photo there if it is wide enough."
             fields:
               - { label: Photo, name: src, widget: image, required: false }
               - { label: "Alt text", name: alt, widget: string, required: false }
@@ -280,15 +280,6 @@ collections:
           - { label: "Head: intro comment (hidden)", name: headIntroComment, widget: hidden, required: false }
           - { label: "Head: safety-nets comment (hidden)", name: headSafetyNetsComment, widget: hidden, required: false }
           - { label: "Head: test-harness comment (hidden)", name: headTestHarnessComment, widget: hidden, required: false }
-          - label: "Closing links (optional)"
-            name: closing
-            widget: list
-            required: false
-            summary: "{{fields.label}}"
-            hint: "Replaces the site-wide closing bars on this page only. Leave empty to use the ones in Site Settings."
-            fields:
-              - { label: Label, name: label, widget: string }
-              - { label: Path, name: path, widget: string }
           - label: Blocks
             name: blocks
             widget: list
@@ -330,6 +321,80 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string, hint: "Shown on the closed step, e.g. Register online. The 01, 02, 03 numbers are added automatically." }
                       - { label: Details, name: body, widget: markdown, hint: "Shown when the step is opened. Can hold several paragraphs and links." }
+              - label: "Milestones (colour blocks)"
+                name: milestones
+                summary: "Milestones: {{fields.items.0.title}}…"
+                hint: "One coloured block for each milestone, three to a row."
+                fields:
+                  - label: Milestones
+                    name: items
+                    widget: list
+                    summary: "{{fields.year}} {{fields.title}}"
+                    fields:
+                      - { label: Year, name: year, widget: string, required: false, hint: "Leave empty to show Year to be confirmed." }
+                      - { label: Title, name: title, widget: string }
+                      - { label: Text, name: text, widget: text }
+              - label: "Photo cards"
+                name: photocards
+                summary: "Photo cards: {{fields.items.0.title}}…"
+                hint: "Tall photos with the title on them and a line of text underneath, as in Our Story."
+                fields:
+                  - label: Cards
+                    name: items
+                    widget: list
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: Title, name: title, widget: string }
+                      - { label: Text, name: text, widget: text }
+                      - label: Photo
+                        name: photo
+                        widget: object
+                        fields:
+                          - { label: Photo, name: src, widget: image, required: false }
+                          - { label: "Alt text", name: alt, widget: string, required: false }
+              - label: "Opening panels"
+                name: panels
+                summary: "Panels: {{fields.items.0.title}}…"
+                hint: "Photos side by side; the one pointed at widens and shows its text. An optional bar underneath."
+                fields:
+                  - label: Panels
+                    name: items
+                    widget: list
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: Title, name: title, widget: string }
+                      - { label: Text, name: text, widget: text }
+                      - label: Photo
+                        name: photo
+                        widget: object
+                        fields:
+                          - { label: Photo, name: src, widget: image, required: false }
+                          - { label: "Alt text", name: alt, widget: string, required: false }
+                  - { label: "Bar: small label", name: footLabel, widget: string, required: false }
+                  - { label: "Bar: text", name: footText, widget: string, required: false, hint: "Leave empty to hide the bar." }
+                  - label: "Bar: button"
+                    name: button
+                    widget: object
+                    required: false
+                    fields:
+                      - { label: "Button text", name: label, widget: string, required: false }
+                      - { label: Link, name: url, widget: string, required: false }
+              - label: "Card beside a photo (opening)"
+                name: story
+                summary: "Card and photo: {{fields.title}}"
+                hint: "Two boxes side by side, as at the top of Our Story: a text card and a photo. Put it before the first heading."
+                fields:
+                  - { label: "Small label", name: title, widget: string, required: false }
+                  - { label: Text, name: body, widget: markdown }
+                  - { label: "Footer title", name: footTitle, widget: string, required: false }
+                  - { label: "Footer text", name: footText, widget: string, required: false }
+                  - label: Photo
+                    name: photo
+                    widget: object
+                    fields:
+                      - { label: Photo, name: src, widget: image, required: false }
+                      - { label: "Alt text", name: alt, widget: string, required: false }
+                  - { label: "Label on the photo", name: label, widget: string, required: false }
               - label: "Callout (outlined card)"
                 name: callout
                 summary: "Callout: {{fields.body | truncate(60)}}"
@@ -559,21 +624,6 @@ collections:
         label: "Careers"
         file: content/pages/careers.md
         fields: *pageFields
-  - name: settings
-    label: Site Settings
-    files:
-      - name: settings
-        label: Inner-page Closing Links
-        file: content/settings.json
-        fields:
-          - label: "Closing links"
-            name: closing
-            widget: list
-            summary: "{{fields.label}}"
-            hint: "The navy bars at the bottom of every inner page. A page that links to itself skips that bar."
-            fields:
-              - { label: Label, name: label, widget: string }
-              - { label: Path, name: path, widget: string }
   - name: navigation
     label: Navigation
     files:

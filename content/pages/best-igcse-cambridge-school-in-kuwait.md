@@ -1,5 +1,8 @@
 ---
 title: "About Cambridge IGCSE at AIIS"
+heroImage:
+  src: /assets/photos/pages/middle-school.jpg
+  alt: "A teacher with middle school students"
 blocks:
   - type: richtext
     body: "AIIS offers a world-class Cambridge IGCSE education built around academic excellence, critical thinking, creativity and a genuine passion for lifelong learning, backed by modern, purpose-built facilities."
@@ -30,6 +33,9 @@ blocks:
         text: "Sport, the arts and community service alongside academics."
       - heading: "Personalised support"
         text: "Academic counselling and career guidance for every student."
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## Academic program overview"
   - type: points

@@ -1,5 +1,8 @@
 ---
 title: "Admission Process"
+heroImage:
+  src: /assets/photos/pages/primary-school.jpg
+  alt: "A teacher with primary students"
 lead: "For CBSE and Cambridge IGCSE, from Kindergarten onward"
 headIntroComment: false
 headSafetyNetsComment: false
@@ -7,18 +10,27 @@ headTestHarnessComment: false
 blocks:
   - type: richtext
     body: "AIIS welcomes students of every nationality and background. Our admissions process is designed to be straightforward for both new students and their parents."
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
   - type: richtext
     body: "## Academic sessions"
     blankLineBefore: true
   - type: richtext
     body: "<ul>\n            <li><strong>CBSE:</strong> April to March</li>\n            <li><strong>Cambridge IGCSE:</strong> September to June</li>\n          </ul>\n"
     raw: true
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## How admission works"
     blankLineBefore: true
   - type: richtext
     body: "<ol>\n            <li><strong>Enquiry</strong> &mdash; contact the school office to start the conversation.</li>\n            <li><strong>Registration</strong> &mdash; complete the application form and submit the required documents.</li>\n            <li><strong>Assessment</strong> &mdash; prospective students sit a written test appropriate to their grade.</li>\n            <li><strong>Meeting the Principal</strong> &mdash; selected students and their parents meet the Principal for an overview of the school.</li>\n            <li><strong>Confirmation</strong> &mdash; admission is confirmed based on test results, the interview and seat availability.</li>\n            <li><strong>Fees</strong> &mdash; tuition and transport fees are paid to confirm the place.</li>\n            <li><strong>Orientation</strong> &mdash; a parent orientation programme runs in March/April (CBSE) or September (Cambridge IGCSE).</li>\n          </ol>\n"
     raw: true
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
   - type: richtext
     body: "## Age criteria"
     blankLineBefore: true

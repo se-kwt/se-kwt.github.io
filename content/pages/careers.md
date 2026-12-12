@@ -1,12 +1,16 @@
 ---
 title: "Careers at AIIS"
+heroImage:
+  src: /assets/photos/pages/middle-school.jpg
+  alt: "A teacher with middle school students"
 eyebrow: "CAREERS"
 lead: "Teach where curiosity, care and high standards go hand in hand."
 blocks:
   - type: richtext
     body: "Aspire Indian International School is a CBSE and Cambridge IGCSE school in Kuwait, and its teachers are at the heart of everything students achieve. If you love your subject and love helping young people grow, we would be glad to hear from you."
   - type: image
-    description: "Teachers and students working together in an AIIS classroom, natural and unposed"
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
   - type: richtext
     body: "## Why teach at AIIS?"
   - type: richtext
@@ -34,6 +38,9 @@ blocks:
   - type: richtext
     body: "Current vacancies: [AIIS to confirm: vacancy list / careers form URL]. Until this is published, you are welcome to introduce yourself through our <a href=\"/contact\">contact page</a>, mentioning your subject and the stage you teach."
     raw: true
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
   - type: richtext
     body: "## How hiring works"
   - type: steps

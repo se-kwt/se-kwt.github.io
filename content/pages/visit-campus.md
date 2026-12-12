@@ -1,12 +1,16 @@
 ---
 title: "Visit the Campus"
+heroImage:
+  src: /assets/photos/pages/open-ground.jpg
+  alt: "The school building and courts"
 eyebrow: "ADMISSIONS"
 lead: "The best way to know a school is to walk its corridors and meet the people in them."
 blocks:
   - type: richtext
     body: "Families choosing a school for their child want to see it working, not only read about it. We welcome parents and prospective students to Aspire Indian International School (CBSE and Cambridge IGCSE) to see a normal school day and ask us anything."
   - type: image
-    description: "A member of staff welcoming a parent and child at the AIIS main entrance on a school morning. [AIIS to supply]"
+    description: "A classroom"
+    src: /assets/photos/pages/classrooms.jpg
   - type: richtext
     body: "## Ways to visit"
   - type: richtext
@@ -36,18 +40,24 @@ blocks:
   - type: richtext
     body: "Visits are arranged in advance. [AIIS to confirm: booking method and visit days and hours] To request a time, send us a short <a href=\"/inquire\">enquiry</a> with your child&rsquo;s grade and a few preferred dates, or reach the school office through <a href=\"/contact\">Contact</a>. We will confirm your visit with you. [AIIS to confirm: how and when confirmation is sent]"
     raw: true
+  - type: image
+    description: "The swimming pool"
+    src: /assets/photos/pages/swimming-pool.jpg
   - type: richtext
     body: "## Finding us"
   - type: richtext
     body: "The school week runs Sunday to Thursday, and the Administration Office is open 7:00 am &ndash; 2:00 pm. Please check with us first, as hours can change through the year. [AIIS to confirm: visit hours]"
   - type: points
     items:
-      - "**Address** &mdash; [AIIS to confirm: full campus address]"
-      - "**Phone** &mdash; [AIIS to confirm: school office phone number]"
+      - "**Address** &mdash; Street 100, Block 1, Abbasiya School Complex, Kuwait"
+      - "**Phone** &mdash; [+965 5519 5455](tel:+96555195455)"
       - "**Parking and drop-off** &mdash; [AIIS to confirm: visitor parking and entrance to use]"
   - type: richtext
     body: "## Ready to take the next step?"
   - type: richtext
     body: "Seen the campus and liked what you saw? Read <a href=\"/how-to-apply\">how to apply</a>, <a href=\"/inquire\">send an enquiry</a> or <a href=\"/contact\">contact the school</a>. We look forward to meeting you."
     raw: true
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
 ---

@@ -1,5 +1,8 @@
 ---
 title: "Cricket"
+heroImage:
+  src: /assets/photos/pages/cricket.png
+  alt: "The cricket nets"
 blocks:
   - type: image
     description: "The AIIS cricket team training on the field"
@@ -9,4 +12,7 @@ blocks:
     raw: true
   - type: richtext
     body: "Training is built around skill development, but also team spirit, discipline and the leadership qualities that come with competitive sport."
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
 ---

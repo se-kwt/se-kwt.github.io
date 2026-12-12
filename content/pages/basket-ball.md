@@ -1,5 +1,8 @@
 ---
 title: "Basketball"
+heroImage:
+  src: /assets/photos/pages/basket-ball.jpg
+  alt: "Students playing basketball"
 blocks:
   - type: image
     description: "Students playing basketball at AIIS"
@@ -9,4 +12,7 @@ blocks:
     raw: true
   - type: richtext
     body: "As a team sport, it also teaches communication, coordination and sportsmanship alongside the game itself."
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
 ---

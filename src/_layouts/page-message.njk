@@ -1,14 +1,18 @@
 {#- Message pages (chairman / principal / vice principal; front matter `pageVariant: message`), laid out like the design study's
     "from the president" page: breadcrumbs, the accent heading, an optional lead-in line, a split of the opening paragraph and the
-    portrait, the AIIS crest divider, the body and the styled sign-off. Everything else (masthead, section dropdown, closing buttons) comes from
+    portrait, the AIIS crest divider, the body and the styled sign-off. Everything else (masthead, section dropdown) comes from
     page.njk. Fields: `lead` (accent heading), `intro` (lead-in line, optional), `portrait` {src, alt} (optional - without it the opening
     paragraph simply runs full width). The same markup is produced by src/admin/preview.js. -#}
 {% extends "./page.njk" %}
 {% from "page-blocks.njk" import renderBlock %}
+{% from "shapes.njk" import shape %}
 {% block intro %}
 {% set msg = blocks | messageSplit %}
     <!-- 2. message: breadcrumbs, heading, opening + portrait, crest divider, body, sign-off -->
-    <section class="page-intro page-message" aria-label="Message">
+    <section class="page-intro page-message has-shapes" aria-label="Message">
+      <span class="gridlines gridlines--start" aria-hidden="true"></span>
+      {{ shape("ring", "top-left", "page-intro__ring") }}
+      {{ shape("wedge", "top-right", "page-intro__wedge") }}
       <div class="page__wrap">
         <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
           <ol>

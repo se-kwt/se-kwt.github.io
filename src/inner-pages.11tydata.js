@@ -4,12 +4,12 @@
 // field off the paginated item. Add a name to FIELDS if a field is added to the
 // Inner Pages collection in src/admin/config.yml.
 const FIELDS = [
-  "title", "headTitle", "crumbLabel", "lead", "eyebrow", "blocks", "pageVariant", "portrait", "intro",
+  "title", "headTitle", "crumbLabel", "lead", "eyebrow", "heroImage", "blocks", "pageVariant", "portrait", "intro",
   "headNoindexComment", "headIntroComment", "headSafetyNetsComment", "headTestHarnessComment",
 ];
 
 export default {
-  styles: ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "footer"],
+  styles: ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "design", "footer"],
   pagination: { data: "innerPages", size: 1, alias: "pg" },
   permalink: (data) => `/${data.pg.slug}/index.html`,
   eleventyComputed: {

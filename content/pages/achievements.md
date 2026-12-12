@@ -1,5 +1,8 @@
 ---
 title: "Achievements"
+heroImage:
+  src: /assets/photos/pages/student-leadership-program.jpg
+  alt: "Student council members with a teacher"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -7,6 +10,9 @@ headTestHarnessComment: false
 blocks:
   - type: richtext
     body: "Beyond the classroom, AIIS runs a steady calendar of small initiatives built around kindness, wellbeing and everyday habits &mdash; alongside the competitions its students regularly take part in."
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
   - type: richtext
     body: "## Everyday initiatives"
   - type: richtext
@@ -14,8 +20,14 @@ blocks:
     raw: true
   - type: richtext
     body: "On &ldquo;Wednesdays of Giving,&rdquo; for instance, students bring food from home to share with the school&rsquo;s support staff &mdash; a small, recurring act that says thank you to the people usually working behind the scenes. A daily &ldquo;Hydration Bell&rdquo; reminds the whole campus to pause and drink water, and morning affirmations give students a steady, positive way to start the day."
+  - type: image
+    description: "Young students at a mini zoo activity"
+    src: /assets/photos/pages/clubs.jpg
   - type: richtext
     body: "## Competing beyond AIIS"
   - type: richtext
     body: "AIIS students regularly take part in inter-school events &mdash; from science and robotics exhibitions to art, recitation and cultural competitions &mdash; and have brought home placements and recognition across several of them."
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
 ---

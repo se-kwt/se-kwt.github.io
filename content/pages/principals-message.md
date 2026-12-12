@@ -1,5 +1,8 @@
 ---
 title: "Principal's Message"
+heroImage:
+  src: /assets/photos/pages/classrooms.jpg
+  alt: "A classroom"
 pageVariant: message
 portrait:
   src: /assets/photos/pages/principals-message.jpg

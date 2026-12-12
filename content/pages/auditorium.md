@@ -1,5 +1,8 @@
 ---
 title: "Auditorium"
+heroImage:
+  src: /assets/photos/pages/auditorium.jpg
+  alt: "The school auditorium"
 blocks:
   - type: image
     description: "Students performing on stage in the AIIS auditorium"
@@ -10,4 +13,7 @@ blocks:
   - type: richtext
     body: "<p>Beyond formal events, it's where students get a stage of their own: a place to perform, compete and build the confidence that carries into later challenges.</p>\n"
     raw: true
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
 ---

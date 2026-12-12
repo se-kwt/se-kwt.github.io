@@ -1,12 +1,16 @@
 ---
 title: "Admissions Events"
+heroImage:
+  src: /assets/photos/pages/kindergarten-school.jpg
+  alt: "A group of KG students"
 eyebrow: "ADMISSIONS"
 lead: "See the classrooms, meet the teachers, and ask your questions in person"
 blocks:
   - type: richtext
     body: "Choosing a school is easier once you have walked its corridors. Our admissions events give families a first-hand look at how children learn at AIIS, how teachers work with them, and what the community feels like day to day. Each event is open to families exploring CBSE or Cambridge IGCSE."
   - type: image
-    description: "Parents and a prospective student chatting with a teacher during a campus open day at AIIS"
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
   - type: richtext
     body: "## Events for every stage"
   - type: richtext
@@ -44,5 +48,8 @@ blocks:
   - type: richtext
     body: "## Ready for the next step?"
   - type: richtext
-    body: "After an event, our team is glad to walk you through [how to apply](/how-to-apply) and the documents you will need. For questions about timings or accessibility, please [contact us](/contact) [AIIS to confirm: admissions phone and email]."
+    body: "After an event, our team is glad to walk you through [how to apply](/how-to-apply) and the documents you will need. For questions about timings or accessibility, please [contact us](/contact) ([+965 5519 5455](tel:+96555195455), [info@aiiskwt.com](mailto:info@aiiskwt.com))."
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
 ---

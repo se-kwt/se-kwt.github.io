@@ -1,5 +1,8 @@
 ---
 title: "Badminton"
+heroImage:
+  src: /assets/photos/pages/badminton.jpg
+  alt: "Badminton in the indoor hall"
 blocks:
   - type: image
     description: "Students playing badminton at AIIS"
@@ -9,4 +12,7 @@ blocks:
     raw: true
   - type: richtext
     body: "Beyond fitness and strength, the game sharpens focus and concentration &mdash; benefits that carry well beyond the court."
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
 ---

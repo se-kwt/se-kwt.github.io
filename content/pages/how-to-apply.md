@@ -1,10 +1,16 @@
 ---
 title: "How to Apply"
+heroImage:
+  src: /assets/photos/pages/kindergarten-school.jpg
+  alt: "A group of KG students"
 eyebrow: "ADMISSIONS"
 lead: "Five steps from first enquiry to a confirmed place"
 blocks:
   - type: richtext
     body: "Applying to AIIS is straightforward. This page is your quick checklist: what to do, what to bring and where to start. For the full detail behind each stage, see our [Admission Process](/admission-process/)."
+  - type: image
+    description: "A student in the KG play area"
+    src: /assets/photos/pages/play-area.jpg
   - type: richtext
     body: "## Steps to apply"
   - type: steps
@@ -38,10 +44,16 @@ blocks:
   - type: richtext
     body: "**Application deadline:** [AIIS to confirm: application deadline for the coming academic year]<br>**Assessment dates:** [AIIS to confirm: assessment and Principal meeting dates]"
     raw: false
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## Fees and support"
   - type: richtext
     body: "Tuition and transport fees are published in our [Fees &amp; Schedules](/fees-schedules/) page, so you can plan before you apply. [AIIS to confirm: scholarship or financial assistance information, if offered.]"
+  - type: image
+    description: "Young students at a mini zoo activity"
+    src: /assets/photos/pages/clubs.jpg
   - type: richtext
     body: "## Questions along the way?"
   - type: richtext

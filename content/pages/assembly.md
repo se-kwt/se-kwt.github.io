@@ -1,5 +1,8 @@
 ---
 title: "Assembly"
+heroImage:
+  src: /assets/photos/pages/school-anthem.jpg
+  alt: "Students singing on stage"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -15,4 +18,7 @@ blocks:
   - type: richtext
     body: "<ol>\n            <li>Quran Rendition</li>\n            <li>Salutation</li>\n            <li>Kuwait National Anthem</li>\n            <li>School Prayer</li>\n            <li>Thought for the Day</li>\n            <li>News</li>\n            <li>Vocabulary &amp; Pronunciation</li>\n            <li>Theme-Based Presentation</li>\n            <li>Announcements &amp; Awards</li>\n            <li>Birthday Celebrations</li>\n            <li>Indian National Anthem</li>\n          </ol>\n"
     raw: true
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
 ---

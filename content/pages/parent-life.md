@@ -1,16 +1,23 @@
 ---
 title: "Parent Life"
+heroImage:
+  src: /assets/photos/pages/kindergarten-school.jpg
+  alt: "A group of KG students"
 eyebrow: "SCHOOL LIFE"
 lead: "You are not just a parent at AIIS &mdash; you are part of the school."
 blocks:
   - type: richtext
     body: "Starting at a new school can feel like a big step for the whole family. At AIIS, parents and teachers work as partners, so you always know how your child is doing and who to speak to when you have a question."
   - type: image
-    description: "Parents chatting with teachers and each other in the school courtyard at drop-off or on an event day at AIIS"
+    description: "A student in the KG play area"
+    src: /assets/photos/pages/play-area.jpg
   - type: richtext
     body: "## Your journey starts here"
   - type: richtext
     body: "Joining AIIS begins with a conversation. Read how admission works, tour the campus, and meet the people who will teach your child. Questions are always welcome, before and after your child&rsquo;s first day. See the <a href=\"/admission-process\">Admission Process</a> or <a href=\"/visit-campus\">visit the campus</a>."
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## Staying in touch"
   - type: richtext
@@ -39,6 +46,9 @@ blocks:
     body: "## Events and celebrations"
   - type: richtext
     body: "Parents are welcome at many moments of the school year, from Kindergarten Graduation Day to festival celebrations. Find dates on the <a href=\"/calendar\">school calendar</a> and see how we mark occasions on our <a href=\"/celebrations\">Celebrations</a> page."
+  - type: image
+    description: "Young students at a mini zoo activity"
+    src: /assets/photos/pages/clubs.jpg
   - type: richtext
     body: "## Be part of the community"
   - type: richtext

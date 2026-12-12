@@ -9,9 +9,10 @@
 {% set eyebrow = ourStory.hero.eyebrow %}
 {% set blocks = [] %}
 {% set pageVariant = "our-story" %}
-{% set styles = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "our-story", "footer"] %}
+{% set styles = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "design", "our-story", "footer"] %}
+{% set banner = "/assets/photos/pages/student-leadership-program.jpg" %}
 {% macro amp(s) %}{{ s | escape | replace("&#39;", "'") | safe }}{% endmacro %}
-{% macro storyPhoto(photo, description, lazy) %}{% if photo %}<figure class="tp os-frame__photo"><img src="{{ photo if photo[0] == '/' else '/' + photo }}" alt="{{ description | escapeHtml | safe }}"{% if lazy %} loading="lazy"{% endif %}></figure>{% else %}<figure class="tp os-frame__photo" data-temp-photo><span class="sr">Placeholder — a photo of {{ description | escapeHtml | safe }} is not yet in place</span></figure>{% endif %}{% endmacro %}
+{% macro storyPhoto(photo, description, lazy) %}{% if photo %}<figure class="tp ds-frame__photo"><img src="{{ photo if photo[0] == '/' else '/' + photo }}" alt="{{ description | escapeHtml | safe }}"{% if lazy %} loading="lazy"{% endif %}></figure>{% else %}<figure class="tp ds-frame__photo" data-temp-photo><span class="sr">Placeholder — a photo of {{ description | escapeHtml | safe }} is not yet in place</span></figure>{% endif %}{% endmacro %}
 {#- one photo card for each part of the mission statement -#}
 {% set pillars = [
   { title: "Question boldly", src: "/assets/photos/values/caring-teachers-photo.jpg", alt: "A teacher with two students in the science laboratory", focus: "50% 30%" },
@@ -35,20 +36,20 @@
         </nav>
         <h2 class="os-statement">{{ ourStory.lead.title | hl | markdownInline | safe }}</h2>
         <p class="os-intro__lead">{{ ourStory.lead.copy | markdownInline | safe }}</p>
-        <div class="os-intro__grid">
-          <div class="os-promise" data-reveal>
-            {{ shape("mark", class="os-promise__shape") }}
-            <p class="os-eyebrow">{{ amp(ourStory.lead.callout.eyebrow) }}</p>
-            <blockquote class="os-promise__quote"{{ ourStory.lead.callout | placeholderAttr | safe }}><p>&ldquo;{{ ourStory.lead.callout.text | markdownInline | safe }}&rdquo;</p></blockquote>
-            <div class="os-promise__foot">
+        <div class="ds-intro__grid">
+          <div class="ds-promise" data-reveal>
+            {{ shape("mark", class="ds-promise__shape") }}
+            <p class="ds-eyebrow">{{ amp(ourStory.lead.callout.eyebrow) }}</p>
+            <blockquote class="ds-promise__quote"{{ ourStory.lead.callout | placeholderAttr | safe }}><p>&ldquo;{{ ourStory.lead.callout.text | markdownInline | safe }}&rdquo;</p></blockquote>
+            <div class="ds-promise__foot">
               <p><strong>{{ amp(ourStory.lead.callout.footTitle) }}</strong><span data-placeholder="sample curriculum line, not confirmed">{{ amp(ourStory.lead.callout.footText) }}</span></p>
-              <span class="os-promise__mark" aria-hidden="true">AIIS</span>
+              <span class="ds-promise__mark" aria-hidden="true">AIIS</span>
             </div>
           </div>
-          <div class="os-frame os-frame--campus" data-reveal data-reveal-delay="250">
-            {{ shape("dots", class="os-frame__dots") }}
+          <div class="ds-frame ds-frame--campus" data-reveal data-reveal-delay="250">
+            {{ shape("dots", class="ds-frame__dots") }}
             {{ storyPhoto(ourStory.hero.photo, ourStory.hero.photoDescription, false) }}
-{% if ourStory.hero.photoLabel %}            <p class="os-frame__pill">{{ amp(ourStory.hero.photoLabel) }}</p>
+{% if ourStory.hero.photoLabel %}            <p class="ds-frame__pill">{{ amp(ourStory.hero.photoLabel) }}</p>
 {% endif %}            <span class="plus" aria-hidden="true"><span></span></span>
           </div>
         </div>
@@ -74,12 +75,12 @@
     <section class="os-mission" aria-labelledby="os-mission-title">
       <div class="os-wrap">
         <div class="os-mission__head" data-reveal>
-          <h2 id="os-mission-title" class="os-eyebrow">{{ ourStory.mission.eyebrow | safe }}</h2>
+          <h2 id="os-mission-title" class="ds-eyebrow">{{ ourStory.mission.eyebrow | safe }}</h2>
           <p class="os-mission__statement"{{ ourStory.mission.title | placeholderAttr | safe }}>{{ ourStory.mission.title.text | hl | markdownInline | safe }}</p>
         </div>
         <ul class="os-mission__cards">
-{% for pillar in pillars %}          <li class="os-frame" data-reveal data-reveal-delay="{{ 50 + loop.index0 * 200 }}">
-            <figure class="tp os-frame__photo">
+{% for pillar in pillars %}          <li class="ds-frame" data-reveal data-reveal-delay="{{ 50 + loop.index0 * 200 }}">
+            <figure class="tp ds-frame__photo">
               <img src="{{ pillar.src }}" alt="{{ pillar.alt }}" loading="lazy" style="object-position: {{ pillar.focus }}">
               <figcaption class="os-pillar__title">{{ pillar.title }}</figcaption>
             </figure>
@@ -100,7 +101,7 @@
       {{ shape("plus", "top-left", "os-shape--duo-left") }}
       {{ shape("ring", "bottom-right", "os-shape--duo-right") }}
       <div class="os-wrap">
-        <p class="os-eyebrow">{{ amp(ourStory.difference.eyebrow) }}</p>
+        <p class="ds-eyebrow">{{ amp(ourStory.difference.eyebrow) }}</p>
         <h2 class="os-duo">
 {% for line in [ourStory.difference.line1, ourStory.difference.line2] %}          <span class="os-duo__line">{{ amp(line.start) }} <small>{{ amp(line.join) }}</small> {{ amp(line.end) }}</span>
 {% endfor %}        </h2>
@@ -109,14 +110,14 @@
 {% for block in ourStory.storyBlocks %}    <section class="os-row{% if loop.index % 2 == 0 %} os-row--flip{% endif %}" aria-label="{{ block.heading | replace('==', '') | escapeHtml | safe }}">
       <div class="os-wrap os-row__grid">
         <div class="os-row__copy" data-reveal>
-          <p class="os-eyebrow">0{{ loop.index }}{% if block.eyebrow %} &middot; {{ amp(block.eyebrow) }}{% endif %}</p>
+          <p class="ds-eyebrow">0{{ loop.index }}{% if block.eyebrow %} &middot; {{ amp(block.eyebrow) }}{% endif %}</p>
           <h2 class="os-row__title">{{ block.heading | accentHeading | safe }}</h2>
           <p class="os-row__text"{{ block.copy | placeholderAttr | safe }}>{{ block.copy.text | markdownInline | safe }}</p>
           <a class="large-button os-button" href="{{ block.linkHref }}"><span class="inner"><span>{{ block.linkLabel | markdownInline | safe }}</span><span aria-hidden="true">{{ block.linkLabel | markdownInline | safe }}</span></span><span class="plus" aria-hidden="true"><span></span></span></a>
         </div>
-        <div class="os-frame" data-reveal data-reveal-delay="250">
-          {{ shape("dots" if loop.index % 2 == 1 else "wedge", class="os-frame__dots") }}
-          <a class="os-frame__link" href="{{ block.linkHref }}" tabindex="-1" aria-hidden="true">
+        <div class="ds-frame" data-reveal data-reveal-delay="250">
+          {{ shape("dots" if loop.index % 2 == 1 else "wedge", class="ds-frame__dots") }}
+          <a class="ds-frame__link" href="{{ block.linkHref }}" tabindex="-1" aria-hidden="true">
             {{ storyPhoto(block.photo, block.photoDescription, true) }}
             <span class="plus"><span></span></span>
           </a>
@@ -124,5 +125,3 @@
       </div>
     </section>
 {% endfor %}{% endblock %}
-{#- no closing band on this page (the empty block also stops page.njk drawing its own button row) -#}
-{% block closing %}{% endblock %}

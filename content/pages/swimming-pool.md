@@ -1,5 +1,8 @@
 ---
 title: "Swimming Pool"
+heroImage:
+  src: /assets/photos/pages/swimming-pool.jpg
+  alt: "The swimming pool"
 blocks:
   - type: image
     description: "Students in a swimming class at the AIIS pool"
@@ -9,4 +12,7 @@ blocks:
     raw: true
   - type: richtext
     body: "Classes run under experienced coaches and a qualified, trained lifeguard, so safety stays in place throughout every session."
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
 ---

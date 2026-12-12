@@ -1,9 +1,15 @@
 ---
 title: "Weekly Test"
+heroImage:
+  src: /assets/photos/pages/classrooms.jpg
+  alt: "A classroom"
 blocks:
   - type: richtext
     body: "<p>Weekly and periodic testing at AIIS is designed to keep learning on track in small, manageable steps rather than relying on just one or two exams a term. Each grade works through a cycle of short, subject-by-subject assessments — alongside themed activity days for our youngest learners — spread across the academic year.</p>\n"
     raw: true
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## How the cycle works"
   - type: richtext
@@ -12,4 +18,7 @@ blocks:
   - type: richtext
     body: "<p data-placeholder=\"exact grade-by-grade weekly test dates and subject rotations (published each term by the school)\">A detailed, grade-wise weekly test calendar is published and updated by the school each term.</p>\n"
     raw: true
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
 ---

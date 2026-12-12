@@ -1,10 +1,16 @@
 ---
 title: "School Calendar"
+heroImage:
+  src: /assets/photos/pages/auditorium.jpg
+  alt: "The school auditorium"
 eyebrow: "SCHOOL LIFE"
 lead: "The shape of the academic year 2026&ndash;2027, at a glance."
 blocks:
   - type: richtext
     body: "Families plan best when they can see the year ahead. This page brings together the dates and rhythms AIIS already publishes &mdash; the school week, fee instalments, testing cycles and celebrations &mdash; so you know what to expect and when."
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
   - type: richtext
     body: "## Key dates for 2026&ndash;2027"
   - type: richtext
@@ -28,6 +34,9 @@ blocks:
     body: "## Full calendar"
   - type: richtext
     body: "The complete year planner, including term dates, holidays, examinations and events, will be available as a downloadable or embedded calendar: [AIIS to confirm: calendar PDF or embed URL]."
+  - type: image
+    description: "Young students at a mini zoo activity"
+    src: /assets/photos/pages/clubs.jpg
   - type: richtext
     body: "## Questions about a date?"
   - type: points

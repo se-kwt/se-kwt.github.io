@@ -1,12 +1,16 @@
 ---
 title: "Our Team"
+heroImage:
+  src: /assets/photos/pages/student-leadership-program.jpg
+  alt: "Student council members with a teacher"
 eyebrow: "ABOUT US"
 lead: "The people who teach, lead and look after every child at AIIS."
 blocks:
   - type: richtext
     body: "Behind every confident student at AIIS is a team of educators and staff who know them by name. This page is a directory of the people who lead our school and the departments that shape each school day, so families always know who to turn to."
   - type: image
-    description: "Group photo of AIIS leadership and teaching staff together on the school campus"
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
   - type: richtext
     body: "## School leadership"
   - type: richtext
@@ -59,4 +63,7 @@ blocks:
   - type: richtext
     body: "We are always glad to hear from educators who share our belief in nurturing curious, confident learners. See current openings on our <a href=\"/careers\">Careers</a> page, or <a href=\"/contact\">contact the school</a> to reach a team member."
     raw: true
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
 ---

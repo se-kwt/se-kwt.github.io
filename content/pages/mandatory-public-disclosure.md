@@ -1,9 +1,15 @@
 ---
 title: "Mandatory Public Disclosure"
+heroImage:
+  src: /assets/photos/pages/classrooms.jpg
+  alt: "A classroom"
 headIntroComment: false
 headSafetyNetsComment: false
 headTestHarnessComment: false
 blocks:
+  - type: image
+    description: "The school building and courts"
+    src: /assets/photos/pages/open-ground.jpg
   - type: richtext
     body: "## General information"
   - type: richtext
@@ -17,4 +23,7 @@ blocks:
   - type: richtext
     body: "<ul>\n            <li>Details of additional rooms</li>\n            <li>Dar Al Salam commercial licence</li>\n            <li>Water test report</li>\n            <li>Transportation fee structure</li>\n            <li>Transport certificate</li>\n            <li>Structural soundness certificate</li>\n            <li>Self-certification</li>\n            <li>School calendar (CBSE)</li>\n            <li>PTA members</li>\n            <li>No-objection certificate (NOC)</li>\n            <li>Ministry of Education licence</li>\n            <li>Managing committee</li>\n            <li>Fire and safety certificate</li>\n            <li>Fee structure (CBSE)</li>\n            <li>Annual report</li>\n            <li>Affiliation letter</li>\n            <li>CBSE Grade 10 board results</li>\n          </ul>\n"
     raw: true
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
 ---

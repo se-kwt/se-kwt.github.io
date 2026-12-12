@@ -50,6 +50,15 @@ function escapeHtml(str) {
   return String(str).replace(HTML_ESCAPE_RE, (ch) => HTML_ESCAPES[ch]);
 }
 
+// Inner pages: which photo goes in the title band and which stays under the intro. An editor's Banner photo (heroImage) always
+// takes the band. Without one, the page's first photo moves there when it is wide enough to fill it (3:1 and 1200px or more).
+export function pageArt(heroImage, firstPhoto, sizeOf) {
+  if (heroImage && heroImage.src) return { banner: heroImage.src, photo: firstPhoto && firstPhoto.src !== heroImage.src ? firstPhoto : null };
+  const size = firstPhoto ? sizeOf(firstPhoto.src) : null;
+  if (size && size.w >= 1200 && size.w / size.h >= 3) return { banner: firstPhoto.src, photo: null };
+  return { banner: "", photo: firstPhoto || null };
+}
+
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("src/js");
@@ -220,7 +229,7 @@ export default function (eleventyConfig) {
   //  - sections: one per "## Heading" block, holding the blocks up to the next heading
   // A section that has a photo and nothing wide in it (cards, point lists, steps, fact tiles, buttons, tables) gets that photo as its `media`,
   // shown beside the copy; otherwise the photo stays in the flow as a full-width figure.
-  const WIDE_TYPES = new Set(["features", "points", "steps", "stats", "buttons"]);
+  const WIDE_TYPES = new Set(["features", "points", "milestones", "photocards", "panels", "steps", "stats", "buttons"]);
   const isWide = (b) => WIDE_TYPES.has(b.type) || (b.type === "richtext" && /<table[\s>]/i.test(String(b.body || "")));
   const headingOf = (b) => {
     if (b.type !== "richtext" || b.raw) return null;
@@ -235,7 +244,7 @@ export default function (eleventyConfig) {
     const kept = all.filter((b) => b.type !== "image" || b.src);
     all.length = 0;
     all.push(...kept);
-    const heroAt = all.findIndex((b) => b.type === "image" && b.src);
+    const heroAt = all.some((b) => b.type === "story") ? -1 : all.findIndex((b) => b.type === "image" && b.src);
     const hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
     const intro = { heading: "", blocks: [] };
     const sections = [];
@@ -297,11 +306,7 @@ export default function (eleventyConfig) {
     return { ...size, ratio: Math.min(3.75, Math.max(2, size.w / size.h)) };
   });
 
-  // Drops the link that points at the page being rendered, so a closing bar never links a page to itself.
-  eleventyConfig.addFilter("exceptPath", (links, url) => {
-    const target = String(url || "").replace(/\/+$/, "");
-    return (links || []).filter((link) => String(link.path || "").replace(/\/+$/, "") !== target);
-  });
+  eleventyConfig.addFilter("pageArt", (heroImage, firstPhoto) => pageArt(heroImage, firstPhoto, eleventyConfig.getFilter("photoInfo")));
 
   // Edits under content/pages/ and content/*.json sit outside "src", so watch them explicitly.
   eleventyConfig.addWatchTarget(`${PAGES_DIR}/**/*.md`);

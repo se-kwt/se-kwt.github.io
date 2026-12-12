@@ -46,7 +46,7 @@
   // animations in their end state (marker bars filled, steps open, nothing waiting to fade in). The menu is not available in the
   // editor, so the sub-nav row, the breadcrumbs and the mobile dropdown are left out of the preview.
 
-  var WIDE_TYPES = { features: 1, points: 1, steps: 1, stats: 1, buttons: 1 };
+  var WIDE_TYPES = { features: 1, points: 1, milestones: 1, photocards: 1, panels: 1, steps: 1, stats: 1, buttons: 1 };
   function isWide(b) {
     return !!WIDE_TYPES[b.type] || (b.type === "richtext" && /<table[\s>]/i.test(String(b.body || "")));
   }
@@ -60,7 +60,8 @@
   function pageSections(rawBlocks) {
     var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
     var heroAt = -1;
-    all.forEach(function (b, i) { if (heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
+    var paired = all.some(function (b) { return b.type === "story"; });
+    all.forEach(function (b, i) { if (!paired && heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
     var hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
     var intro = { heading: "", blocks: [] };
     var sections = [];
@@ -119,6 +120,19 @@
     return markup.replace(/<table/g, '<div class="page-table"><table').replace(/<\/table>/g, "</table></div>");
   }
 
+  function Pill(label, key) {
+    return h("li", { key: key }, h("a", { className: "large-button", href: "#" },
+      h("span", { className: "inner" }, html(inlineMd(label), "span"), html(inlineMd(label), "span", { "aria-hidden": "true" })),
+      h("span", { className: "plus", "aria-hidden": "true" }, h("span"))));
+  }
+
+  // A photo as a notched card with the "+" (design.css).
+  function PhotoCard(block) {
+    return h("div", { className: "ds-frame" },
+      h("figure", { className: "tp ds-frame__photo" }, block.src ? h("img", { src: assetUrl(block.src), alt: block.description || "" }) : null),
+      h("span", { className: "plus", "aria-hidden": "true" }, h("span")));
+  }
+
   function Block(block, i) {
     var items = block.items || [];
     switch (block.type) {
@@ -147,6 +161,53 @@
             h("div", { className: "page-steps__panel" },
               h("div", { className: "page-steps__body" }, html(blockMd(item.body), "div", { className: "page-content page-steps__inner" }))));
         }));
+      case "milestones":
+        return h("ul", { className: "page-milestones", key: i }, (block.items || []).map(function (item, n) {
+          return h("li", { className: "page-milestones__item", key: n },
+            h("img", { className: "shape shape--mark page-milestones__mark", src: "/assets/art/shapes/mark.svg", alt: "" }),
+            item.year ? html(inlineMd(item.year), "p", { className: "page-milestones__year" }) : h("p", { className: "page-milestones__tbc" }, "Year to be confirmed"),
+            html(inlineMd(item.title), "h3", { className: "page-milestones__title" }),
+            html(inlineMd(item.text), "p", { className: "page-milestones__text" }));
+        }));
+      case "photocards":
+        return h("ul", { className: "page-cards", key: i }, (block.items || []).map(function (item, n) {
+          return h("li", { className: "page-cards__item", key: n },
+            h("div", { className: "ds-frame", tabIndex: 0 },
+              item.photo && item.photo.src
+                ? h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(item.photo.src), alt: item.photo.alt || "" }))
+                : h("div", { className: "ds-frame__photo page-cards__blank" }),
+              h("div", { className: "page-cards__over" },
+                html(inlineMd(item.title), "h3", { className: "page-cards__title" }),
+                h("div", { className: "page-cards__more" }, h("div", null, html(inlineMd(item.text), "p", { className: "page-cards__text" })))),
+              h("span", { className: "plus", "aria-hidden": "true" }, h("span"))));
+        }));
+      case "panels":
+        return h("div", { className: "page-panels", key: i },
+          h("ul", { className: "page-panels__list" }, (block.items || []).map(function (item, n) {
+            return h("li", { className: "page-panels__item" + (n === 1 ? " is-open" : ""), key: n },
+              item.photo && item.photo.src ? h("img", { className: "page-panels__img", src: assetUrl(item.photo.src), alt: item.photo.alt || "" }) : null,
+              h("div", { className: "page-panels__cap" },
+                html(inlineMd(item.title), "h3", { className: "page-panels__title" }),
+                h("div", { className: "page-panels__more" }, h("div", null, html(inlineMd(item.text), "p", { className: "page-panels__text" })))),
+              h("span", { className: "plus", "aria-hidden": "true" }, h("span")));
+          })),
+          block.footText ? h("div", { className: "page-panels__bar" },
+            h("div", null,
+              block.footLabel ? h("p", { className: "page-panels__label" }, block.footLabel) : null,
+              html(inlineMd(block.footText), "p", { className: "page-panels__foot" })),
+            block.button && block.button.url ? h("a", { className: "page-panels__button", href: block.button.url }, block.button.label) : null) : null);
+      case "story":
+
+        return h("div", { className: "ds-intro__grid", key: i },
+          h("div", { className: "ds-promise" },
+            block.title ? html(inlineMd(block.title), "p", { className: "ds-eyebrow" }) : null,
+            html(blockMd(block.body), "div", { className: "ds-promise__quote" }),
+            block.footTitle || block.footText ? h("div", { className: "ds-promise__foot" },
+              h("p", null, html(inlineMd(block.footTitle), "strong"), html(inlineMd(block.footText), "span")),
+              h("span", { className: "ds-promise__mark", "aria-hidden": "true" }, "AIIS")) : null),
+          block.photo && block.photo.src ? h("div", { className: "ds-frame ds-frame--campus" },
+            h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(block.photo.src), alt: block.photo.alt || "" })),
+            block.label ? html(inlineMd(block.label), "p", { className: "ds-frame__pill" }) : null) : null);
       case "callout":
         return h("aside", { className: "page-callout", key: i },
           block.title ? html(inlineMd(block.title), "p", { className: "page-callout__title" }) : null,
@@ -159,7 +220,7 @@
         }));
       case "buttons":
         return h("ul", { className: "page-buttons", key: i }, items.map(function (item, n) {
-          return h("li", { key: n }, html(inlineMd(item.label), "a", { className: "page-btn", href: "#" }));
+          return Pill(item.label, n);
         }));
       case "divider":
         return h("div", { className: "page-divider", role: "separator", key: i }, h("img", { src: "/assets/logos/crest-web.png", alt: "" }));
@@ -168,16 +229,13 @@
     }
   }
 
-  var SWIRL = '<svg class="page-section__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>';
-
   function Section(sec, n, flip, alt) {
     return h("section", { className: "page-section" + (alt ? " page-section--alt" : "") + (flip ? " page-section--flip" : ""), key: n },
-      html(SWIRL, "div", { style: { display: "contents" } }),
       h("div", { className: "page__wrap page-section__grid" + (sec.media ? " page-section__grid--media" : "") },
         h("div", { className: "page-section__copy" },
-          sec.heading ? html(inlineMd(sec.heading), "h2", { className: "page-section__heading" }) : null,
+          sec.heading ? html(accentHeading(sec.heading), "h2", { className: "page-section__heading" }) : null,
           h("div", { className: "page-content" }, sec.blocks.map(Block))),
-        sec.media ? h("div", { className: "page-section__media" }, Block(sec.media, 0)) : null));
+        sec.media ? h("div", { className: "page-section__media" }, PhotoCard(sec.media)) : null));
   }
 
   // Message pages (pageVariant: message): same split as the `messageSplit` filter in eleventy.config.js and the markup of
@@ -210,11 +268,24 @@
           msg.signoff ? h("div", { className: "page-message__signoff" }, Block(msg.signoff, "signoff")) : null) : null));
   }
 
-  function PagePreview(props) {
+  // The `pageArt` rule in eleventy.config.js: an editor's Banner photo takes the title band; otherwise the page's first photo does
+  // when it is wide enough. The editor only learns a photo's size once it has loaded, hence the state.
+  var PagePreview = createClass({
+    getInitialState: function () { return { wide: "" }; },
+    render: function () { return renderPage(this.props, this.state.wide, this.measure); },
+    measure: function (e) {
+      var img = e.target;
+      if (img.naturalWidth >= 1200 && img.naturalWidth / img.naturalHeight >= 3) this.setState({ wide: img.getAttribute("src") });
+    },
+  });
+
+  function renderPage(props, wideSrc, measure) {
     var data = props.entry.get("data").toJS();
-    var closing = data.closing || [];
     var sectioned = pageSections(data.blocks);
-    var heroPhoto = data.heroImage && data.heroImage.src ? data.heroImage : sectioned.hero && { src: sectioned.hero.src, alt: sectioned.hero.description };
+    var first = sectioned.hero && { src: assetUrl(sectioned.hero.src), alt: sectioned.hero.description };
+    var chosen = data.heroImage && data.heroImage.src ? assetUrl(data.heroImage.src) : "";
+    var banner = chosen || (first && first.src === wideSrc ? wideSrc : "");
+    var heroPhoto = first && first.src === banner ? null : first;
     var intro = sectioned.intro;
 
     // the first intro paragraph becomes the lead paragraph, like the site (the `splitLead` filter)
@@ -226,11 +297,13 @@
       openingHtml = m ? rendered.replace(/^\s+/, "").slice(m[0].length) : rendered;
       firstConsumed = true;
     }
-    var introRest = firstConsumed ? intro.blocks.slice(1) : intro.blocks;
+    var isPair = function (b) { return b.type === "story"; };
+    var pairs = intro.blocks.filter(isPair);
+    var introRest = (firstConsumed ? intro.blocks.slice(1) : intro.blocks).filter(function (b) { return !isPair(b); });
     var hasBody = openingHtml.trim() || introRest.length || intro.media;
 
-    return h("div", { className: "page", style: { "--page-top": "28px" } },
-      h("div", { className: "page-masthead" },
+    return h("div", { className: "page" + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
+      h("div", { className: "page-masthead", style: banner ? { "--banner": "url('" + banner + "')", "--hdr": "0px" } : {} },
         data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
         html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),
         h("span", { className: "page-masthead__notch", "aria-hidden": "true" })),
@@ -243,16 +316,14 @@
               h("div", { className: "page-content" },
                 openingHtml.trim() ? html(wrapTables(openingHtml), "div") : null,
                 introRest.map(Block))),
-            intro.media ? h("div", { className: "page-section__media" }, Block(intro.media, 0)) : null) : null)),
+            intro.media ? h("div", { className: "page-section__media" }, PhotoCard(intro.media)) : null) : null,
+          pairs.map(Block))),
       heroPhoto ? h("div", { className: "page-photo" },
         h("div", { className: "page__wrap" },
-          h("figure", { className: "tp page-photo__frame" }, h("img", { src: assetUrl(heroPhoto.src), alt: heroPhoto.alt || "" })))) : null,
-      h("div", { className: "page-sections" }, sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })),
-      closing.length ? h("section", { className: "page-closing" + (sectioned.sections.length && sectioned.sections.length % 2 === 0 ? " page-closing--flush" : "") },
-        h("div", { className: "page__wrap" },
-          h("ul", { className: "page-buttons" }, closing.map(function (link, i) {
-            return h("li", { key: i }, html(inlineMd(link.label || ""), "a", { className: "page-btn", href: "#" }));
-          })))) : null);
+          h("div", { className: "ds-frame page-photo__frame" },
+            h("figure", { className: "tp ds-frame__photo" }, h("img", { src: heroPhoto.src, alt: heroPhoto.alt || "", onLoad: measure })),
+            h("span", { className: "plus", "aria-hidden": "true" }, h("span"))))) : null,
+      h("div", { className: "page-sections" }, sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })));
   }
 
   // ---- outline preview for the structured files ----------------------------
@@ -327,7 +398,7 @@
   // ---- registration --------------------------------------------------------
 
   CMS.registerPreviewStyle("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@100..900&family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap");
-  ["tokens", "base", "page"].forEach(function (name) { CMS.registerPreviewStyle("/css/" + name + ".css"); });
+  ["tokens", "base", "shapes", "page", "divisions", "closing", "design"].forEach(function (name) { CMS.registerPreviewStyle("/css/" + name + ".css"); });
   CMS.registerPreviewStyle("/admin/preview.css");
 
   // Decap looks up a preview by file name inside a files collection, so every inner page
@@ -349,7 +420,7 @@
   INNER_PAGES.forEach(function (file) {
     CMS.registerPreviewTemplate(file, PagePreview);
   });
-  ["homepage", "our-story", "settings", "site"].forEach(function (file) {
+  ["homepage", "our-story", "site"].forEach(function (file) {
     CMS.registerPreviewTemplate(file, Outline);
   });
 })();

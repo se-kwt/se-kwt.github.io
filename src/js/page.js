@@ -1,4 +1,4 @@
-// Inner pages (src/_layouts/page.njk): the mobile "In this section" dropdown and the numbered "steps" accordion.
+// Inner pages (src/_layouts/page.njk): the mobile "In this section" dropdown, the numbered "steps" accordion and the opening photo panels.
 // The word/marker reveal and the fade-ups reuse animate-text.js and reveals.js (class .animate-text, attribute data-reveal).
 // Progressive enhancement: with no JS the steps panels are simply open and the dropdown list is hidden by CSS only below 600 px,
 // so nothing is ever unreachable. Page-wide module (runs on every page, does nothing when the markup is absent).
@@ -33,7 +33,20 @@ function initSteps() {
   }
 }
 
+// photo panels: the panel last pointed at, tapped or focused is the open one
+function initPanels() {
+  for (const group of document.querySelectorAll('[data-panels]')) {
+    const items = [...group.querySelectorAll('.page-panels__item')];
+    group.classList.add('is-enhanced');
+    for (const item of items) {
+      const open = () => items.forEach((other) => other.classList.toggle('is-open', other === item));
+      for (const type of ['mouseenter', 'focusin', 'click']) item.addEventListener(type, open);
+    }
+  }
+}
+
 export function init() {
   initSectionNav();
   initSteps();
+  initPanels();
 }

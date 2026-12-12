@@ -25,6 +25,9 @@ blocks:
     body: "## Our teaching methods"
   - type: richtext
     body: "Teachers bring together varied activities and age-appropriate strategies so that every child, whatever their pace or personality, finds a way into the lesson that works for them."
+  - type: image
+    description: "A student in the KG play area"
+    src: /assets/photos/pages/play-area.jpg
   - type: richtext
     body: "## Impact of our teaching methods"
   - type: richtext

@@ -13,6 +13,9 @@ blocks:
     body: "## A five-step learning process"
   - type: richtext
     body: "Our teaching methodology follows a five-step cycle rooted in the National Education Policy: an introduction that connects to what a child already knows, conceptual learning through play and discussion, guided practice through group work, real-world application, and finally sharing what was learned with classmates to make it stick."
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## Why Primary School at AIIS?"
   - type: richtext

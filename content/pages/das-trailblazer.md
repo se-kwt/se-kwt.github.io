@@ -1,5 +1,8 @@
 ---
 title: "Events"
+heroImage:
+  src: /assets/photos/pages/celebrations.jpg
+  alt: "Students performing on stage"
 lead: "<em>&ldquo;With ordinary talent and extraordinary perseverance, all things are attainable.&rdquo;</em>"
 headIntroComment: false
 headSafetyNetsComment: false

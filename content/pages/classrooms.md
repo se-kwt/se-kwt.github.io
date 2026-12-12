@@ -1,5 +1,8 @@
 ---
 title: "Classrooms"
+heroImage:
+  src: /assets/photos/pages/classrooms.jpg
+  alt: "A classroom"
 blocks:
   - type: image
     description: "A smart classroom at AIIS, fitted with multimedia teaching equipment"
@@ -11,4 +14,7 @@ blocks:
   - type: richtext
     body: "<ul class=\"page-points\">\n            <li class=\"page-points__item\">Multimedia-enabled teaching</li>\n            <li class=\"page-points__item\">Real-time learning feedback</li>\n            <li class=\"page-points__item\">Curated digital resources</li>\n            <li class=\"page-points__item\">Flexible, student-centred layout</li>\n          </ul>\n"
     raw: true
+  - type: image
+    description: "The school building and courts"
+    src: /assets/photos/pages/open-ground.jpg
 ---

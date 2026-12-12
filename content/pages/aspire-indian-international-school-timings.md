@@ -1,5 +1,8 @@
 ---
 title: "School Timings"
+heroImage:
+  src: /assets/photos/pages/classrooms.jpg
+  alt: "A classroom"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -7,6 +10,9 @@ headTestHarnessComment: false
 blocks:
   - type: richtext
     body: "AIIS follows CBSE and IGCSE term structures, with the school week running Sunday through Thursday."
+  - type: image
+    description: "The school building and courts"
+    src: /assets/photos/pages/open-ground.jpg
   - type: richtext
     body: "## Working hours"
   - type: richtext
@@ -15,4 +21,7 @@ blocks:
   - type: richtext
     body: "<p data-placeholder=\"exact timings may be adjusted by the school year to year; confirm current hours with the school office\">Timings can shift slightly from one academic year to the next, so families should confirm the current schedule directly with the school office.</p>\n"
     raw: true
+  - type: image
+    description: "The school auditorium"
+    src: /assets/photos/pages/auditorium.jpg
 ---

@@ -1,5 +1,8 @@
 ---
 title: "Health & Wellness"
+heroImage:
+  src: /assets/photos/pages/after-school-activities.jpg
+  alt: "Students in the indoor gym"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -7,6 +10,9 @@ headTestHarnessComment: false
 blocks:
   - type: richtext
     body: "A school clinic on site means minor illnesses and injuries are looked after right away, with a tie-up to a local hospital in place for anything more serious. Routine checks through the year catch issues early, and parents are kept in the loop whenever it matters."
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
   - type: richtext
     body: "## Salient features"
   - type: richtext
@@ -14,4 +20,7 @@ blocks:
     raw: true
   - type: richtext
     body: "Eye, dental, height and weight checks, along with other Ministry-prescribed screenings, run on a regular schedule for every student."
+  - type: image
+    description: "Students playing basketball"
+    src: /assets/photos/pages/basket-ball.jpg
 ---

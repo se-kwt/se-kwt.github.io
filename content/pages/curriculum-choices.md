@@ -1,5 +1,8 @@
 ---
 title: "Curriculum"
+heroImage:
+  src: /assets/photos/pages/middle-school.jpg
+  alt: "A teacher with middle school students"
 blocks:
   - type: richtext
     body: "<p>AIIS follows the CBSE and Cambridge IGCSE curricula side by side, weaving academics, sport and extracurricular activity into one holistic framework. Our CBSE programme is built on the National Curriculum Framework, giving students a clear path through a comprehensive syllabus, teaching approach and assessment structure — all aimed at nurturing thinkers who are ready for real-world challenges, not just exams.</p>\n"
@@ -32,4 +35,7 @@ blocks:
       - "Free expression of ideas &amp; emotions"
       - "Sensory development"
       - "Structured, purposeful play"
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
 ---

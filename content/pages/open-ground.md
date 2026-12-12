@@ -1,5 +1,8 @@
 ---
 title: "Open Play Ground"
+heroImage:
+  src: /assets/photos/pages/open-ground.jpg
+  alt: "The school building and courts"
 blocks:
   - type: image
     description: "Students playing on the open ground at AIIS"
@@ -10,4 +13,7 @@ blocks:
   - type: richtext
     body: "<p>We see the playground as more than exercise &mdash; it's where coordination, discipline and team spirit get built alongside physical strength.</p>\n"
     raw: true
+  - type: image
+    description: "Students playing football"
+    src: /assets/photos/pages/soccer.jpg
 ---

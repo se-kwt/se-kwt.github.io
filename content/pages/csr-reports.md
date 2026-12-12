@@ -1,5 +1,8 @@
 ---
 title: "CSR Reports"
+heroImage:
+  src: /assets/photos/pages/student-leadership-program.jpg
+  alt: "Student council members with a teacher"
 headIntroComment: false
 headSafetyNetsComment: false
 headTestHarnessComment: false
@@ -11,4 +14,7 @@ blocks:
     raw: true
   - type: richtext
     body: "<em>Copies of these reports are available from the school office on request.</em>"
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
 ---

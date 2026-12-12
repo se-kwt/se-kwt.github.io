@@ -1,5 +1,8 @@
 ---
 title: "Clubs"
+heroImage:
+  src: /assets/photos/pages/subject-enrichment-activities.jpg
+  alt: "Students at an activity day stall"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -7,6 +10,9 @@ headTestHarnessComment: false
 blocks:
   - type: richtext
     body: "Co-curricular clubs at AIIS run alongside the academic timetable, giving every student a regular slot to build skills the classroom doesn&rsquo;t always reach &mdash; social, creative, and character-building alike. Each student can choose up to three clubs, meeting across three dedicated activity periods a week."
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
   - type: richtext
     body: "## What&rsquo;s on offer"
   - type: richtext

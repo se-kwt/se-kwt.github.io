@@ -1,5 +1,8 @@
 ---
 title: "Vice Principal's Message"
+heroImage:
+  src: /assets/photos/pages/primary-school.jpg
+  alt: "A teacher with primary students"
 pageVariant: message
 portrait:
   src: /assets/photos/pages/vice-principal-message.png
