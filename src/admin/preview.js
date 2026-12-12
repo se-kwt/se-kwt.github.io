@@ -302,7 +302,7 @@
     var introRest = (firstConsumed ? intro.blocks.slice(1) : intro.blocks).filter(function (b) { return !isPair(b); });
     var hasBody = openingHtml.trim() || introRest.length || intro.media;
 
-    return h("div", { className: "page" + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
+    return h("div", { className: "page" + (data.pageVariant ? " page--" + data.pageVariant : "") + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
       h("div", { className: "page-masthead", style: banner ? { "--banner": "url('" + banner + "')", "--hdr": "0px" } : {} },
         data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
         html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),

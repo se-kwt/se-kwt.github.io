@@ -107,3 +107,12 @@ test("no page ends with a row of buttons", () => {
 test("Our Story keeps its own banner", () => {
   assert.match(main("our-story"), /--banner: url\('\/assets\/photos\/pages\/student-leadership-program\.jpg'\)/);
 });
+
+test("Vision and Mission keeps its text and photos in the design system layout", () => {
+  const page = main("vision-mission");
+  assert.match(page, /class="page page--vision page--banner"/);
+  assert.match(page, /class="ds-intro__grid"/);
+  assert.match(page, /student-article-magazine\.jpg/);
+  assert.equal([...page.matchAll(/class="page-section__media"/g)].length, 2);
+  assert.equal([...page.matchAll(/<li>[^<]*\([^<]*<\/li>|<li>Pride in Heritage and Glory in Future<\/li>/g)].length, 10);
+});
