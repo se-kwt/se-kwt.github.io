@@ -166,6 +166,7 @@ collections:
               - { label: Eyebrow, name: eyebrow, widget: string }
               - { label: Title, name: title, widget: string }
               - { label: "Photo description", name: photoDescription, widget: string }
+              - { label: "Photo label (pill on the photo)", name: photoLabel, widget: string, required: false }
               - { label: Photo, name: photo, widget: image, required: false, hint: "Leave empty to show a Temp photo placeholder." }
           - label: Lead
             name: lead
@@ -177,6 +178,9 @@ collections:
                 name: callout
                 widget: object
                 fields:
+                  - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+                  - { label: "Footer title", name: footTitle, widget: string, required: false }
+                  - { label: "Footer text", name: footText, widget: string, required: false }
                   - { label: Text, name: text, widget: text }
                   - { label: Placeholder, name: placeholder, widget: hidden, required: false }
           - label: "Quick facts"
@@ -210,11 +214,19 @@ collections:
                     fields:
                       - { label: Text, name: text, widget: text }
                       - { label: Placeholder, name: placeholder, widget: hidden, required: false }
+          - label: "Heading above the story blocks"
+            name: difference
+            widget: object
+            fields:
+              - { label: Eyebrow, name: eyebrow, widget: string }
+              - { label: "First line", name: line1, widget: object, fields: [{ label: "Big word", name: start, widget: string }, { label: "Small word", name: join, widget: string }, { label: "Big word after", name: end, widget: string }] }
+              - { label: "Second line", name: line2, widget: object, fields: [{ label: "Big word", name: start, widget: string }, { label: "Small word", name: join, widget: string }, { label: "Big word after", name: end, widget: string }] }
           - label: "Story blocks"
             name: storyBlocks
             widget: list
             summary: "{{fields.heading}}"
             fields:
+              - { label: "Eyebrow (shown after the number)", name: eyebrow, widget: string, required: false }
               - { label: Heading, name: heading, widget: string }
               - label: Copy
                 name: copy

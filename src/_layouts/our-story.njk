@@ -1,22 +1,31 @@
-{#- Our Story. Built on the shared inner-page layout (page.njk: fixed-height masthead with the title and notch; breadcrumbs; the page photo under the intro; closing
-    button row) and laid out like the design study's Our Story page: accent headline, lead paragraph, outlined callout, quick-fact
-    tiles, mission, three alternating story blocks, closing buttons. Copy and CMS fields live in content/our-story.json. -#}
+{#- Our Story. Keeps the shared inner-page masthead (page.njk) untouched. Layout: centred statement, founding-promise card beside the
+    campus photo, quick facts, mission, the "Rooted in values" heading, three alternating story rows. The design
+    elements are the homepage's: Sky marker, faint grid, decorative shapes, notched photo cards with the scalloped "+",
+    orange pill button. Styles: src/css/our-story.css. Copy and CMS fields live in content/our-story.json. -#}
 {% extends "./page.njk" %}
+{% from "shapes.njk" import shape %}
 {% set headTitle = "Our Story" %}
 {% set title = "Our Story" %}
 {% set eyebrow = ourStory.hero.eyebrow %}
-{% set heroImage = { src: ("/" + ourStory.hero.photo if ourStory.hero.photo[0] != "/" else ourStory.hero.photo) if ourStory.hero.photo else "", alt: ourStory.hero.photoDescription } %}
-{% set closing = ourStory.closing %}
 {% set blocks = [] %}
 {% set pageVariant = "our-story" %}
-{% set styles = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "our-story", "divisions", "closing", "footer"] %}
-{% macro storyPhoto(photo, description, lazy) %}{% if photo %}<figure class="tp"><img src="{{ photo if photo[0] == '/' else '/' + photo }}" alt="{{ description | safe }}"{% if lazy %} loading="lazy"{% endif %}></figure>{% else %}<figure class="tp" data-temp-photo>
-            <span class="sr">Placeholder — a photo of {{ description | safe }} is not yet in place</span>
-          </figure>{% endif %}{% endmacro %}
+{% set styles = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "our-story", "footer"] %}
+{% macro amp(s) %}{{ s | escape | replace("&#39;", "'") | safe }}{% endmacro %}
+{% macro storyPhoto(photo, description, lazy) %}{% if photo %}<figure class="tp os-frame__photo"><img src="{{ photo if photo[0] == '/' else '/' + photo }}" alt="{{ description | escapeHtml | safe }}"{% if lazy %} loading="lazy"{% endif %}></figure>{% else %}<figure class="tp os-frame__photo" data-temp-photo><span class="sr">Placeholder — a photo of {{ description | escapeHtml | safe }} is not yet in place</span></figure>{% endif %}{% endmacro %}
+{#- one photo card for each part of the mission statement -#}
+{% set pillars = [
+  { title: "Question boldly", src: "/assets/photos/values/caring-teachers-photo.jpg", alt: "A teacher with two students in the science laboratory", focus: "50% 30%" },
+  { title: "Care deeply", src: "/assets/photos/pages/kindergarten-school.jpg", alt: "Smiling young students in school uniform", focus: "35% 40%" },
+  { title: "Lead with integrity", src: "/assets/photos/values/values-learning-photo.jpg", alt: "Young students wearing sashes, performing on stage with their teacher", focus: "50% 50%" }
+] %}
 {% block intro %}
-    <!-- 2. intro: breadcrumbs, accent headline, lead paragraph, callout -->
-    <section class="page-intro story-intro" aria-label="Introduction">
-      <div class="page__wrap">
+    <!-- 2. opening: breadcrumbs, centred statement, lead; founding-promise card and campus photo -->
+    <section class="os-intro has-shapes" aria-label="Introduction">
+      <span class="gridlines gridlines--start" aria-hidden="true"></span>
+      {{ shape("ring", "top-left", "os-shape--intro-left") }}
+      {{ shape("wedge", "top-right", "os-shape--intro-right") }}
+      {{ shape("plus", "top-right", "os-shape--intro-plus") }}
+      <div class="os-wrap">
         <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
           <ol>
             <li><a href="/">{{ site.labels.home }}</a></li>
@@ -24,49 +33,96 @@
 {% endif %}            <li aria-current="page"><span>{{ pageTitle }}</span></li>
           </ol>
         </nav>
-        <h2 class="page-intro__heading animate-text">{{ ourStory.lead.title | hl | markdownInline | safe }}</h2>
-        <div class="page-lead" data-reveal><p>{{ ourStory.lead.copy | markdownInline | safe }}</p></div>
-        <aside class="page-callout story-callout" data-reveal><div class="page-callout__body"><p{{ ourStory.lead.callout | placeholderAttr | safe }}>{{ ourStory.lead.callout.text | markdownInline | safe }}</p></div></aside>
+        <h2 class="os-statement">{{ ourStory.lead.title | hl | markdownInline | safe }}</h2>
+        <p class="os-intro__lead">{{ ourStory.lead.copy | markdownInline | safe }}</p>
+        <div class="os-intro__grid">
+          <div class="os-promise" data-reveal>
+            {{ shape("mark", class="os-promise__shape") }}
+            <p class="os-eyebrow">{{ amp(ourStory.lead.callout.eyebrow) }}</p>
+            <blockquote class="os-promise__quote"{{ ourStory.lead.callout | placeholderAttr | safe }}><p>&ldquo;{{ ourStory.lead.callout.text | markdownInline | safe }}&rdquo;</p></blockquote>
+            <div class="os-promise__foot">
+              <p><strong>{{ amp(ourStory.lead.callout.footTitle) }}</strong><span data-placeholder="sample curriculum line, not confirmed">{{ amp(ourStory.lead.callout.footText) }}</span></p>
+              <span class="os-promise__mark" aria-hidden="true">AIIS</span>
+            </div>
+          </div>
+          <div class="os-frame os-frame--campus" data-reveal data-reveal-delay="250">
+            {{ shape("dots", class="os-frame__dots") }}
+            {{ storyPhoto(ourStory.hero.photo, ourStory.hero.photoDescription, false) }}
+{% if ourStory.hero.photoLabel %}            <p class="os-frame__pill">{{ amp(ourStory.hero.photoLabel) }}</p>
+{% endif %}            <span class="plus" aria-hidden="true"><span></span></span>
+          </div>
+        </div>
       </div>
     </section>
 {% endblock %}
+{% block photo %}{% endblock %}
 {% block sections %}
-    <!-- 3. quick facts, mission, story blocks -->
-    <div class="page-sections">
-      <section class="page-section page-section--alt story-facts" aria-labelledby="story-facts-title">
-        <div class="page__wrap">
-          <h2 id="story-facts-title" class="page-section__heading story-facts__heading">Quick Facts</h2>
-          <div class="page-content" data-reveal><ul class="page-stats">
-{% for fact in ourStory.quickFacts %}            <li class="page-stats__item"><span class="page-stats__figure"><span class="hl"{{ fact | placeholderAttr | safe }}>{{ fact.figure | safe }}</span></span><span class="page-stats__label">{{ fact.label | markdownInline | safe }}</span></li>
-{% endfor %}          </ul></div>
-        </div>
-      </section>
+    <!-- 3. quick facts: the first four figures large, the rest in a line under a divider -->
+    <section class="os-facts" aria-labelledby="os-facts-title">
+      <div class="os-wrap">
+        <h2 id="os-facts-title" class="divisions__heading animate-text"><span class="word">Quick</span> <span class="word">Facts</span></h2>
+        <ul class="os-facts__list">
+{% for fact in ourStory.quickFacts %}{% if loop.index <= 4 %}          <li class="os-fact" data-reveal data-reveal-delay="{{ 50 + loop.index0 * 150 }}"><span class="os-fact__figure"{{ fact | placeholderAttr | safe }}>{{ fact.figure | safe }}</span><span class="os-fact__label">{{ fact.label | markdownInline | safe }}</span></li>
+{% endif %}{% endfor %}        </ul>
+        <ul class="os-facts__more" data-reveal>
+{% for fact in ourStory.quickFacts %}{% if loop.index > 4 %}          <li><strong{{ fact | placeholderAttr | safe }}>{{ fact.figure | safe }}</strong> {{ fact.label | markdownInline | safe }}</li>
+{% endif %}{% endfor %}        </ul>
+      </div>
+    </section>
 
-      <section class="page-section story-mission" aria-labelledby="story-mission-title">
-        <div class="page__wrap">
-          <p class="story-mission__eyebrow">{{ ourStory.mission.eyebrow | safe }}</p>
-          <h2 id="story-mission-title" class="story-mission__title animate-text"{{ ourStory.mission.title | placeholderAttr | safe }}>{{ ourStory.mission.title.text | hl | markdownInline | safe }}</h2>
-          <div class="story-mission__cols" data-reveal>
-{% for col in ourStory.mission.cols %}            <div class="story-mission__col">
-              <h3>{{ col.heading | safe }}</h3>
-              <p{{ col.text | placeholderAttr | safe }}>{{ col.text.text | markdownInline | safe }}</p>
-            </div>
-{% endfor %}          </div>
+    <!-- 4. mission: the statement, one notched photo card for each part of it, then the two commitments -->
+    <section class="os-mission" aria-labelledby="os-mission-title">
+      <div class="os-wrap">
+        <div class="os-mission__head" data-reveal>
+          <h2 id="os-mission-title" class="os-eyebrow">{{ ourStory.mission.eyebrow | safe }}</h2>
+          <p class="os-mission__statement"{{ ourStory.mission.title | placeholderAttr | safe }}>{{ ourStory.mission.title.text | hl | markdownInline | safe }}</p>
         </div>
-      </section>
-
-{% for block in ourStory.storyBlocks %}      <section class="page-section{% if loop.index % 2 == 1 %} page-section--alt{% else %} page-section--flip{% endif %}" aria-label="{{ block.heading | escapeHtml | safe }}">
-        <svg class="page-section__swirl" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false"><path d="M50 90c-22 0-36-16-36-36 0-18 14-32 32-32 15 0 27 11 27 25 0 12-9 21-21 21-9 0-16-7-16-16 0-7 6-12 12-12" stroke="currentColor" stroke-width="2"/></svg>
-        <div class="page__wrap page-section__grid page-section__grid--media">
-          <div class="page-section__copy" data-reveal data-reveal-delay="50">
-            <h2 class="page-section__heading">{{ block.heading | safe }}</h2>
-            <div class="page-content">
-              <p{{ block.copy | placeholderAttr | safe }}>{{ block.copy.text | markdownInline | safe }}</p>
-              <a class="story-block__link" href="{{ block.linkHref }}">{{ block.linkLabel | markdownInline | safe }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5M12 4V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
+        <ul class="os-mission__cards">
+{% for pillar in pillars %}          <li class="os-frame" data-reveal data-reveal-delay="{{ 50 + loop.index0 * 200 }}">
+            <figure class="tp os-frame__photo">
+              <img src="{{ pillar.src }}" alt="{{ pillar.alt }}" loading="lazy" style="object-position: {{ pillar.focus }}">
+              <figcaption class="os-pillar__title">{{ pillar.title }}</figcaption>
+            </figure>
+            <span class="plus" aria-hidden="true"><span></span></span>
+          </li>
+{% endfor %}        </ul>
+        <div class="os-mission__cols">
+{% for col in ourStory.mission.cols %}          <div data-reveal data-reveal-delay="{{ 50 + loop.index0 * 250 }}">
+            <h3>{{ col.heading | safe }}</h3>
+            <p{{ col.text | placeholderAttr | safe }}>{{ col.text.text | markdownInline | safe }}</p>
           </div>
-          <div class="page-section__media" data-reveal data-reveal-delay="400">{{ storyPhoto(block.photo, block.photoDescription, true) }}</div>
+{% endfor %}        </div>
+      </div>
+    </section>
+
+    <!-- 5. the heading, then three alternating story rows -->
+    <section class="os-difference has-shapes" aria-label="{{ ourStory.difference.eyebrow | escapeHtml | safe }}">
+      {{ shape("plus", "top-left", "os-shape--duo-left") }}
+      {{ shape("ring", "bottom-right", "os-shape--duo-right") }}
+      <div class="os-wrap">
+        <p class="os-eyebrow">{{ amp(ourStory.difference.eyebrow) }}</p>
+        <h2 class="os-duo">
+{% for line in [ourStory.difference.line1, ourStory.difference.line2] %}          <span class="os-duo__line">{{ amp(line.start) }} <small>{{ amp(line.join) }}</small> {{ amp(line.end) }}</span>
+{% endfor %}        </h2>
+      </div>
+    </section>
+{% for block in ourStory.storyBlocks %}    <section class="os-row{% if loop.index % 2 == 0 %} os-row--flip{% endif %}" aria-label="{{ block.heading | replace('==', '') | escapeHtml | safe }}">
+      <div class="os-wrap os-row__grid">
+        <div class="os-row__copy" data-reveal>
+          <p class="os-eyebrow">0{{ loop.index }}{% if block.eyebrow %} &middot; {{ amp(block.eyebrow) }}{% endif %}</p>
+          <h2 class="os-row__title">{{ block.heading | accentHeading | safe }}</h2>
+          <p class="os-row__text"{{ block.copy | placeholderAttr | safe }}>{{ block.copy.text | markdownInline | safe }}</p>
+          <a class="large-button os-button" href="{{ block.linkHref }}"><span class="inner"><span>{{ block.linkLabel | markdownInline | safe }}</span><span aria-hidden="true">{{ block.linkLabel | markdownInline | safe }}</span></span><span class="plus" aria-hidden="true"><span></span></span></a>
         </div>
-      </section>
-{% endfor %}    </div>
-{% endblock %}
+        <div class="os-frame" data-reveal data-reveal-delay="250">
+          {{ shape("dots" if loop.index % 2 == 1 else "wedge", class="os-frame__dots") }}
+          <a class="os-frame__link" href="{{ block.linkHref }}" tabindex="-1" aria-hidden="true">
+            {{ storyPhoto(block.photo, block.photoDescription, true) }}
+            <span class="plus"><span></span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+{% endfor %}{% endblock %}
+{#- no closing band on this page (the empty block also stops page.njk drawing its own button row) -#}
+{% block closing %}{% endblock %}

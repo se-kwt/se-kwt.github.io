@@ -3,12 +3,16 @@
     "eyebrow": "About Us",
     "title": "Our Story",
     "photoDescription": "the AIIS campus",
+    "photoLabel": "AIIS Campus · Abbasiya, Kuwait",
     "photo": "assets/photos/pages/open-ground.jpg"
   },
   "lead": {
     "title": "==We Nurture== Tomorrow’s Global ==Citizens==",
     "copy": "Aspire Indian International School is one of Kuwait’s leading CBSE schools for Pre-KG through Grade 10, offering an **academically rigorous, values-led education** shaped around every child’s **confidence, curiosity and character**.",
     "callout": {
+      "eyebrow": "Our Founding Promise",
+      "footTitle": "Est. in Abbasiya, Kuwait",
+      "footText": "CBSE & Cambridge Pathways · Pre-KG to Grade 10",
       "text": "Founded to give Kuwait’s Indian community a school as ambitious as the futures its students would go on to build, AIIS opened with a handful of classrooms and one guiding promise: that every child would be known, encouraged and challenged by name. That promise still shapes the school we are today.",
       "placeholder": "illustrative founding story, not confirmed AIIS history"
     }
@@ -21,7 +25,7 @@
     },
     {
       "figure": "15+",
-      "label": "Nationalities",
+      "label": "Years in Kuwait",
       "placeholder": "illustrative figure"
     },
     {
@@ -40,6 +44,11 @@
       "placeholder": "illustrative figure"
     },
     {
+      "figure": "15+",
+      "label": "Nationalities",
+      "placeholder": "illustrative figure"
+    },
+    {
       "figure": "40+",
       "label": "Clubs & Activities",
       "placeholder": "illustrative figure"
@@ -47,11 +56,6 @@
     {
       "figure": "20+",
       "label": "Sports Teams",
-      "placeholder": "illustrative figure"
-    },
-    {
-      "figure": "15+",
-      "label": "Years in Kuwait",
       "placeholder": "illustrative figure"
     }
   ],
@@ -78,9 +82,15 @@
       }
     ]
   },
+  "difference": {
+    "eyebrow": "The AIIS Difference",
+    "line1": { "start": "Rooted", "join": "in", "end": "Values," },
+    "line2": { "start": "Built", "join": "for", "end": "Tomorrow." }
+  },
   "storyBlocks": [
     {
-      "heading": "A Community That Knows Every Child",
+      "eyebrow": "Relational Learning",
+      "heading": "A Community That Knows ==Every Child==",
       "copy": {
         "text": "Small class sizes and attentive teachers mean no student is just a face in the crowd. At AIIS, learning is relational: teachers know each child’s strengths, stretch their thinking and notice when they need support.",
         "placeholder": "illustrative copy, not confirmed AIIS wording"
@@ -91,7 +101,8 @@
       "photo": "assets/photos/pages/primary-school.jpg"
     },
     {
-      "heading": "A Richly Diverse Classroom",
+      "eyebrow": "Global Perspective",
+      "heading": "A Richly ==Diverse== Classroom",
       "copy": {
         "text": "Our students come from across Kuwait’s Indian community and beyond, bringing languages, festivals and perspectives that make every classroom a place to understand the world, not just read about it.",
         "placeholder": "illustrative copy, not confirmed AIIS wording"
@@ -102,15 +113,16 @@
       "photo": "assets/photos/values/global-outlook-photo.jpg"
     },
     {
-      "heading": "Ready for a Changing World",
+      "eyebrow": "Future-Ready Skills",
+      "heading": "Ready for a ==Changing World==",
       "copy": {
         "text": "Alongside a strong CBSE foundation, students build the digital literacy, problem-solving and communication skills that prepare them for whatever comes after AIIS &mdash; in Kuwait or anywhere their ambitions take them.",
         "placeholder": "illustrative copy, not confirmed AIIS wording"
       },
       "linkLabel": "See Our Curriculum",
       "linkHref": "/curriculum-choices",
-      "photoDescription": "a student presenting project work",
-      "photo": "assets/photos/pages/subject-enrichment-activities.jpg"
+      "photoDescription": "a teacher with middle-school students",
+      "photo": "assets/photos/pages/middle-school.jpg"
     }
   ],
   "closing": [
