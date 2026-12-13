@@ -1,6 +1,7 @@
 ---
 title: "Student Leadership Program"
 lead: "Real responsibility, not just a title"
+sectionStyle: last-band
 blocks:
   - type: richtext
     body: "Student leadership at AIIS means giving students genuine responsibility, not just a title. Our aim is to prepare ethical, capable young people for a fast-changing world, using experiences both inside and outside the classroom to build real leadership skill."

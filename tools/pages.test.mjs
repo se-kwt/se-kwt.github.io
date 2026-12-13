@@ -226,10 +226,16 @@ test("the Curriculum page shows each stage as a full-width colour band, light th
 });
 
 // how many colour bands each page that asks for them should show
-const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1 };
+const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1, "student-leadership-program": 1 };
 
 test("pages that do not ask for colour bands get none", () => {
   for (const slug of standardSlugs().filter((s) => !BANDS[s])) assert.equal(bandsOf(slug).length, 0, slug);
+});
+
+test("the Student Leadership list is a navy colour band", () => {
+  const [band] = bandsOf("student-leadership-program");
+  assert.match(band.split(">")[0], /page-band--navy/);
+  assert.equal(iconsOf(band.split("</section>")[0]).length, 5);
 });
 
 test("only the last Kindergarten section is a colour band, in navy", () => {
