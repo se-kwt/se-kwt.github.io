@@ -45,7 +45,7 @@ test("a banner that is also the first photo is shown once", () => {
 
 test("every inner page has a photo behind its title", () => {
   const slugs = fs.readdirSync("content/pages").filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
-  assert.equal(slugs.length, 48);
+  assert.equal(slugs.length, 49);
   const without = slugs.filter((slug) => !/class="page[^"]* page--banner"/.test(main(slug)));
   assert.deepEqual(without, []);
   for (const slug of slugs) {
@@ -154,7 +154,7 @@ const standardSlugs = () =>
   });
 
 test("every ordinary page uses the standard design with a headline", () => {
-  assert.ok(standardSlugs().length >= 22); // the Admissions, Clubs, Parent Life, Calendar, Anthem, Amenities and message pages have their own layouts
+  assert.ok(standardSlugs().length >= 19); // the Admissions, Clubs, Parent Life, Calendar, Anthem, Amenities, Community and message pages have their own layouts
   for (const slug of standardSlugs()) {
     const page = main(slug);
     assert.match(page, /class="page page--standard( page--showcase)?( page--life)? page--banner"/, slug);
@@ -191,7 +191,6 @@ test("a standard section with cards and no opening words shows its photo below t
 });
 
 test("a standard page's intro loses none of its words", () => {
-  assert.match(main("das-trailblazer"), /contact the academy directly/);
   assert.match(main("primary-school"), /favouring broad-based, enquiring learning/);
 });
 
@@ -344,7 +343,7 @@ test("every bulleted list on every page is an icon list, with an icon chosen for
       for (const name of list.icons) assert.ok(sprite.includes(`<symbol id="${name}"`), `${slug}: ${name} is not drawn`);
     }
   }
-  assert.ok(items > 105, `only ${items} list items found`);
+  assert.ok(items >= 85, `only ${items} list items found`); // the Community lists are drawn by their own layout
 });
 
 test("long lists use the compact layout and long sentences are not set in capitals", () => {
@@ -640,4 +639,100 @@ test("every Amenities page has the highlight card beside the opening and its row
   }
   assert.match(main("swimming-pool"), /qualified, trained lifeguard/);
   for (const slug of ["classrooms", "auditorium", "open-ground", "play-area"]) assert.match(main(slug), /class="amen-photo"/, slug);
+});
+
+// Community pages (pageVariant: community, page-community.njk).
+const COMMUNITY = ["das-trailblazer", "csr-reports", "mandatory-public-disclosure"];
+const communityOrder = (page) => [...page.matchAll(/<section class="(community-[a-z]+|family-join)/g)].map((m) => m[1]);
+
+test("the Community pages have their own layout and end in a box with the next step", () => {
+  for (const slug of COMMUNITY) {
+    const page = main(slug);
+    assert.match(page, /class="page page--community page--banner"/, slug);
+    assert.equal(communityOrder(page).at(-1), "family-join", slug);
+    assert.doesNotMatch(page, /AIIS to |list-icons\.svg#star"|###/, slug);
+  }
+});
+
+test("Events: the three disciplines, the poster shown whole, and the launch weekend in figures", () => {
+  const page = main("das-trailblazer");
+  assert.deepEqual(communityOrder(page), ["community-intro", "community-story", "community-figures", "family-join"]);
+  assert.equal(count(page, /class="community-tile"/g), 3);
+  assert.deepEqual([...page.matchAll(/class="community-figure"><b>([^<]+)<\/b>/g)].map((m) => m[1]), ["250+", "KG&ndash;12"]);
+  for (const words of ["dedicated creative-arts and sports programme", "Mr. Sibi", "well over 250 participants", "contact the academy directly"]) assert.ok(page.includes(words), words);
+  assert.match(page, /<a class="large-button" href="\/contact"/);
+});
+
+test("CSR Reports: a cover for each year, each asking the school office for a copy by email", () => {
+  const page = main("csr-reports");
+  assert.deepEqual(communityOrder(page), ["community-intro", "community-report", "community-goals", "community-chapters", "community-reader", "community-covers", "family-join"]);
+  assert.deepEqual([...page.matchAll(/class="community-cover__year">([^<]+)</g)].map((m) => m[1].replace("&ndash;", "–")),
+    ["2023–2024", "2022–2023", "2021–2022", "2020–2021"]);
+  assert.equal(count(page, /<a class="community-cover" href="mailto:info@aiiskwt\.com\?subject=CSR%20Report%20[^"]+"/g), 4);
+  assert.match(page, /available from the school office on request/);
+});
+
+test("CSR Reports has no opening heading, words or photo: the report itself goes there", () => {
+  const page = main("csr-reports");
+  assert.doesNotMatch(page, /Responsibility across|student-article-magazine|community-split/);
+  const [, file] = page.match(/data-flipbook data-src="(\/assets\/docs\/[^"#]+\.pdf)"/);
+  assert.ok(fs.existsSync(`src${file}`));
+});
+
+test("the report is read as a book: it has the controls, a plain link for anyone the book cannot serve, and the PDF library is built with the site", () => {
+  const page = main("csr-reports");
+  assert.doesNotMatch(page, /<iframe/);
+  for (const action of ["first", "prev", "next", "last", "thumbs", "zoom-out", "zoom-in", "full"]) assert.match(page, new RegExp(`data-flip="${action}"`), action);
+  assert.match(page, /<a class="flipbook__fallback" href="\/assets\/docs\/[^"]+\.pdf">/);
+  assert.match(page, /<input class="flipbook__number" type="number" min="1"/);
+  for (const file of ["pdf.min.mjs", "pdf.worker.min.mjs", "standard_fonts", "cmaps"]) assert.ok(fs.existsSync(path.join(out, "js", "vendor", "pdfjs", file)), file);
+});
+
+test("CSR Reports showcases the latest report: its goals and a card for every chapter, each opening at its page", () => {
+  const page = main("csr-reports");
+  assert.equal(count(page, /class="community-goal"/g), 5);
+  assert.deepEqual([...page.matchAll(/class="community-chapter" href="\/assets\/docs\/[^"#]+\.pdf#page=(\d+)" data-report-page="\1"/g)].map((m) => Number(m[1])),
+    [4, 6, 9, 19, 33, 39, 71, 74]);
+  for (const [, src] of page.matchAll(/<img src="(\/assets\/docs\/[^"]+)"/g)) assert.ok(fs.existsSync(`src${src}`), src);
+  assert.match(page, /<a class="large-button" href="\/assets\/docs\/[^"]+\.pdf" data-report-page="1">/);
+});
+
+test("a PDF block shows the file in the page with a button to open it, and nothing until there is a file", async () => {
+  const { default: nunjucks } = await import("nunjucks");
+  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader("src/_includes"), { autoescape: true });
+  env.addFilter("escapeHtml", (s) => String(s));
+  env.addFilter("markdownInline", (s) => String(s));
+  const render = (block) => env.renderString('{% from "page-blocks.njk" import renderBlock %}{{ renderBlock(b) }}', { b: block });
+  const html = render({ type: "pdf", title: "CSR Report 2023–2024", file: "/assets/docs/report.pdf" });
+  assert.match(html, /<iframe class="page-pdf__view" src="\/assets\/docs\/report\.pdf[^"]*" title="CSR Report 2023–2024"/);
+  assert.match(html, /<a class="large-button" href="\/assets\/docs\/report\.pdf"/);
+  assert.equal(render({ type: "pdf", title: "No file yet" }).trim(), "");
+});
+
+test("Mandatory Public Disclosure: the school's particulars, then every document under a heading", () => {
+  const page = main("mandatory-public-disclosure");
+  assert.deepEqual(communityOrder(page), ["community-intro", "community-register", "family-join"]);
+  assert.equal(count(page, /class="community-fact"/g), 7);
+  for (const words of ["6630261", "90312", "Dr. Geetika Ahuja", 'href="mailto:info@aiiskwt.com"', 'href="tel:+96555195455"']) assert.ok(page.includes(words), words);
+  assert.equal(count(page, /class="community-group"/g), 5);
+  assert.equal(count(page, /class="community-doc"/g), 17);
+  for (const href of ["/fees-schedules", "/calendar"]) assert.ok(page.includes(`<a href="${href}">`), href);
+  assert.equal(count(page, /class="ds-frame"/g), 2); // both of the page's photos
+});
+
+test("Gallery: a filter for each album and every photo linking to its full-size file, the albums mixed under All", () => {
+  const page = main("gallery");
+  const filters = [...page.matchAll(/data-filter="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(filters, ["all", "album-1", "album-2", "album-3", "album-4"]);
+  const photos = [...page.matchAll(/<li class="gallery__item" data-album="(album-\d)"[^>]*>\s*<a href="([^"]+)"[^>]*>\s*<img src="([^"]+)" alt="([^"]+)"/g)];
+  assert.ok(photos.length >= 24, String(photos.length));
+  assert.deepEqual(photos.slice(0, 4).map((m) => m[1]), ["album-1", "album-2", "album-3", "album-4"]);
+  for (const [, , href, src] of photos) { assert.equal(href, src); assert.ok(fs.existsSync(`src${src}`), src); }
+  assert.equal(new Set(photos.map((m) => m[3])).size, photos.length, "no photo is shown twice");
+  assert.match(page, /<dialog class="lightbox"/);
+});
+
+test("the Gallery quick link opens the gallery", () => {
+  assert.match(html("gallery"), /href="\/gallery"/);
+  assert.doesNotMatch(html("gallery"), /href="\/web\/gallery"/);
 });

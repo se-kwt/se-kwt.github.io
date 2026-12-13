@@ -536,8 +536,12 @@ main:has(> .page) { padding-top: 0; }
 .page--standard .page-content .page-features__item:nth-child(5n+3) { --tile: var(--c-accent); --ink: var(--c-navy-800); --copy: var(--c-navy-800); }
 .page--standard .page-content .page-features__item:nth-child(5n+4) { --tile: var(--c-highlight); --ink: var(--c-navy-800); --copy: var(--c-navy-800); }
 .page--standard .page-content .page-features__item:nth-child(5n) { --tile: var(--c-navy-800); }
+/* the mark is navy and orange, so on every colour it sits on a light tile of its own; with the tile at the top, the
+   headings of a row start at the same height */
+.page--standard .page-content .page-features__item { --badge: var(--c-white); }
+.page--standard .page-section--alt .page-content .page-features__item:nth-child(5n+2) { --badge: var(--c-bg-alt); }
 .page--standard .page-features__item::before {
-  content: ""; width: 56px; height: 56px; margin-bottom: auto; background: url("/assets/art/shapes/mark.svg") left top / contain no-repeat;
+  content: ""; flex: none; width: 72px; height: 72px; border-radius: 20px; background: var(--badge) url("/assets/art/shapes/mark.svg") center / 48px no-repeat;
 }
 .page--standard .page-features__item h3 { margin: 24px 0 10px; color: var(--ink); }
 .page--standard .page-features__item p { color: var(--copy); }
@@ -605,8 +609,6 @@ main:has(> .page) { padding-top: 0; }
 @media (min-width: 1000px) {
   .page--life .page-section__grid--media:has(.page-icons > :nth-child(5)) .page-section__media .ds-frame__photo { aspect-ratio: 14 / 13; }
 }
-/* headings of the colour cards start at the same height, however long the text under them */
-.page--life .page-content .page-features__item::before { margin-bottom: 0; }
 @media (max-width: 599.98px) {
   .page--life .page-content table { min-width: 0; }
   .page--life .page-content .page-table thead th, .page--life .page-content .page-table tbody td { padding: 12px 10px !important; }
@@ -713,3 +715,18 @@ main:has(> .page) { padding-top: 0; }
 
 /* the footer banner overlaps the foot of the page */
 .page-sections > .page-showcase:last-child { padding-bottom: 160px; }
+
+/* ---- a PDF shown in the page (block type "pdf"). Phone browsers cannot page through a PDF in a frame, so they get its cover ---- */
+.page-pdf { text-align: center; }
+.page .page-pdf__title { margin: 0 0 24px; text-transform: none; font: 700 clamp(26px, 3.2vw, 44px) / 1.2 var(--f-heading); color: var(--c-navy); text-wrap: balance; }
+.page-pdf__view { display: none; }
+.page .page-pdf__cover { display: block; max-width: 300px; margin: 0 auto; }
+.page .page-pdf__cover img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 30px 60px -32px rgb(26 25 71 / .5); }
+@media (min-width: 800px) {
+  .page-pdf__view { display: block; box-sizing: border-box; max-width: 1000px; margin: 0 auto; width: 100%; height: 85vh; min-height: 520px; max-height: 920px; border: 1px solid var(--c-grey-2); border-radius: 20px; background: var(--c-bg-alt); }
+  .page .page-pdf__cover { display: none; }
+}
+.page-pdf__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 32px; margin-top: 28px; }
+.page .page-pdf__download { font: 700 15px / 1.4 var(--f-heading); color: var(--c-navy); text-decoration: underline; text-decoration-color: var(--c-highlight); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.page .page-pdf__download:hover, .page .page-pdf__download:focus-visible { text-decoration-color: var(--c-accent); }
+.page-pdf__download span { display: block; margin-top: 2px; font: 400 13px / 1.4 var(--f-sans); color: var(--c-text-2); }

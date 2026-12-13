@@ -265,7 +265,7 @@ collections:
             name: pageVariant
             widget: select
             required: false
-            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }, { label: "School Calendar: month grid, list and terms, filled from School Life · Calendar dates", value: calendar }, { label: "School Anthem: letterhead block, anthem block, then the video; the video stays beside the lyrics", value: anthem }, { label: "Amenities: highlight card beside the opening, feature cards in a row below", value: amenity }]
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }, { label: "School Calendar: month grid, list and terms, filled from School Life · Calendar dates", value: calendar }, { label: "School Anthem: letterhead block, anthem block, then the video; the video stays beside the lyrics", value: anthem }, { label: "Amenities: highlight card beside the opening, feature cards in a row below", value: amenity }, { label: "Community: report covers, document register, figures band and closing box, chosen from what each ## section holds", value: community }, { label: "Gallery: the albums of the Photo gallery block as filter buttons over rows of photos", value: gallery }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
           - label: "Amenity look"
             name: amenityStyle
@@ -447,6 +447,40 @@ collections:
                 hint: "A short form beside the opening words (Admissions pages). It writes an email that the visitor sends from their own mail app."
                 fields:
                   - { label: "Send enquiries to (email address)", name: email, widget: string }
+              - label: "PDF (shown in the page)"
+                name: pdf
+                summary: "PDF: {{fields.title}}"
+                hint: "A document visitors can read on the page, open or download. On phones they see the cover picture and the buttons."
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: "PDF file", name: file, widget: file, media_folder: "/src/assets/docs", public_folder: "/assets/docs" }
+                  - { label: "Cover picture (shown on phones)", name: cover, widget: image, required: false, media_folder: "/src/assets/docs", public_folder: "/assets/docs" }
+                  - { label: "Short note, e.g. 78 pages · PDF, 5 MB", name: note, widget: string, required: false }
+                  - { label: "Community pages: small label above the title", name: eyebrow, widget: string, required: false }
+                  - { label: "Community pages: the report's theme line", name: theme, widget: string, required: false }
+                  - { label: "Community pages: one-sentence summary", name: summary, widget: text, required: false }
+                  - { label: "Community pages: headline figures", name: facts, widget: list, required: false, summary: "{{fields.figure}} {{fields.label}}", fields: [{ label: Figure, name: figure, widget: string }, { label: Label, name: label, widget: string }] }
+                  - { label: "Community pages: heading over the goals", name: goalsHeading, widget: string, required: false }
+                  - { label: "Community pages: global goals", name: goals, widget: list, required: false, summary: "{{fields.number}} {{fields.name}}", fields: [{ label: Number, name: number, widget: string }, { label: Name, name: name, widget: string }] }
+                  - { label: "Community pages: chapter cards", name: chapters, widget: list, required: false, summary: "{{fields.title}}", fields: [{ label: Title, name: title, widget: string }, { label: "Page number in the PDF", name: page, widget: number, value_type: int }, { label: Photo, name: photo, widget: image, required: false, media_folder: "/src/assets/docs", public_folder: "/assets/docs" }] }
+              - label: "Photo gallery"
+                name: gallery
+                summary: "Photo gallery"
+                hint: "For a page with the Gallery style. Each album becomes a filter button; under All the albums are mixed."
+                fields:
+                  - label: Albums
+                    name: albums
+                    widget: list
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { label: "Album name", name: title, widget: string }
+                      - label: Photos
+                        name: photos
+                        widget: list
+                        summary: "{{fields.caption}}"
+                        fields:
+                          - { label: Photo, name: src, widget: image, media_folder: "/src/assets/photos/gallery", public_folder: "/assets/photos/gallery" }
+                          - { label: "Caption (says what the photo shows)", name: caption, widget: string }
               - label: "Divider (crest rule)"
                 name: divider
                 summary: "Divider (AIIS crest)"
@@ -725,6 +759,10 @@ collections:
       - name: careers
         label: "Careers"
         file: content/pages/careers.md
+        fields: *pageFields
+      - name: gallery
+        label: "Gallery"
+        file: content/pages/gallery.md
         fields: *pageFields
   - name: navigation
     label: Navigation

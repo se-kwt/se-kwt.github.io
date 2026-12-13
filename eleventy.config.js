@@ -67,6 +67,11 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/admin");
   // The Decap preview renders markdown with the same library as the build.
   eleventyConfig.addPassthroughCopy({ "node_modules/markdown-it/dist/markdown-it.min.js": "admin/vendor/markdown-it.min.js" });
+  // PDF.js draws the report book on the CSR page (js/report.js loads it from here, only when the book is near the screen).
+  for (const [from, to] of [["legacy/build/pdf.min.mjs", "pdf.min.mjs"], ["legacy/build/pdf.worker.min.mjs", "pdf.worker.min.mjs"],
+    ["cmaps", "cmaps"], ["standard_fonts", "standard_fonts"]]) {
+    eleventyConfig.addPassthroughCopy({ [`node_modules/pdfjs-dist/${from}`]: `js/vendor/pdfjs/${to}` });
+  }
   // src/assets contains plain-prose *.md documentation files (asset
   // provenance notes, not content pages) that would otherwise be picked up
   // and rendered as Nunjucks/Markdown templates since they live under the
@@ -362,6 +367,40 @@ export default function (eleventyConfig) {
     return { intro: sort("", intro.blocks), groups };
   });
 
+  // Community pages (pageVariant: community): the opening and each "## Heading" sorted by block type, with a kind that picks the
+  // section's design. A "### Name" text block followed by a list is one group of documents; a list line may be a markdown link.
+  eleventyConfig.addFilter("communityPage", (blocks) => {
+    const { intro, sections } = groupByHeading((blocks || []).filter((b) => b.type !== "image" || b.src));
+    const itemsOf = (list, type) => list.filter((b) => b.type === type).flatMap((b) => b.items);
+    const groupOf = (b) => b.type === "richtext" && String(b.body || "").trim().match(/^###[ \t]+([^\n]+)\n([\s\S]*)$/);
+    const sort = (heading, list) => {
+      const groups = list.map(groupOf).filter(Boolean).map((m) => ({
+        title: m[1].trim(),
+        items: m[2].split("\n").map((line) => line.replace(/^\s*[-*]\s+/, "").trim()).filter(Boolean).map((line) => {
+          const link = line.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+          return link ? { label: link[1], url: link[2] } : { label: line, url: "" };
+        }),
+      }));
+      const points = itemsOf(list, "points");
+      const stats = itemsOf(list, "stats");
+      const buttons = itemsOf(list, "buttons");
+      const photo = list.find((b) => b.type === "image") || null;
+      return {
+        heading, groups, points, stats, buttons, photo,
+        facts: itemsOf(list, "features"),
+        text: list.filter((b) => b.type === "richtext" && !groupOf(b)),
+        // "CSR Report 2023–2024" is a cover titled "CSR Report" with the years large
+        covers: points.map((name) => {
+          const m = String(name).match(/^(.*?)\s*(\d{4}\s*[–-]\s*\d{4})$/);
+          return m ? { name, title: m[1], year: m[2] } : { name, title: name, year: "" };
+        }),
+        rest: list.filter((b) => b !== photo && !["richtext", "features", "points", "stats", "buttons"].includes(b.type)),
+        kind: groups.length ? "register" : stats.length ? "figures" : points.length ? "covers" : buttons.length ? "join" : "story",
+      };
+    };
+    return { intro: sort("", intro.blocks), sections: sections.map((s) => sort(s.heading, s.blocks)) };
+  });
+
   // "[AIIS to confirm: …]" notes are for the school: the Admissions and School Life pages leave them out (the content editor still shows them).
   // A line or list item that is only its label once the note is gone ("Parking —") goes with it.
   const NOTE = /\s*\[AIIS to (?:confirm|link|supply)[^\]]*\]/g;
@@ -477,6 +516,29 @@ export default function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter("pageArt", (heroImage, firstPhoto) => pageArt(heroImage, firstPhoto, eleventyConfig.getFilter("photoInfo")));
+
+  // Gallery page (pageVariant: gallery): the albums become filter buttons, and their photos are dealt out in turn so that
+  // "All" mixes them. Each photo carries its own proportions (held between 0.9 and 2.2, so none is a sliver) for the rows.
+  eleventyConfig.addFilter("galleryView", (blocks) => {
+    const sizeOf = eleventyConfig.getFilter("photoInfo");
+    const albums = (blocks || []).filter((b) => b.type === "gallery").flatMap((b) => b.albums || [])
+      .map((a) => ({ title: a.title, photos: (a.photos || []).filter((p) => p.src) })).filter((a) => a.photos.length)
+      .map((a, i) => ({ ...a, key: `album-${i + 1}` }));
+    const photos = [];
+    for (let i = 0; albums.some((a) => i < a.photos.length); i++) {
+      for (const album of albums) {
+        const photo = album.photos[i];
+        if (!photo) continue;
+        const size = sizeOf(photo.src);
+        photos.push({ ...photo, album: album.title, key: album.key, w: size ? size.w : 0, shape: Math.round(Math.min(2.2, Math.max(0.9, size ? size.w / size.h : 4 / 3)) * 1000) / 1000 });
+      }
+    }
+    return {
+      albums: albums.map((a) => ({ title: a.title, key: a.key, count: a.photos.length })),
+      photos,
+      words: (blocks || []).filter((b) => b.type !== "gallery"),
+    };
+  });
 
   // Edits under content/pages/ and content/*.json sit outside "src", so watch them explicitly.
   eleventyConfig.addWatchTarget(`${PAGES_DIR}/**/*.md`);

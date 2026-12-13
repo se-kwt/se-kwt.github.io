@@ -60,7 +60,7 @@
     { "label": "Online Registration", "path": "https://aiis.schoolmanageronline.com", "external": true },
     { "label": "Career", "path": "/careers" },
     { "label": "Contact Us", "path": "/contact" },
-    { "label": "Gallery", "path": "/web/gallery" } ] },
+    { "label": "Gallery", "path": "/gallery" } ] },
   "newsCards": { "label": "News and Events", "path": "/news-events" },
   "footer": [
     {"label": "Our Story", "path": "/our-story", "group": "About Aspire"},

@@ -1,0 +1,51 @@
+{#- The Gallery (front matter `pageVariant: gallery`): banner title from page.njk, the lead as a heading, then the albums of the
+    page's "gallery" block as filter buttons over rows of photos (the `galleryView` filter in eleventy.config.js). Each photo is a
+    plain link to its file; src/js/gallery.js adds the filtering and the full-screen viewer. Styles: src/css/gallery.css. -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock %}
+{% block photo %}{% endblock %}
+{% block intro %}
+{% set gallery = blocks | galleryView %}
+    <section class="gallery-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+        <div class="gallery-intro__words" data-reveal>
+{% if lead %}          <h2 class="gallery-intro__title">{{ lead | accentHeading | safe }}</h2>
+{% endif %}{% for b in gallery.words %}          <div class="page-content">{{ renderBlock(b) }}</div>
+{% endfor %}        </div>
+      </div>
+    </section>
+{% if gallery.photos.length %}    <section class="gallery" data-gallery aria-label="Photos">
+      <div class="page__wrap">
+        <div class="gallery__filters" role="group" aria-label="Show photos from">
+          <button type="button" class="gallery__filter" data-filter="all" aria-pressed="true">All <span>{{ gallery.photos.length }}</span></button>
+{% for album in gallery.albums %}          <button type="button" class="gallery__filter" data-filter="{{ album.key }}" aria-pressed="false">{{ album.title | markdownInline | safe }} <span>{{ album.count }}</span></button>
+{% endfor %}        </div>
+        <ul class="gallery__grid">
+{% for photo in gallery.photos %}          <li class="gallery__item" data-album="{{ photo.key }}" style="--r: {{ photo.shape }}" data-reveal data-reveal-delay="{{ (loop.index0 % 4) * 90 }}">
+            <a href="{{ photo.src }}" data-width="{{ photo.w }}">
+              <img src="{{ photo.src }}" alt="{{ (photo.caption or photo.album) | escapeHtml | safe }}" loading="lazy">
+              <span class="gallery__caption" aria-hidden="true"><small>{{ photo.album | markdownInline | safe }}</small>{{ (photo.caption or "") | markdownInline | safe }}</span>
+              <span class="plus" aria-hidden="true"><span></span></span>
+            </a>
+          </li>
+{% endfor %}        </ul>
+      </div>
+      <dialog class="lightbox" aria-label="Photo viewer">
+        <figure class="lightbox__figure">
+          <img class="lightbox__photo" alt="">
+          <figcaption class="lightbox__words"><span class="lightbox__caption"></span><span class="lightbox__count" aria-live="polite"></span></figcaption>
+        </figure>
+        <button type="button" class="lightbox__button lightbox__button--close" data-step="close" aria-label="{{ site.labels.close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" class="lightbox__button lightbox__button--prev" data-step="-1" aria-label="{{ site.labels.previous }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="lightbox__button lightbox__button--next" data-step="1" aria-label="{{ site.labels.next }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </dialog>
+    </section>
+{% endif %}{% endblock %}
+{% block sections %}{% endblock %}

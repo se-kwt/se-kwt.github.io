@@ -166,6 +166,16 @@
         return html(aiisListIcons.transform('<ul class="page-points">' + items.map(function (item) {
           return '<li class="page-points__item">' + inlineMd(typeof item === "string" ? item : item && item.point) + "</li>";
         }).join("") + "</ul>"), "div", { key: i });
+      case "gallery":
+        return h("div", { key: i }, (block.albums || []).map(function (album, a) {
+          return h("div", { key: a },
+            h("h2", null, album.title || "Untitled album"),
+            h("ul", { style: { display: "flex", flexWrap: "wrap", gap: "8px", padding: 0, listStyle: "none" } }, (album.photos || []).map(function (photo, n) {
+              return h("li", { key: n }, photo.src ? h("img", { src: assetUrl(photo.src), alt: photo.caption || "", style: { width: "120px", height: "90px", objectFit: "cover", borderRadius: "10px" } }) : "No photo chosen yet");
+            })));
+        }));
+      case "pdf":
+        return h("div", { className: "page-pdf", key: i }, html(inlineMd(block.title), "h2", { className: "page-pdf__title" }), h("p", null, "PDF shown in the page: " + (block.file || "no file chosen yet")));
       case "steps":
         return h("div", { className: "page-steps", key: i }, items.map(function (item, n) {
           return h("div", { className: "page-steps__item", key: n },
@@ -444,6 +454,8 @@
           data.pageVariant === "calendar" ? h("p", { className: "page-lead" }, "The calendar and key date cards on this page are filled from School Life · Calendar dates.") : null,
           data.pageVariant === "anthem" ? h("p", { className: "page-lead" }, "On this page the first block is the letterhead, the second the anthem and the third the video, which stays beside the lyrics.") : null,
           data.pageVariant === "amenity" ? h("p", { className: "page-lead" }, "On the site, the callout becomes the highlight card beside the opening, and the feature cards or list become a row of cards under it.") : null,
+          data.pageVariant === "community" ? h("p", { className: "page-lead" }, "On the site, each section’s design follows what it holds: “### Name” lists become a document register, a point list becomes report covers, fact tiles a figures band and buttons the closing box.") : null,
+          data.pageVariant === "gallery" ? h("p", { className: "page-lead" }, "On the site, each album of the Photo gallery block becomes a filter button above rows of photos.") : null,
           data.pageVariant === "clubs" ? h("p", { className: "page-lead" }, "On the site, each “### Group name” list below becomes a tab and a set of club tiles.") : null,
           hasBody ? h("div", { className: "page-section__grid page-intro__body" + (intro.media ? " page-section__grid--media" : "") },
             h("div", { className: "page-section__copy" },
@@ -555,7 +567,7 @@
     "swimming-pool", "gymnasium", "play-area", "badminton", "cricket", "basket-ball", "soccer",
     "das-trailblazer", "csr-reports", "mandatory-public-disclosure",
     "our-history", "our-campus", "outcomes", "inquire", "visit-campus", "how-to-apply",
-    "admissions-events", "parent-life", "calendar", "contact", "careers"
+    "admissions-events", "parent-life", "calendar", "contact", "careers", "gallery"
   ];
   INNER_PAGES.forEach(function (file) {
     CMS.registerPreviewTemplate(file, PagePreview);

@@ -21,6 +21,8 @@ import * as enquiry from './enquiry.js';
 import * as clubs from './clubs.js';
 import * as calendar from './calendar.js';
 import * as anthem from './anthem.js';
+import * as report from './report.js';
+import * as gallery from './gallery.js';
 // Register a feature module: add one import above and one entry below.
 // Each module exports { name, section (data-section value or null), init() (sync or async) }.
 
@@ -49,4 +51,6 @@ runModules([
   clubs,
   calendar,
   anthem,
+  report,
+  gallery,
 ]);

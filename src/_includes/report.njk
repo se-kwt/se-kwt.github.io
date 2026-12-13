@@ -1,0 +1,78 @@
+{#- A published report on the Community pages (a "pdf" block in the opening): a navy feature band with the cover, then, when the
+    block has them, the global goals it is measured against and a card for each chapter, then the report itself as a book
+    whose pages turn (src/js/report.js). Every "read" link opens the PDF until that script turns it into a jump to the book. -#}
+{% from "page-blocks.njk" import pill %}
+{% macro icon(path) %}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{{ path }}"/></svg>{% endmacro %}
+{% macro control(action, label, path, extra = "") %}<button type="button" class="flipbook__button {{ extra }}" data-flip="{{ action }}" aria-label="{{ label }}" title="{{ label }}">{{ icon(path) }}</button>{% endmacro %}
+{% macro report(block) %}{% if block.file %}{% set file = block.file | escapeHtml %}{% set name = (block.title or "PDF document") | escapeHtml %}
+    <section class="community-report" aria-label="{{ name | safe }}">
+      <div class="page__wrap community-report__grid">
+        <div class="community-report__words" data-reveal>
+{% if block.eyebrow %}          <p class="community-report__eyebrow">{{ block.eyebrow | markdownInline | safe }}</p>
+{% endif %}          <h2 class="community-report__title">{{ (block.title or "Report") | markdownInline | safe }}</h2>
+{% if block.theme %}          <p class="community-report__theme">{{ block.theme | markdownInline | safe }}</p>
+{% endif %}{% if block.summary %}          <p class="community-report__summary">{{ block.summary | markdownInline | safe }}</p>
+{% endif %}          <div class="community-report__actions">
+            <a class="large-button" href="{{ file | safe }}" data-report-page="1"><span class="inner"><span>Read the report</span><span aria-hidden="true">Read the report</span></span><span class="plus" aria-hidden="true"><span></span></span></a>
+            <a class="community-report__download" href="{{ file | safe }}" download>Download{% if block.note %}<span>{{ block.note | markdownInline | safe }}</span>{% endif %}</a>
+          </div>
+{% if block.facts.length %}          <ul class="community-report__facts">
+{% for item in block.facts %}            <li><b>{{ item.figure | markdownInline | safe }}</b><span>{{ item.label | markdownInline | safe }}</span></li>
+{% endfor %}          </ul>
+{% endif %}        </div>
+{% if block.cover %}        <a class="community-book" href="{{ file | safe }}" data-report-page="1" data-reveal data-reveal-delay="150"><img src="{{ block.cover }}" alt="Cover of {{ name | safe }}"></a>
+{% endif %}      </div>
+    </section>
+{% if block.goals.length %}    <section class="community-goals" aria-label="{{ (block.goalsHeading or "Goals") | escapeHtml | safe }}">
+      <div class="page__wrap">
+{% if block.goalsHeading %}        <h2 class="community-goals__heading">{{ block.goalsHeading | markdownInline | safe }}</h2>
+{% endif %}        <ul class="community-goals__list">
+{% for item in block.goals %}          <li class="community-goal" data-reveal data-reveal-delay="{{ loop.index0 * 100 }}"><b>{{ item.number }}</b><span>{{ item.name | markdownInline | safe }}</span></li>
+{% endfor %}        </ul>
+      </div>
+    </section>
+{% endif %}{% if block.chapters.length %}    <section class="community-chapters" aria-label="Inside the report">
+      <div class="page__wrap">
+        <h2 class="community-heading">Inside the <span class="hl">report</span></h2>
+        <ol class="community-chapters__grid">
+{% for item in block.chapters %}          <li data-reveal data-reveal-delay="{{ (loop.index0 % 4) * 100 }}"><a class="community-chapter" href="{{ file | safe }}#page={{ item.page }}" data-report-page="{{ item.page }}">{% if item.photo %}<img src="{{ item.photo }}" alt="" loading="lazy">{% endif %}<span class="community-chapter__number" aria-hidden="true">{{ loop.index }}</span><span class="community-chapter__title">{{ item.title | markdownInline | safe }}</span><span class="community-chapter__page">Page {{ item.page }}<span aria-hidden="true"> &rarr;</span></span></a></li>
+{% endfor %}        </ol>
+      </div>
+    </section>
+{% endif %}    <section class="community-reader" aria-label="Read the full report">
+      <div class="page__wrap">
+        <h2 class="community-heading">Read the <span class="hl">full report</span></h2>
+        <div class="flipbook" id="report-reader" data-flipbook data-src="{{ file | safe }}">
+          <div class="flipbook__stage">
+            <div class="flipbook__view" tabindex="0" aria-label="The report. Use the arrow keys to turn the pages.">
+              <div class="flipbook__book">
+                <div class="flipbook__page flipbook__page--left"></div>
+                <div class="flipbook__page flipbook__page--right"></div>
+                <div class="flipbook__leaf" hidden><div class="flipbook__face"></div><div class="flipbook__face flipbook__face--back"></div></div>
+              </div>
+              <a class="flipbook__fallback" href="{{ file | safe }}">{% if block.cover %}<img src="{{ block.cover }}" alt="">{% endif %}<span>Open the report</span></a>
+            </div>
+            {{ control("prev", "Previous page", "M15 5l-7 7 7 7", "flipbook__arrow flipbook__arrow--prev") }}
+            {{ control("next", "Next page", "M9 5l7 7-7 7", "flipbook__arrow flipbook__arrow--next") }}
+            <div class="flipbook__thumbs" hidden></div>
+          </div>
+          <div class="flipbook__bar" role="group" aria-label="Report controls">
+            <p class="flipbook__chapter"></p>
+            <div class="flipbook__pager">
+              {{ control("first", "First page", "M17 5l-7 7 7 7M7 5v14") }}
+              <label class="flipbook__count"><span class="flipbook__sr">Page</span><input class="flipbook__number" type="number" min="1" value="1" inputmode="numeric"> / <span class="flipbook__total"></span></label>
+              {{ control("last", "Last page", "M7 5l7 7-7 7M17 5v14") }}
+            </div>
+            <div class="flipbook__tools">
+              {{ control("thumbs", "All pages", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z") }}
+              {{ control("zoom-out", "Zoom out", "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8M8 10.500h5") }}
+              {{ control("zoom-in", "Zoom in", "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8M8 10.500h5M10.500 8v5") }}
+              {{ control("full", "Full screen", "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5") }}
+              <a class="flipbook__button" href="{{ file | safe }}" download aria-label="Download the report" title="Download the report">{{ icon("M12 4v11M7 11l5 5 5-5M5 20h14") }}</a>
+            </div>
+          </div>
+          <p class="flipbook__sr flipbook__live" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+{% endif %}{% endmacro %}

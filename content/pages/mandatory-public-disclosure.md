@@ -4,26 +4,78 @@ lead: "School records, open to every family"
 heroImage:
   src: /assets/photos/pages/classrooms.jpg
   alt: "A classroom"
+pageVariant: community
 headIntroComment: false
 headSafetyNetsComment: false
 headTestHarnessComment: false
 blocks:
+  - type: richtext
+    body: "### General information"
+  - type: features
+    items:
+      - heading: "Name of the school"
+        text: "Aspire Indian International School"
+      - heading: "Affiliation number"
+        text: "6630261"
+      - heading: "School code"
+        text: "90312"
+      - heading: "Address"
+        text: "Street 100, Block 1, Abbasiya School Complex, Kuwait"
+      - heading: "Principal"
+        text: "Dr. Geetika Ahuja, M.A. (English), M.A. (Psychology), M.B.A., B.Ed., Diploma in Learning Disabilities"
+      - heading: "School email"
+        text: "[info@aiiskwt.com](mailto:info@aiiskwt.com)"
+      - heading: "Contact"
+        text: "[+965 55195455](tel:+96555195455)"
   - type: image
     description: "The school building and courts"
     src: /assets/photos/pages/open-ground.jpg
   - type: richtext
-    body: "## General information"
-  - type: richtext
-    body: "<div style=\"overflow-x:auto\">\n            <table style=\"width:100%; border-collapse:collapse; font-size:inherit\">\n              <tbody>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>Name of the school</strong></td><td style=\"padding:8px\">Aspire Indian International School</td></tr>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>Affiliation number</strong></td><td style=\"padding:8px\">6630261</td></tr>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>School code</strong></td><td style=\"padding:8px\">90312</td></tr>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>Address</strong></td><td style=\"padding:8px\">Street 100, Block 1, Abbasiya School Complex, Kuwait</td></tr>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>Principal</strong></td><td style=\"padding:8px\">Dr. Geetika Ahuja, M.A. (English), M.A. (Psychology), M.B.A., B.Ed., Diploma in Learning Disabilities</td></tr>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>School email</strong></td><td style=\"padding:8px\"><a href=\"mailto:info@aiiskwt.com\">info@aiiskwt.com</a></td></tr>\n                <tr style=\"border-bottom:1px solid var(--c-grey-2)\"><td style=\"padding:8px; color:var(--c-navy)\"><strong>Contact</strong></td><td style=\"padding:8px\"><a href=\"tel:+96555195455\">+965 55195455</a></td></tr>\n              </tbody>\n            </table>\n          </div>\n"
-    raw: true
-  - type: richtext
     body: "## Documents on file"
-    blankLineBefore: true
   - type: richtext
     body: "The following records are maintained by the school and available on request from the office:"
   - type: richtext
-    body: "<ul>\n            <li>Details of additional rooms</li>\n            <li>Dar Al Salam commercial licence</li>\n            <li>Water test report</li>\n            <li>Transportation fee structure</li>\n            <li>Transport certificate</li>\n            <li>Structural soundness certificate</li>\n            <li>Self-certification</li>\n            <li>School calendar (CBSE)</li>\n            <li>PTA members</li>\n            <li>No-objection certificate (NOC)</li>\n            <li>Ministry of Education licence</li>\n            <li>Managing committee</li>\n            <li>Fire and safety certificate</li>\n            <li>Fee structure (CBSE)</li>\n            <li>Annual report</li>\n            <li>Affiliation letter</li>\n            <li>CBSE Grade 10 board results</li>\n          </ul>\n"
-    raw: true
+    body: |-
+      ### Licences and affiliation
+      - Affiliation letter
+      - Ministry of Education licence
+      - No-objection certificate (NOC)
+      - Dar Al Salam commercial licence
+  - type: richtext
+    body: |-
+      ### Safety and premises
+      - Fire and safety certificate
+      - Structural soundness certificate
+      - Water test report
+      - Self-certification
+      - Details of additional rooms
+  - type: richtext
+    body: |-
+      ### Academics and results
+      - [School calendar (CBSE)](/calendar)
+      - CBSE Grade 10 board results
+      - Annual report
+  - type: richtext
+    body: |-
+      ### Fees and transport
+      - [Fee structure (CBSE)](/fees-schedules)
+      - [Transportation fee structure](/fees-schedules)
+      - Transport certificate
+  - type: richtext
+    body: |-
+      ### Committees
+      - Managing committee
+      - PTA members
+  - type: richtext
+    body: "## Request a document"
+  - type: richtext
+    body: "Ask the school office for a copy of any record listed on this page."
+  - type: buttons
+    items:
+      - label: "Email the office"
+        link: "mailto:info@aiiskwt.com"
+      - label: "Call the office"
+        link: "tel:+96555195455"
   - type: image
     description: "The school auditorium"
     src: /assets/photos/pages/auditorium.jpg

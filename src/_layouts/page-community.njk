@@ -1,0 +1,110 @@
+{#- The Community pages (front matter `pageVariant: community`: Events, CSR Reports, Mandatory Public Disclosure): banner title
+    from page.njk, then an opening and one design per "## Heading" section, chosen from what the section holds (the
+    `communityPage` filter in eleventy.config.js):
+      "### Name" lists -> a navy register of documents      fact tiles -> a navy band of large figures
+      a point list     -> a cover for each report           buttons    -> the closing box (as on Parent Life)
+      anything else    -> words beside the photo, shown whole
+    In the opening, feature cards are a fact sheet, a point list is a set of tiles and a PDF is a report showcase
+    (report.njk). Styles: src/css/community.css. -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock, photoCard, pill %}
+{% from "report.njk" import report %}
+{% macro words(list) %}<div class="family-words page-content">{% for b in list %}{{ renderBlock(b) }}{% endfor %}</div>{% endmacro %}
+{% macro label(heading) %}aria-label="{{ heading | replace('==', '') | escapeHtml | safe }}"{% endmacro %}
+{% block photo %}{% endblock %}
+{% block intro %}
+{% set community = blocks | communityPage %}
+{% set intro = community.intro %}
+{% set opening = lead or intro.text.length or intro.facts.length or intro.photo or intro.points.length %}
+    <section class="community-intro{% if not opening %} community-intro--bare{% endif %}" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+{% if opening %}        <div class="community-split{% if intro.facts.length %} community-split--sheet{% endif %}">
+          <div data-reveal>
+{% if lead %}            <h2 class="family-title">{{ lead | accentHeading | safe }}</h2>
+{% endif %}            {{ words(intro.text) }}
+{% if intro.facts.length %}            <dl class="community-facts">
+{% for item in intro.facts %}              <div class="community-fact"><dt>{{ item.heading | markdownInline | safe }}</dt><dd>{{ item.text | markdownInline | safe }}</dd></div>
+{% endfor %}            </dl>
+{% endif %}          </div>
+{% if intro.photo %}          <div class="community-photo" data-reveal data-reveal-delay="150">{{ photoCard(intro.photo) }}</div>
+{% elif intro.points.length %}          <ul class="community-tiles">
+{% for item in intro.points %}            <li class="community-tile" data-reveal data-reveal-delay="{{ loop.index0 * 150 }}"><svg aria-hidden="true"><use href="/assets/art/list-icons.svg#{{ (item | listIcon) or "star" }}"></use></svg><span>{{ item | markdownInline | safe }}</span></li>
+{% endfor %}          </ul>
+{% endif %}        </div>
+{% endif %}{% for b in intro.rest %}{% if b.type != "pdf" %}        {{ renderBlock(b) }}
+{% endif %}{% endfor %}      </div>
+    </section>
+{% for b in intro.rest %}{% if b.type == "pdf" %}{{ report(b) }}{% endif %}{% endfor %}
+{% endblock %}
+{% block sections %}
+{% set community = blocks | communityPage %}
+{#- each report cover writes to the address on the closing box's email button -#}
+{% set mail = "" %}{% for s in community.sections %}{% for item in s.buttons %}{% if item.link.startsWith("mailto:") and not mail %}{% set mail = item.link %}{% endif %}{% endfor %}{% endfor %}
+    <div class="page-sections">
+{% for s in community.sections %}{% if s.kind == "story" %}    <section class="community-story" {{ label(s.heading) }}>
+      <div class="page__wrap community-story__grid">
+{% if s.photo %}        <div class="community-story__photo" data-reveal>{{ renderBlock(s.photo) }}</div>
+{% endif %}        <div data-reveal data-reveal-delay="150">
+          <h2 class="page-section__heading">{{ s.heading | accentHeading | safe }}</h2>
+          {{ words(s.text) }}
+{% for b in s.rest %}          {{ renderBlock(b) }}
+{% endfor %}        </div>
+      </div>
+    </section>
+{% elif s.kind == "figures" %}    <section class="community-figures" {{ label(s.heading) }}>
+      <div class="page__wrap community-figures__grid">
+        <div data-reveal>
+          <h2 class="community-band__heading">{{ s.heading | accentHeading | safe }}</h2>
+          {{ words(s.text) }}
+        </div>
+        <ul class="community-figures__list">
+{% for item in s.stats %}          <li class="community-figure"><b>{{ item.figure | markdownInline | safe }}</b><span>{{ item.label | markdownInline | safe }}</span></li>
+{% endfor %}        </ul>
+      </div>
+    </section>
+{% elif s.kind == "covers" %}    <section class="community-covers" {{ label(s.heading) }}>
+      <div class="page__wrap">
+        <h2 class="community-heading">{{ s.heading | accentHeading | safe }}</h2>
+        {{ words(s.text) }}
+        <ul class="community-covers__grid">
+{% for item in s.covers %}          <li data-reveal data-reveal-delay="{{ loop.index0 * 150 }}">{% if mail %}<a class="community-cover" href="{{ mail }}?subject={{ item.name | urlencode }}">{% else %}<div class="community-cover">{% endif %}<span class="community-cover__title">{{ item.title | markdownInline | safe }}</span><span class="community-cover__year">{{ item.year | markdownInline | safe }}</span>{% if mail %}<span class="community-cover__ask">Request a copy<span aria-hidden="true"> &rarr;</span></span></a>{% else %}</div>{% endif %}</li>
+{% endfor %}        </ul>
+      </div>
+    </section>
+{% elif s.kind == "register" %}    <section class="community-register" {{ label(s.heading) }}>
+      <div class="page__wrap">
+        <h2 class="community-band__heading">{{ s.heading | accentHeading | safe }}</h2>
+        {{ words(s.text) }}
+        <div class="community-groups">
+{% for g in s.groups %}          <div class="community-group" data-reveal data-reveal-delay="{{ (loop.index0 % 3) * 150 }}">
+            <h3 class="community-group__title">{{ g.title | markdownInline | safe }}<span>{{ g.items.length }}</span></h3>
+            <ul>
+{% for item in g.items %}              <li class="community-doc"><svg aria-hidden="true"><use href="/assets/art/list-icons.svg#{{ (item.label | listIcon) or "certificate" }}"></use></svg>{% if item.url %}<a href="{{ item.url }}">{{ item.label | markdownInline | safe }}<span aria-hidden="true"> &rarr;</span></a>{% else %}<span>{{ item.label | markdownInline | safe }}</span>{% endif %}</li>
+{% endfor %}            </ul>
+          </div>
+{% endfor %}        </div>
+      </div>
+    </section>
+{% else %}    <section class="family-join" {{ label(s.heading) }}>
+      <div class="page__wrap{% if s.photo %} community-end{% endif %}">
+{% if s.photo %}        <div class="community-photo" data-reveal>{{ photoCard(s.photo) }}</div>
+{% endif %}        <div class="family-join__box" data-reveal data-reveal-delay="150">
+          <div>
+            <h2 class="family-join__heading">{{ s.heading | accentHeading | safe }}</h2>
+            {{ words(s.text) }}
+          </div>
+          <div class="family-join__actions">
+{% for item in s.buttons %}            {{ pill(item.label, item.link) }}
+{% endfor %}          </div>
+        </div>
+      </div>
+    </section>
+{% endif %}{% endfor %}    </div>
+{% endblock %}

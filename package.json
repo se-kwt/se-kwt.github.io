@@ -6,12 +6,13 @@
     "build": "eleventy",
     "dev": "eleventy --serve",
     "test:oauth": "node --test netlify/oauth.test.mjs",
-    "test:pages": "node --test tools/pages.test.mjs tools/fees.test.mjs tools/admissions.test.mjs tools/calendar.test.mjs tools/anthem.test.mjs",
+    "test:pages": "node --test tools/pages.test.mjs tools/fees.test.mjs tools/admissions.test.mjs tools/calendar.test.mjs tools/anthem.test.mjs tools/book.test.mjs",
     "migrate:pages": "node tools/migrate-pages.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
     "gray-matter": "npm:@11ty/gray-matter@^1.0.0",
-    "markdown-it": "^14.3.3"
+    "markdown-it": "^14.3.3",
+    "pdfjs-dist": "4.10.38"
   }
 }
