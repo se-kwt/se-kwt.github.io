@@ -497,7 +497,7 @@ main:has(> .page) { padding-top: 0; }
 @media (max-width: 999.98px) { .page--standard .ds-frame--campus .ds-frame__photo { height: auto; } }
 
 /* ---- sections ---- */
-.page--standard .page-section__media .ds-frame::before {
+.page--standard .page-section__media .ds-frame::before, .page--standard .page-showcase .page-content > .ds-frame::before {
   content: ""; position: absolute; top: -32px; right: -24px; width: 120px; height: 120px;
   background: url("/assets/art/shapes/dots.svg") center / contain no-repeat;
 }
@@ -508,6 +508,22 @@ main:has(> .page) { padding-top: 0; }
 .page--standard .page-section__wide .page-content > :last-child { margin-bottom: 0; }
 .page--standard .page-section__wide .page-content figure.tp { max-width: 720px; margin: 32px auto; aspect-ratio: 4 / 3; }
 .page--standard .page-intro .page-section__wide { margin-top: 24px; padding-bottom: 32px; }
+
+/* `sectionStyle: showcase`: its photo cards keep the tall shape they have on Our History */
+.page--showcase .page-section__wide .page-content .page-cards figure.ds-frame__photo { margin: 0; aspect-ratio: 4 / 5; }
+
+/* a point list with `style: groups`: one row per group, its name on a colour tile and each subject as a tag */
+.page-content .page-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1040px; margin: 0 auto; padding: 0; list-style: none; text-align: left; }
+.page-content li.page-groups__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 12px; border-radius: 20px; background: var(--c-bg-alt); }
+.page-content .page-groups__name { display: flex; align-items: center; gap: 14px; margin: 0; padding: 20px 24px; border-radius: 12px; background: var(--c-navy); color: var(--c-white); font: 400 28px/1 var(--f-display); text-transform: uppercase; }
+.page-content .page-groups__row:nth-child(3n+2) .page-groups__name { background: var(--c-accent); color: var(--c-navy-800); }
+.page-content .page-groups__row:nth-child(3n) .page-groups__name { background: var(--c-highlight); color: var(--c-navy-800); }
+.page-groups__name svg { flex: none; width: 30px; height: 30px; padding: 8px; border-radius: 50%; background: var(--c-white); color: var(--c-navy); box-sizing: content-box; }
+.page-content .page-groups__tags { display: flex; flex-wrap: wrap; align-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.page-content .page-groups__tags li { margin: 0; padding: 9px 18px; border: 1px solid var(--c-grey-1); border-radius: 999px; background: var(--c-white); font: 500 15px/1.4 var(--f-sans); color: var(--c-navy); }
+@media (min-width: 800px) {
+  .page-content li.page-groups__row { grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-right: 32px; }
+}
 
 /* ---- features: colour blocks, as Our History's milestones ---- */
 .page--standard .page-content .page-features { gap: 20px; margin: 8px 0 32px; text-align: left; }
@@ -626,3 +642,48 @@ main:has(> .page) { padding-top: 0; }
 .page-band .page-content .page-icons .page-icons__icon { width: 40px; height: 40px; }
 .page-band .page-content .page-icons .page-icons__label { max-width: 220px; margin: 0; text-transform: none; font: 700 15px / 1.45 var(--f-sans); color: var(--c-navy); }
 .page-band--navy .page-content .page-icons .page-icons__label { color: var(--c-white); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Showcase (`sectionStyle: showcase`): among the last three sections, those without photo cards sit under a large centred
+   capital heading. Feature cards surround the section's photo; opening panels run across the page.
+------------------------------------------------------------------------------------------------------------------ */
+.page-showcase { position: relative; padding: 64px 0; background: var(--c-white); }
+@media (min-width: 1000px) { .page-showcase { padding: 112px 0; } }
+.page-showcase__heading { margin: 0 0 40px; font: 400 clamp(36px, 4.6vw, 66px) / 1.14 var(--f-display); text-transform: uppercase; text-wrap: balance; text-align: center; color: var(--c-navy); }
+@media (min-width: 1000px) { .page-showcase__heading { margin-bottom: 56px; } }
+
+/* feature cards: the notched photo card with two points on each side, each under a numbered ring */
+.page-showcase:has(.page-features) { overflow: hidden; background: var(--c-bg-alt); }
+.page--standard .page-showcase:has(.page-features) .page-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; justify-items: center; text-align: center; counter-reset: pledge; }
+.page--standard .page-showcase .page-content .page-features { display: contents; }
+.page--standard .page-showcase .page-content li.page-features__item {
+  counter-increment: pledge; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 0; max-width: 340px; margin: 0; padding: 0; background: none; color: var(--c-text-2);
+}
+.page--standard .page-showcase .page-features__item::before {
+  content: counter(pledge, decimal-leading-zero); display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; margin: 0 0 12px;
+  background: url("/assets/art/list-ring.svg") center / contain no-repeat; font: 400 34px / 1 var(--f-display); color: var(--c-accent); transition: transform .4s ease;
+}
+.page--standard .page-showcase .page-features__item:hover::before { transform: rotate(-8deg) scale(1.08); }
+.page--standard .page-showcase .page-features__item h3 { margin: 0 0 10px; text-transform: none; font: 800 21px/1.35 var(--f-heading); color: var(--c-navy); text-wrap: balance; }
+.page--standard .page-showcase .page-features__item :is(h3, p) { text-align: center; }
+.page--standard .page-showcase .page-features__item p { color: var(--c-text-2); }
+.page--standard .page-showcase .page-content > .ds-frame { order: -1; width: 100%; max-width: 380px; }
+.page--standard .page-showcase .page-content figure.ds-frame__photo { margin: 0; aspect-ratio: 4 / 5; }
+@media (min-width: 700px) {
+  .page--standard .page-showcase:has(.page-features) .page-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; align-items: start; }
+  .page--standard .page-showcase .page-content > .ds-frame { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  .page--standard .page-showcase:has(.page-features) .page-content { grid-template-columns: minmax(0, 1fr) minmax(0, 400px) minmax(0, 1fr); column-gap: 56px; align-items: center; }
+  .page--standard .page-showcase .page-content > .ds-frame { order: 0; grid-column: 2; grid-row: 1 / span 2; max-width: none; }
+  .page--standard .page-showcase .page-features__item:nth-child(-n+2) { grid-column: 1; }
+  .page--standard .page-showcase .page-features__item:nth-child(n+3) { grid-column: 3; }
+  .page--standard .page-showcase .page-features__item:nth-child(odd) { grid-row: 1; }
+  .page--standard .page-showcase .page-features__item:nth-child(even) { grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .page--standard .page-showcase .page-features__item::before { transition: none; } }
+
+.page-showcase .page-content .page-panels { margin: 0; }
+
+/* the footer banner overlaps the foot of the page */
+.page-sections > .page-showcase:last-child { padding-bottom: 160px; }

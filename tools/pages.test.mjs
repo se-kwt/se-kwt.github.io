@@ -157,7 +157,7 @@ test("every ordinary page uses the standard design with a headline", () => {
   assert.ok(standardSlugs().length >= 40);
   for (const slug of standardSlugs()) {
     const page = main(slug);
-    assert.match(page, /class="page page--standard page--banner"/, slug);
+    assert.match(page, /class="page page--standard( page--showcase)? page--banner"/, slug);
     assert.match(page, /class="page-intro__heading/, slug);
     assert.doesNotMatch(page, /class="page-photo"/, slug);
   }
@@ -179,10 +179,15 @@ test("a standard section with only a list keeps it beside the photo", () => {
   assert.ok(sectionsOf("health-wellness").some((part) => part.includes("page-section__grid--media") && part.includes('class="page-icons ')));
 });
 
-test("a standard section with cards and no opening words shows its photo below them", () => {
-  const section = sectionsOf("best-igcse-cambridge-school-in-kuwait").find((part) => part.includes('class="page-features"') && part.includes("<figure"));
-  assert.ok(section);
-  assert.ok(section.indexOf("page-section__wide") < section.indexOf("<figure"));
+test("a standard section with cards and no opening words shows its photo below them", async () => {
+  const filters = {};
+  const stub = new Proxy({ addFilter: (name, fn) => (filters[name] = fn), getFilter: (name) => filters[name] }, { get: (target, key) => target[key] || (key === "ignores" ? new Set() : () => {}) });
+  (await import("../eleventy.config.js")).default(stub);
+  const photo = { type: "image", src: "/assets/a.jpg" };
+  const cards = { type: "features", items: [{ heading: "One", text: "Two" }] };
+  const { sections } = filters.standardSections([{ type: "richtext", body: "## Why" }, photo, cards], "");
+  assert.equal(sections[0].media, null);
+  assert.deepEqual(sections[0].wide, [cards, photo]);
 });
 
 test("a standard page's intro loses none of its words", () => {
@@ -321,4 +326,21 @@ test("long lists use the compact layout and long sentences are not set in capita
 
 test("a link inside a list item survives the icon layout", () => {
   assert.match(main("inquire"), /page-icons__label">[^\n]*?<a href="/);
+});
+
+test("on the IGCSE page only Extracurricular activities uses the Our History cards", () => {
+  const page = main("best-igcse-cambridge-school-in-kuwait");
+  assert.deepEqual(
+    [...page.matchAll(/<section class="(page-section|page-showcase)[^"]*" aria-label="([^"]+)"/g)].map((m) => [m[1], m[2]]),
+    [["page-section", "Why choose Cambridge IGCSE at AIIS?"], ["page-section", "Academic program overview"],
+      ["page-showcase", "AIIS commitment to excellence"], ["page-section", "Extracurricular activities"], ["page-showcase", "Facilities"]]);
+  assert.equal([...page.matchAll(/class="page-cards__item"/g)].length, 3);
+  assert.equal([...page.matchAll(/class="page-panels__item[ "]/g)].length, 4);
+  assert.match(page, /<div class="ds-frame"><figure class="tp ds-frame__photo"><img src="\/assets\/photos\/divisions\/flourish-photo\.jpg"/);
+});
+
+test("the IGCSE academic program is three subject groups, each subject its own tag", () => {
+  const page = main("best-igcse-cambridge-school-in-kuwait");
+  assert.deepEqual([...page.matchAll(/<h3 class="page-groups__name">.*?<\/svg>([^<]+)<\/h3>/g)].map((m) => m[1]), ["Core", "Electives", "Also"]);
+  assert.deepEqual([...page.matchAll(/<ul class="page-groups__tags">(.*?)<\/ul>/g)].map((m) => m[1].match(/<li>/g).length), [6, 6, 1]);
 });

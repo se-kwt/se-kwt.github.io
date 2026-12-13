@@ -271,7 +271,7 @@ collections:
             name: sectionStyle
             widget: select
             required: false
-            options: [{ label: "Colour bands: each section full width, off-white then navy, points under round icons", value: bands }, { label: "Colour band on the last section only (navy)", value: last-band }]
+            options: [{ label: "Colour bands: each section full width, off-white then navy, points under round icons", value: bands }, { label: "Colour band on the last section only (navy)", value: last-band }, { label: "Showcase on the last sections: feature points around a photo, and photo panels; photo cards as on Our History", value: showcase }]
             hint: "Leave empty for the usual sections. Colour bands works on standard pages only."
           - { label: "Intro line (message pages)", name: intro, widget: text, required: false, hint: "One short sentence shown in larger type under the headline, before the letter begins. Leave empty to skip it. Message pages only." }
           - label: "Portrait (message pages)"
@@ -314,7 +314,9 @@ collections:
               - label: "Point list"
                 name: points
                 summary: "Points: {{fields.items.0}}…"
-                fields: [{ label: Items, name: items, widget: list, field: { label: Point, name: point, widget: string } }]
+                fields:
+                  - { label: Items, name: items, widget: list, field: { label: Point, name: point, widget: string } }
+                  - { label: Style, name: style, widget: select, required: false, options: [{ label: "Subject groups (write each point as Name: one, two, three)", value: groups }] }
               - label: "Steps (numbered accordion)"
                 name: steps
                 summary: "Steps: {{fields.items.0.title}}…"

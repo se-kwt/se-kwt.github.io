@@ -30,6 +30,7 @@
 {% macro renderBlock(block, figureClass="") %}{% if block.type == "richtext" %}{% if block.raw %}{{ tables(block.body) | iconLists | safe }}{% else %}{{ tables(block.body | markdown) | iconLists | safe }}{% endif %}
 {% elif block.type == "image" %}{% if block.src %}<figure class="tp{% if figureClass %} {{ figureClass }}{% endif %}"><img src="{{ block.src }}" alt="{{ block.description | escapeHtml | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo><span class="sr">{{ block.description | safe }}</span></figure>{% endif %}
 {% elif block.type == "features" %}<ul class="page-features">{% for item in block.items %}<li class="page-features__item"><h3>{{ item.heading | markdownInline | safe }}</h3><p>{{ item.text | markdownInline | safe }}</p></li>{% endfor %}</ul>
+{% elif block.type == "points" and block.style == "groups" %}<ul class="page-groups">{% for item in block.items %}{% set parts = item.split(":") %}<li class="page-groups__row" data-reveal data-reveal-delay="{{ loop.index0 * 150 }}">{% if parts.length > 1 %}<h3 class="page-groups__name"><svg aria-hidden="true"><use href="/assets/art/list-icons.svg#{{ ["book", "compass", "globe"][loop.index0 % 3] }}"></use></svg>{{ parts[0] | markdownInline | safe }}</h3>{% endif %}<ul class="page-groups__tags">{% for tag in parts[parts.length - 1].split(",") %}<li>{{ tag.trim() | markdownInline | safe }}</li>{% endfor %}</ul></li>{% endfor %}</ul>
 {% elif block.type == "points" %}{% set points %}<ul class="page-points">{% for item in block.items %}<li class="page-points__item">{{ item | markdownInline | safe }}</li>{% endfor %}</ul>{% endset %}{{ points | iconLists | safe }}
 {% elif block.type == "steps" %}{% set stepsId = "steps-" + ((block.items[0].title if block.items.length else "") | slugify) %}<div class="page-steps" data-steps>{% for item in block.items %}
   <div class="page-steps__item"><h3 class="page-steps__header"><button class="page-steps__trigger" type="button" aria-expanded="false" aria-controls="{{ stepsId }}-{{ loop.index }}"><span class="page-steps__label">{{ item.title | markdownInline | safe }}</span><span class="page-steps__icon" aria-hidden="true"></span></button></h3>
@@ -67,6 +68,20 @@
 {% for b in sec.lead %}          {{ renderBlock(b) }}
 {% endfor %}{% for b in sec.wide %}          {{ renderBlock(b) }}
 {% endfor %}{% if sec.media %}          {{ renderBlock(sec.media) }}
+{% endif %}        </div>
+      </div>
+    </section>
+{% endmacro %}
+{#- A showcase section (`sectionStyle: showcase`, the last three sections): a large centred capital heading with its blocks across
+    the page. Feature cards turn it into a navy band; photo cards and panels stay on white. -#}
+{% macro showcaseSection(sec) %}
+    <section class="page-showcase" aria-label="{{ sec.heading | replace('==', '') | escapeHtml | safe }}">
+      <div class="page__wrap" data-reveal>
+        <h2 class="page-showcase__heading">{{ sec.heading | accentHeading | safe }}</h2>
+        <div class="page-content">
+{% for b in sec.lead %}          {{ renderBlock(b) }}
+{% endfor %}{% for b in sec.wide %}          {% if b.type == "image" %}{{ photoCard(b) }}{% else %}{{ renderBlock(b) }}{% endif %}
+{% endfor %}{% if sec.media %}          {{ photoCard(sec.media) }}
 {% endif %}        </div>
       </div>
     </section>

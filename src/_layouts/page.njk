@@ -9,7 +9,7 @@
     The block/section markup lives in src/_includes/page-blocks.njk so a variant can import the same macros. A page can also set
     `pageVariant` in its front matter (add it to FIELDS in src/inner-pages.11tydata.js): it only adds a `page--<variant>` class. -#}
 {% extends "./base.njk" %}
-{% from "page-blocks.njk" import renderBlock, renderSection, tables, photoCard, storyCards, pairCards, standardSection, bandSection %}
+{% from "page-blocks.njk" import renderBlock, renderSection, tables, photoCard, storyCards, pairCards, standardSection, bandSection, showcaseSection %}
 {% from "shapes.njk" import shape %}
 {% set pageTitle = title %}
 {% set nav = page.url | sectionNav(site.menu) %}
@@ -27,7 +27,7 @@
 {% set isStandard = not pageVariant and not hasStory %}
 {% set std = blocks | standardSections(bannerSrc) if isStandard else null %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
-{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if isStandard %} page--standard{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
+{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if isStandard %} page--standard{% endif %}{% if sectionStyle == 'showcase' %} page--showcase{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
 
 {% block masthead %}    <!-- 1. masthead: the title band with the notch, under the banner photo when the page has one -->
     <div class="page-masthead"{% if bannerSrc %} style="--banner: url('{{ bannerSrc | escapeHtml | safe }}')"{% endif %}>
@@ -95,7 +95,7 @@
 {% block sections %}
     <!-- 3. sections: one per "## Heading", tinted and white bands alternating -->
     <div class="page-sections">
-{% if isStandard and sectionStyle == "bands" %}{% for sec in std.sections %}{{ bandSection(sec, loop.index % 2 == 0) }}{% endfor %}{% elif isStandard %}{% for sec in std.sections %}{% if sectionStyle == "last-band" and loop.last %}{{ bandSection(sec, true) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}{% else %}{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}{% endif %}    </div>
+{% if isStandard and sectionStyle == "bands" %}{% for sec in std.sections %}{{ bandSection(sec, loop.index % 2 == 0) }}{% endfor %}{% elif isStandard %}{% for sec in std.sections %}{% if sectionStyle == "showcase" and loop.revindex <= 3 and sec.wide[0].type != "photocards" %}{{ showcaseSection(sec) }}{% elif sectionStyle == "last-band" and loop.last %}{{ bandSection(sec, true) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}{% else %}{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}{% endif %}    </div>
 {% endblock %}
   </div><!-- /build:page -->
 {% endblock %}

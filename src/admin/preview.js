@@ -132,8 +132,8 @@
   }
 
   // A photo as a notched card with the "+" (design.css).
-  function PhotoCard(block) {
-    return h("div", { className: "ds-frame" },
+  function PhotoCard(block, key) {
+    return h("div", { className: "ds-frame", key: key },
       h("figure", { className: "tp ds-frame__photo" }, block.src ? h("img", { src: assetUrl(block.src), alt: block.description || "" }) : null),
       h("span", { className: "plus", "aria-hidden": "true" }, h("span")));
   }
@@ -153,6 +153,16 @@
           return h("li", { className: "page-features__item", key: n }, html(inlineMd(item.heading), "h3"), html(inlineMd(item.text), "p"));
         }));
       case "points":
+        if (block.style === "groups") return h("ul", { className: "page-groups", key: i }, items.map(function (item, n) {
+          var parts = String((typeof item === "string" ? item : item && item.point) || "").split(":");
+          return h("li", { className: "page-groups__row", key: n },
+            parts.length > 1 ? h("h3", { className: "page-groups__name" },
+              h("svg", { "aria-hidden": "true" }, h("use", { href: "/assets/art/list-icons.svg#" + ["book", "compass", "globe"][n % 3] })),
+              html(inlineMd(parts[0]), "span")) : null,
+            h("ul", { className: "page-groups__tags" }, parts[parts.length - 1].split(",").map(function (tag, t) {
+              return h("li", { key: t }, html(inlineMd(tag.trim()), "span"));
+            })));
+        }));
         return html(aiisListIcons.transform('<ul class="page-points">' + items.map(function (item) {
           return '<li class="page-points__item">' + inlineMd(typeof item === "string" ? item : item && item.point) + "</li>";
         }).join("") + "</ul>"), "div", { key: i });
@@ -330,6 +340,15 @@
         h("div", { className: "page-content" }, blocks.map(Block))));
   }
 
+  // `sectionStyle: showcase` (the last three sections): same markup as the `showcaseSection` macro.
+  function ShowcaseSection(sec, n) {
+    var blocks = sec.lead.concat(sec.wide, sec.media ? [sec.media] : []);
+    return h("section", { className: "page-showcase", key: n },
+      h("div", { className: "page__wrap" },
+        html(accentHeading(sec.heading), "h2", { className: "page-showcase__heading" }),
+        h("div", { className: "page-content" }, blocks.map(function (b, i) { return b.type === "image" ? PhotoCard(b, i) : Block(b, i); }))));
+  }
+
   // Message pages (pageVariant: message): same split as the `messageSplit` filter in eleventy.config.js and the markup of
   // src/_layouts/page-message.njk: the portrait beside the letter (opening, body, closing line, sign-off).
   function messageSplit(rawBlocks) {
@@ -410,7 +429,7 @@
     var probe = isStandard && first && !chosen && !banner
       ? h("img", { src: first.src, alt: "", onLoad: measure, style: { display: "none" } }) : null;
 
-    return h("div", { className: "page" + (data.pageVariant ? " page--" + data.pageVariant : "") + (isStandard ? " page--standard" : "") + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
+    return h("div", { className: "page" + (data.pageVariant ? " page--" + data.pageVariant : "") + (isStandard ? " page--standard" : "") + (data.sectionStyle === "showcase" ? " page--showcase" : "") + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
       h("div", { className: "page-masthead", style: banner ? { "--banner": "url('" + banner + "')", "--hdr": "0px" } : {} },
         data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
         html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),
@@ -434,6 +453,7 @@
             h("span", { className: "plus", "aria-hidden": "true" }, h("span"))))) : null,
       h("div", { className: "page-sections" }, isStandard ? std.sections.map(function (sec, n) {
         if (data.sectionStyle === "bands") return BandSection(sec, n, (n + 1) % 2 === 0);
+        if (data.sectionStyle === "showcase" && n >= std.sections.length - 3 && !(sec.wide[0] && sec.wide[0].type === "photocards")) return ShowcaseSection(sec, n);
         if (data.sectionStyle === "last-band" && n === std.sections.length - 1) return BandSection(sec, n, true);
         return StandardSection(sec, n);
       })

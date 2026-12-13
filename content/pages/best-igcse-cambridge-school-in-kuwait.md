@@ -4,6 +4,7 @@ lead: "Cambridge IGCSE with a passion for learning"
 heroImage:
   src: /assets/photos/pages/middle-school.jpg
   alt: "A teacher with middle school students"
+sectionStyle: showcase
 blocks:
   - type: richtext
     body: "AIIS offers a world-class Cambridge IGCSE education built around academic excellence, critical thinking, creativity and a genuine passion for lifelong learning, backed by modern, purpose-built facilities."
@@ -23,6 +24,14 @@ blocks:
       - heading: "Skill development"
         text: "Problem-solving, critical thinking and independent research for an evolving world."
   - type: richtext
+    body: "## Academic program overview"
+  - type: points
+    style: groups
+    items:
+      - "Core: Mathematics, English, Biology, Chemistry, Physics, ICT"
+      - "Electives: History, Geography, Economics, Art &amp; Design, Music, Languages"
+      - "Also: Global Perspectives &amp; Environmental Management"
+  - type: richtext
     body: "## AIIS commitment to excellence"
   - type: features
     items:
@@ -35,31 +44,54 @@ blocks:
       - heading: "Personalised support"
         text: "Academic counselling and career guidance for every student."
   - type: image
-    description: "Students at their desks in class"
-    src: /assets/photos/pages/curriculum-choices.jpg
-  - type: richtext
-    body: "## Academic program overview"
-  - type: points
-    items:
-      - "Core: Mathematics, English, Biology, Chemistry, Physics, ICT"
-      - "Electives: History, Geography, Economics, Art &amp; Design, Music, Languages"
-      - "Also: Global Perspectives &amp; Environmental Management"
+    description: "A teacher helping a student with his work"
+    src: /assets/photos/divisions/flourish-photo.jpg
   - type: richtext
     body: "## Extracurricular activities"
-  - type: points
+  - type: photocards
     items:
-      - "Sport: soccer, basketball, swimming, athletics"
-      - "Arts &amp; culture: drama, music, dance, visual arts"
-      - "Clubs: debating, robotics, environment"
+      - title: "Sport"
+        text: "Soccer, basketball, swimming and athletics."
+        photo:
+          src: /assets/photos/pages/soccer.jpg
+          alt: "Students playing football"
+      - title: "Arts &amp; culture"
+        text: "Drama, music, dance and visual arts."
+        photo:
+          src: /assets/photos/pages/school-anthem.jpg
+          alt: "Students singing on stage"
+      - title: "Clubs"
+        text: "Debating, robotics and environment."
+        photo:
+          src: /assets/photos/pages/clubs.jpg
+          alt: "Students at a school club activity"
   - type: richtext
     body: "## Facilities"
-  - type: points
+  - type: panels
     items:
-      - "Gymnasium &amp; auditorium"
-      - "Swimming pool"
-      - "Smart classrooms"
-      - "Music &amp; dance studio"
-      - "Science, computer, maths &amp; robotics labs"
-  - type: richtext
-    body: "<a href=\"/fees-schedules\">See fee details &rarr;</a>"
+      - title: "Auditorium"
+        text: "The stage for annual day, award ceremonies and inter-school competitions."
+        photo:
+          src: /assets/photos/pages/auditorium.jpg
+          alt: "The school auditorium"
+      - title: "Gymnasium"
+        text: "Structured activity for balance, coordination, flexibility and strength."
+        photo:
+          src: /assets/photos/pages/gymnasium.jpg
+          alt: "The indoor gymnasium"
+      - title: "Swimming pool"
+        text: "Lessons with experienced coaches and a qualified, trained lifeguard."
+        photo:
+          src: /assets/photos/pages/swimming-pool.jpg
+          alt: "The indoor swimming pool"
+      - title: "Smart classrooms"
+        text: "Multimedia-enabled rooms with curated digital resources and real-time feedback."
+        photo:
+          src: /assets/photos/pages/classrooms.jpg
+          alt: "A classroom with rows of desks"
+    footLabel: "Also on campus"
+    footText: "Music &amp; dance studio, and science, computer, maths &amp; robotics labs"
+    button:
+      label: "See fee details"
+      url: /fees-schedules
 ---
