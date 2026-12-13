@@ -1,6 +1,8 @@
 ---
 title: "Badminton"
 lead: "Focus and fitness on the court"
+pageVariant: amenity
+amenityStyle: badminton
 heroImage:
   src: /assets/photos/pages/badminton.jpg
   alt: "Badminton in the indoor hall"
@@ -9,10 +11,22 @@ blocks:
     description: "Students playing badminton at AIIS"
     src: /assets/photos/pages/badminton.jpg
   - type: richtext
-    body: "<p>AIIS's badminton program runs under qualified coaching with training built around each student's level.</p>\n"
-    raw: true
+    body: "AIIS's badminton program runs under qualified coaching with training built around each student's level."
+  - type: callout
+    title: "Beyond the court"
+    body: "The benefits of the game carry well beyond the court."
   - type: richtext
-    body: "Beyond fitness and strength, the game sharpens focus and concentration &mdash; benefits that carry well beyond the court."
+    body: "## What the game builds"
+  - type: features
+    items:
+      - heading: "Fitness"
+        text: "Play keeps students fit."
+      - heading: "Strength"
+        text: "The game builds strength."
+      - heading: "Focus"
+        text: "Following the shuttle sharpens focus."
+      - heading: "Concentration"
+        text: "Every rally asks for concentration."
   - type: richtext
     body: "## More sports"
   - type: richtext

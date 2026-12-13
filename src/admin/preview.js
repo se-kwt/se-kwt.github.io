@@ -443,6 +443,7 @@
           data.pageVariant === "fees" ? h("p", { className: "page-lead" }, "The fee finder, tables and notes on this page are filled from Admissions · Fee figures.") : null,
           data.pageVariant === "calendar" ? h("p", { className: "page-lead" }, "The calendar and key date cards on this page are filled from School Life · Calendar dates.") : null,
           data.pageVariant === "anthem" ? h("p", { className: "page-lead" }, "On this page the first block is the letterhead, the second the anthem and the third the video, which stays beside the lyrics.") : null,
+          data.pageVariant === "amenity" ? h("p", { className: "page-lead" }, "On the site, the callout becomes the highlight card beside the opening, and the feature cards or list become a row of cards under it.") : null,
           data.pageVariant === "clubs" ? h("p", { className: "page-lead" }, "On the site, each “### Group name” list below becomes a tab and a set of club tiles.") : null,
           hasBody ? h("div", { className: "page-section__grid page-intro__body" + (intro.media ? " page-section__grid--media" : "") },
             h("div", { className: "page-section__copy" },

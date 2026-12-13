@@ -154,7 +154,7 @@ const standardSlugs = () =>
   });
 
 test("every ordinary page uses the standard design with a headline", () => {
-  assert.ok(standardSlugs().length >= 32); // the Admissions, Clubs, Parent Life, Calendar, Anthem and message pages have their own layouts
+  assert.ok(standardSlugs().length >= 22); // the Admissions, Clubs, Parent Life, Calendar, Anthem, Amenities and message pages have their own layouts
   for (const slug of standardSlugs()) {
     const page = main(slug);
     assert.match(page, /class="page page--standard( page--showcase)?( page--life)? page--banner"/, slug);
@@ -164,7 +164,7 @@ test("every ordinary page uses the standard design with a headline", () => {
 });
 
 test("the standard opening is a text card beside a photo", () => {
-  for (const slug of ["kindergarten-school", "primary-school", "middle-school", "assembly", "classrooms"]) {
+  for (const slug of ["kindergarten-school", "primary-school", "middle-school", "assembly"]) {
     const page = main(slug);
     assert.match(page, /class="ds-intro__grid page-pair"/, slug);
     assert.match(page, /class="ds-eyebrow">/, slug);
@@ -626,4 +626,18 @@ test("School Anthem keeps the video and letterhead on one side and the lyrics on
   assert.match(stick, /class="anthem-lock[\s\S]*class="anthem-school"/);
   assert.match(page.split('class="anthem-lyrics')[1], /class="anthem-title"[\s\S]*class="anthem"/);
   assert.doesNotMatch(page, /<img src="\/assets\/photos/);
+});
+
+test("every Amenities page has the highlight card beside the opening and its row of cards", () => {
+  const cards = { classrooms: 4, auditorium: 4, "open-ground": 4, "swimming-pool": 3, gymnasium: 4, "play-area": 4, badminton: 4, cricket: 4, "basket-ball": 4, soccer: 4 };
+  const symbols = fs.readFileSync("src/assets/art/list-icons.svg", "utf8");
+  for (const [slug, count] of Object.entries(cards)) {
+    const page = main(slug);
+    assert.match(page, /class="page page--amenity page--banner"/, slug);
+    assert.match(page, /<aside class="amen-note"/, slug);
+    assert.equal([...page.matchAll(/class="amen-card"/g)].length, count, slug);
+    for (const [, id] of page.matchAll(/list-icons\.svg#([a-z-]+)/g)) assert.ok(symbols.includes(`id="${id}"`), `${slug} ${id}`);
+  }
+  assert.match(main("swimming-pool"), /qualified, trained lifeguard/);
+  for (const slug of ["classrooms", "auditorium", "open-ground", "play-area"]) assert.match(main(slug), /class="amen-photo"/, slug);
 });

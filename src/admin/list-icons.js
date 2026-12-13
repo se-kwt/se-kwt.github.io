@@ -4,6 +4,15 @@
 (function (global) {
   // First match wins, so the narrower phrases sit above the broader ones.
   var RULES = [
+    // Classrooms has its own set, drawn large with nothing behind it
+    ["room-board", /multimedia-enabled teaching/], ["room-feedback", /learning feedback/],
+    ["room-resources", /curated digital resources/], ["room-layout", /student-centred layout/],
+    // the Amenities cards (amenity.css), matched on the whole title
+    ["pool-skill", /^a life skill$/], ["pool-fitness", /^fitness$/], ["pool-stamina", /^stamina$/],
+    ["star", /^(annual day|skill|confidence)$/], ["trophy", /^award ceremonies$/], ["people", /^(training sessions|team spirit|working together)$/],
+    ["flag", /^(competitions|leadership)$/], ["person", /^(coordination|balance)$/], ["shield", /^discipline$/], ["dumbbell", /^(strength|hard work)$/],
+    ["blocks", /^motor skills$/], ["puzzle", /^taking turns$/], ["clock", /^waiting patiently$/], ["sprout", /^flexibility$/],
+    ["eye", /^focus$/], ["bulb", /^(concentration|decision-making)$/], ["chat", /^communication$/], ["heart", /^sportsmanship$/], ["compass", /^strategy$/],
     ["chef", /kitchen|culinary/], ["bowl", /meals for/], ["drop", /hydration|water test/], ["cup", /cup of kindness/],
     ["sun", /affirmation/], ["gift", /joy of giving/], ["tools", /do it yourself|labour|life skills/], ["eye", /eye &|sensor/],
     ["send", /send us/], ["bus", /transport|\bbus\b|parking/], ["clock", /timings/], ["screen", /portal/], ["chart", /weekly tests/], ["cross", /health & wellness/], ["clock", /deadline|office hours|\d:\d\d/],

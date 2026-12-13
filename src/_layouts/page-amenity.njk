@@ -1,0 +1,55 @@
+{#- The Amenities pages (front matter `pageVariant: amenity`): banner title from page.njk, then the opening words beside a
+    highlight card (the callout block) and the page's second photo if it has one, a row of cards for any "## Heading" section that
+    holds feature cards or a list, and every other section in the standard design. `amenityStyle` picks the highlight card's
+    drawing. Styles: src/css/amenity.css. -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock, photoCard, standardSection %}
+{% set style = amenityStyle or "pool" %}
+{% block photo %}{% endblock %}
+{% block intro %}
+{% set amen = blocks | pageSections %}
+{% set photo = amen.intro.media %}
+    <section class="amen-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% if nav.current.parent %}            <li><span>{{ nav.current.parent }}</span></li>
+{% endif %}{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+{% set card %}{% for b in amen.intro.blocks %}{% if b.type == "callout" %}          <aside class="amen-note" data-reveal data-reveal-delay="150">
+{% if style == "pool" %}            <svg class="amen-note__art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="#FFFFFF" stroke-width="28"/><circle cx="60" cy="60" r="42" fill="none" stroke="#FF6600" stroke-width="28" stroke-dasharray="33 32.97" stroke-dashoffset="16.5"/></svg>
+{% else %}            <svg class="amen-note__art" aria-hidden="true"><use href="/assets/art/list-icons.svg#em-{{ style }}"></use></svg>
+{% endif %}            <div>
+{% if b.title %}              <h3 class="amen-note__title">{{ b.title | markdownInline | safe }}</h3>
+{% endif %}              <div class="amen-note__body">{{ b.body | markdown | safe }}</div>
+            </div>
+          </aside>
+{% endif %}{% endfor %}{% endset %}
+        <div class="amen-split{% if photo %} amen-split--photo{% endif %}">
+          <div data-reveal>
+{% if lead %}            <h2 class="amen-title">{{ lead | accentHeading | safe }}</h2>
+{% endif %}            <div class="amen-words page-content">{% for b in amen.intro.blocks %}{% if b.type != "callout" and b.type != "image" %}{{ renderBlock(b) }}{% endif %}{% endfor %}</div>
+{% if photo %}{{ card | safe }}{% endif %}          </div>
+{% if photo %}          <div class="amen-photo" data-reveal data-reveal-delay="150">{{ photoCard(photo) }}</div>
+{% else %}{{ card | safe }}{% endif %}        </div>
+      </div>
+    </section>
+{% endblock %}
+{% block sections %}
+{% set amen = blocks | pageSections %}
+{#- page--standard gives the photos and cards the same frames as the site's standard pages -#}
+    <div class="page-sections page--standard">
+{% for s in amen.sections %}{% set cards = [] %}{% for b in s.blocks %}{% if b.type == "features" or b.type == "points" %}{% set cards = b.items %}{% endif %}{% endfor %}{% if cards.length %}    <section class="amen-band" aria-label="{{ s.heading | replace('==', '') | escapeHtml | safe }}">
+      <div class="page__wrap">
+        <h2 class="amen-band__heading">{{ s.heading | accentHeading | safe }}</h2>
+        <ul class="amen-cards{% if cards.length == 4 %} amen-cards--four{% endif %}">
+{% for item in cards %}{% set title = item.heading or item.point or item %}          <li class="amen-card" data-reveal data-reveal-delay="{{ loop.index0 * 150 }}"><svg class="amen-card__icon" aria-hidden="true"><use href="/assets/art/list-icons.svg#{{ (title | listIcon) or "star" }}"></use></svg><h3>{{ title | markdownInline | safe }}</h3>{% if item.text %}<p>{{ item.text | markdownInline | safe }}</p>{% endif %}</li>
+{% endfor %}        </ul>
+      </div>
+    </section>
+{% else %}{% set words = [] %}{% set wide = [] %}{% for b in s.blocks %}{% if b.type == "richtext" %}{% set words = (words.push(b), words) %}{% else %}{% set wide = (wide.push(b), wide) %}{% endif %}{% endfor %}{{ standardSection({ heading: s.heading, lead: words, media: s.media, wide: wide }, false, "") }}
+{% endif %}{% endfor %}    </div>
+{% endblock %}

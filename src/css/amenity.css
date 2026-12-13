@@ -1,0 +1,43 @@
+/* The Amenities pages (src/_layouts/page-amenity.njk). Colours and fonts from tokens.css; loaded after page.css and design.css. */
+
+/* ---- opening: words beside the highlight card, or above it when there is a photo ---- */
+.amen-intro { padding: 24px 0 56px; background: var(--c-white); }
+@media (min-width: 1000px) { .amen-intro { padding: 32px 0 80px; } }
+.amen-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 32px; }
+@media (min-width: 900px) { .amen-split { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 72px; margin-top: 48px; } }
+.page .amen-title { margin: 0 0 22px; text-transform: uppercase; font: 400 clamp(38px, 5.4vw, 76px) / 1.06 var(--f-display); color: var(--c-navy); text-wrap: balance; }
+.page .amen-words p { margin: 0 0 16px; max-width: 560px; font: 300 20px / 1.7 var(--f-sans); color: var(--c-navy); }
+.page .amen-words p:last-child { margin-bottom: 0; }
+.amen-note { position: relative; box-sizing: border-box; margin: 0; padding: 36px 28px; overflow: hidden; border-radius: 28px; background: var(--c-navy); color: var(--c-white); }
+@media (min-width: 900px) { .amen-note { padding: 48px 44px; } }
+.amen-note__art { display: block; width: 96px; height: 96px; margin-bottom: 28px; }
+.page .amen-note__title { margin: 0 0 12px; text-transform: none; font: 700 clamp(22px, 2.2vw, 30px) / 1.25 var(--f-heading); color: var(--c-white); }
+.page .amen-note__body p { margin: 0; max-width: none; font: 400 17px / 1.7 var(--f-sans); color: var(--c-white); }
+
+/* ---- the card section, on the same white as its neighbours: a heading, then one tinted card each ---- */
+.amen-band { padding: 0 0 64px; background: var(--c-white); }
+@media (min-width: 1000px) { .amen-band { padding-bottom: 80px; } }
+.page .amen-band__heading { margin: 0 0 40px; text-align: center; font: 700 clamp(28px, 3.2vw, 44px) / 1.2 var(--f-heading); color: var(--c-navy); }
+.page .amen-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 800px) { .page .amen-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+.amen-card { margin: 0; padding: 32px 28px; border-radius: 24px; background: var(--c-bg-alt); text-align: center; color: var(--c-navy); }
+.amen-card__icon { display: block; width: 88px; height: 88px; margin: 0 auto 20px; }
+.page .amen-card h3 { margin: 0 0 10px; text-transform: uppercase; font: 400 26px / 1.25 var(--f-display); color: var(--c-navy); }
+.page .amen-card p { margin: 0; max-width: none; font: 400 15px / 1.7 var(--f-sans); color: var(--c-text-2); }
+.page .amen-band__words p { max-width: 640px; margin: 28px auto 0; text-align: center; color: var(--c-navy); }
+
+/* with a second photo: words and card on the left, the photo on the right */
+.amen-split--photo .amen-note { display: flex; gap: 22px; align-items: flex-start; margin-top: 32px; padding: 28px; }
+.page .amen-split--photo .amen-note__art { flex: none; width: 64px; height: 64px; margin: 0; }
+.amen-note__art { color: var(--c-white); }
+.amen-photo { min-width: 0; }
+.page .amen-photo figure.ds-frame__photo { margin: 0; }
+.page .amen-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.amen-photo .plus { bottom: 4px; }
+@media (max-width: 599.98px) { .amen-split--photo .amen-note { display: block; } .page .amen-split--photo .amen-note__art { margin-bottom: 18px; } }
+@media (min-width: 600px) and (max-width: 1099.98px) { .page .amen-cards--four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .page .amen-cards--four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* a band that ends the page leaves white below it for the footer banner to overlap */
+.page--amenity .page-sections > .amen-band:last-child { margin-bottom: 90px; }
+/* same white on both sides, so one gap is enough */
+.page--amenity .page-sections > .amen-band + .page-section { padding-top: 0; }

@@ -1,6 +1,8 @@
 ---
 title: "Basketball"
 lead: "Teamwork and confidence, one game at a time"
+pageVariant: amenity
+amenityStyle: basketball
 heroImage:
   src: /assets/photos/pages/basket-ball.jpg
   alt: "Students playing basketball"
@@ -9,10 +11,22 @@ blocks:
     description: "Students playing basketball at AIIS"
     src: /assets/photos/pages/basket-ball.jpg
   - type: richtext
-    body: "<p>AIIS's basketball program is led by a dedicated coach who works with each player individually to build their skills and confidence.</p>\n"
-    raw: true
+    body: "As a team sport, basketball teaches lessons that go alongside the game itself."
+  - type: callout
+    title: "A dedicated coach"
+    body: "AIIS's basketball program is led by a dedicated coach who works with each player individually to build their skills and confidence."
   - type: richtext
-    body: "As a team sport, it also teaches communication, coordination and sportsmanship alongside the game itself."
+    body: "## What the game builds"
+  - type: features
+    items:
+      - heading: "Communication"
+        text: "Teammates learn to talk on court."
+      - heading: "Coordination"
+        text: "The game builds coordination."
+      - heading: "Sportsmanship"
+        text: "Players learn sportsmanship."
+      - heading: "Confidence"
+        text: "Individual coaching builds confidence."
   - type: richtext
     body: "## More sports"
   - type: richtext

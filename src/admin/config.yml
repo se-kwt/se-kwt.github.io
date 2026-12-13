@@ -265,8 +265,14 @@ collections:
             name: pageVariant
             widget: select
             required: false
-            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }, { label: "School Calendar: month grid, list and terms, filled from School Life · Calendar dates", value: calendar }, { label: "School Anthem: letterhead block, anthem block, then the video; the video stays beside the lyrics", value: anthem }]
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }, { label: "School Calendar: month grid, list and terms, filled from School Life · Calendar dates", value: calendar }, { label: "School Anthem: letterhead block, anthem block, then the video; the video stays beside the lyrics", value: anthem }, { label: "Amenities: highlight card beside the opening, feature cards in a row below", value: amenity }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
+          - label: "Amenity look"
+            name: amenityStyle
+            widget: select
+            required: false
+            options: [{ label: "Swimming pool", value: pool }, { label: "Classroom", value: classroom }, { label: "Auditorium", value: auditorium }, { label: "Open ground", value: ground }, { label: "Gymnasium", value: gym }, { label: "Play area", value: play }, { label: "Badminton", value: badminton }, { label: "Cricket", value: cricket }, { label: "Basketball", value: basketball }, { label: "Football", value: football }]
+            hint: "Only for Amenities pages: picks the drawing on the highlight card."
           - label: "Section style"
             name: sectionStyle
             widget: select

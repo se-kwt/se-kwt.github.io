@@ -1,6 +1,8 @@
 ---
 title: "Indoor Gymnasium"
 lead: "Strength and balance, built indoors"
+pageVariant: amenity
+amenityStyle: gym
 heroImage:
   src: /assets/photos/pages/gymnasium.jpg
   alt: "The indoor sports hall"
@@ -9,9 +11,22 @@ blocks:
     description: "Students exercising in the AIIS indoor gymnasium"
     src: /assets/photos/pages/gymnasium.jpg
   - type: richtext
-    body: "The indoor gymnasium gives students a space to build balance, coordination, flexibility and strength through structured physical activity."
+    body: "The indoor gymnasium gives students a space for structured physical activity."
+  - type: callout
+    title: "Confidence that travels"
+    body: "Beyond fitness, the confidence built here tends to show up elsewhere too: in the classroom, and on the field in inter-school competition."
   - type: richtext
-    body: "Beyond fitness, the confidence built here tends to show up elsewhere too &mdash; in the classroom, and on the field in inter-school competition."
+    body: "## What gets built here"
+  - type: features
+    items:
+      - heading: "Balance"
+        text: "Structured activity helps students find their balance."
+      - heading: "Coordination"
+        text: "Practice builds coordination."
+      - heading: "Flexibility"
+        text: "Students work on their flexibility."
+      - heading: "Strength"
+        text: "Strength is built indoors."
   - type: richtext
     body: "## More places to be active"
   - type: richtext

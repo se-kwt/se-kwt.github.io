@@ -1,6 +1,8 @@
 ---
 title: "Cricket"
 lead: "Skill, spirit and discipline on the pitch"
+pageVariant: amenity
+amenityStyle: cricket
 heroImage:
   src: /assets/photos/pages/cricket.png
   alt: "The cricket nets"
@@ -9,10 +11,22 @@ blocks:
     description: "The AIIS cricket team training on the field"
     src: /assets/photos/pages/cricket.png
   - type: richtext
-    body: "<p>The Cricket Club coaches both boys' and girls' teams through structured sessions during PE periods and after school.</p>\n"
-    raw: true
+    body: "Training is built around skill development, along with the qualities that come with competitive sport."
+  - type: callout
+    title: "Boys' and girls' teams"
+    body: "The Cricket Club coaches both boys' and girls' teams through structured sessions during PE periods and after school."
   - type: richtext
-    body: "Training is built around skill development, but also team spirit, discipline and the leadership qualities that come with competitive sport."
+    body: "## What the game builds"
+  - type: features
+    items:
+      - heading: "Skill"
+        text: "Sessions are built around developing skill."
+      - heading: "Team spirit"
+        text: "Playing as a side builds team spirit."
+      - heading: "Discipline"
+        text: "Competitive sport asks for discipline."
+      - heading: "Leadership"
+        text: "Students grow leadership qualities."
   - type: richtext
     body: "## More sports"
   - type: richtext
