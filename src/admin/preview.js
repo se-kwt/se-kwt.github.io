@@ -441,6 +441,8 @@
           data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
           leadHtml ? html(leadHtml, "div", { className: "page-lead" + (leadHtml.replace(/<[^>]+>/g, "").length > 240 ? " page-lead--long" : "") }) : null,
           data.pageVariant === "fees" ? h("p", { className: "page-lead" }, "The fee finder, tables and notes on this page are filled from Admissions · Fee figures.") : null,
+          data.pageVariant === "calendar" ? h("p", { className: "page-lead" }, "The calendar and key date cards on this page are filled from School Life · Calendar dates.") : null,
+          data.pageVariant === "anthem" ? h("p", { className: "page-lead" }, "On this page the first block is the letterhead, the second the anthem and the third the video, which stays beside the lyrics.") : null,
           data.pageVariant === "clubs" ? h("p", { className: "page-lead" }, "On the site, each “### Group name” list below becomes a tab and a set of club tiles.") : null,
           hasBody ? h("div", { className: "page-section__grid page-intro__body" + (intro.media ? " page-section__grid--media" : "") },
             h("div", { className: "page-section__copy" },
@@ -557,7 +559,7 @@
   INNER_PAGES.forEach(function (file) {
     CMS.registerPreviewTemplate(file, PagePreview);
   });
-  ["homepage", "our-story", "site", "fee-figures"].forEach(function (file) {
+  ["homepage", "our-story", "site", "fee-figures", "calendar-dates"].forEach(function (file) {
     CMS.registerPreviewTemplate(file, Outline);
   });
 })();

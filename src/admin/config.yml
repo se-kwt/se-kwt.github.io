@@ -265,7 +265,7 @@ collections:
             name: pageVariant
             widget: select
             required: false
-            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }]
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }, { label: "School Calendar: month grid, list and terms, filled from School Life · Calendar dates", value: calendar }, { label: "School Anthem: letterhead block, anthem block, then the video; the video stays beside the lyrics", value: anthem }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
           - label: "Section style"
             name: sectionStyle
@@ -677,6 +677,41 @@ collections:
         label: "School Life · School Calendar"
         file: content/pages/calendar.md
         fields: *pageFields
+      - name: calendar-dates
+        label: "School Life · Calendar dates"
+        file: content/calendar.json
+        fields:
+          - { label: "Heading above the key date cards", name: upcomingHeading, widget: string }
+          - label: "Dates"
+            name: events
+            widget: list
+            label_singular: Date
+            collapsed: true
+            add_to_top: true
+            summary: "{{fields.start}} · {{fields.title}}"
+            hint: "Every entry on the calendar. The order here does not matter: the page sorts them by date. Use Add Date for a new one."
+            fields:
+              - { label: Title, name: title, widget: string, hint: "Keep it short so it fits in a day's square, e.g. Annual Sports Day." }
+              - { label: "Date (first day)", name: start, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false }
+              - { label: "Last day (only if it runs over several days)", name: end, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false, required: false, default: "" }
+              - label: Kind
+                name: category
+                widget: select
+                default: event
+                hint: "Sets the colour. Holidays and Vacation also shade the day."
+                options: [{ label: "Tests & exams", value: exam }, { label: "School events", value: event }, { label: "Celebrations", value: celebration }, { label: "Fairs & activities", value: activity }, { label: "Meetings & briefings", value: meeting }, { label: "Holidays", value: holiday }, { label: "Vacation", value: vacation }, { label: "Fee dates", value: fee }]
+              - { label: "Short description", name: description, widget: string, required: false, hint: "Shown in the list and on the key date card." }
+              - { label: "Show under Upcoming key dates", name: key, widget: boolean, default: false, required: false, hint: "The next three marked dates appear as cards below the calendar." }
+          - label: "Terms"
+            name: terms
+            widget: list
+            label_singular: Term
+            summary: "{{fields.name}}"
+            hint: "Shown on the Terms tab, each with the dates that fall inside it."
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: "Starts", name: start, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false, required: false, default: "" }
+              - { label: "Ends", name: end, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false, required: false, default: "" }
       - name: contact
         label: "Contact Us"
         file: content/pages/contact.md

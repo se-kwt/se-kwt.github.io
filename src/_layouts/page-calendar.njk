@@ -1,0 +1,99 @@
+{#- School Calendar (front matter `pageVariant: calendar`): breadcrumbs and heading, the calendar (month grid, list and terms) and
+    the upcoming key dates, then the page's own "## Heading" blocks. Every date comes from content/calendar.json through
+    src/_data/calendar.js; the month and view switching is in src/js/calendar.js. Without scripts the list of all dates shows. -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock, standardSection, bandSection %}
+{% set days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] %}
+
+{% macro entry(e) %}<li class="cal-entry cal-cat--{{ e.category }}">
+              <p class="cal-entry__date">{{ e.label }}</p>
+              <div><p class="cal-entry__title">{{ e.title }}</p>{% if e.description %}<p class="cal-entry__text">{{ e.description }}</p>{% endif %}</div>
+              <p class="cal-entry__kind">{{ e.kind }}</p>
+            </li>{% endmacro %}
+
+{% block intro %}
+    <!-- 2. breadcrumbs, heading and the calendar -->
+    <section class="page-intro cal-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+{% if lead %}        <h2 class="page-intro__heading">{{ lead | accentHeading | safe }}</h2>
+{% endif %}        <div class="cal-opening page-content">{% if std.pair %}{% for b in std.pair.text %}{{ renderBlock(b) }}{% endfor %}{% if std.pair.photo %}{{ renderBlock(std.pair.photo) }}{% endif %}{% endif %}{% for b in std.rest %}{{ renderBlock(b) }}{% endfor %}{% if std.photo %}{{ renderBlock(std.photo) }}{% endif %}</div>
+
+{% if calendar.months.length %}        <div class="cal" data-calendar data-view="month">
+          <div class="cal-bar">
+            <div class="cal-nav">
+              <button type="button" class="cal-arrow" data-cal-step="-1" aria-label="Previous month"></button>
+              <h3 class="cal-title" data-cal-title aria-live="polite">{{ calendar.startTitle }}</h3>
+              <button type="button" class="cal-arrow cal-arrow--next" data-cal-step="1" aria-label="Next month"></button>
+            </div>
+            <div class="cal-views" role="group" aria-label="Show the calendar as">
+              <button type="button" data-cal-view="month" aria-pressed="true">Month</button>
+              <button type="button" data-cal-view="list" aria-pressed="false">List</button>
+{% if calendar.terms.length %}              <button type="button" data-cal-view="terms" aria-pressed="false">Terms</button>
+{% endif %}            </div>
+          </div>
+
+{% for m in calendar.months %}          <div class="cal-month" data-month="{{ m.key }}" data-title="{{ m.title }}">
+            <table class="cal-grid">
+              <caption class="sr">{{ m.title }}</caption>
+              <thead><tr>{% for d in days %}<th scope="col"><abbr title="{{ d }}">{{ d.slice(0, 3) }}</abbr><span>{{ d.slice(3) }}</span></th>{% endfor %}</tr></thead>
+              <tbody>
+{% for week in m.weeks %}                <tr>{% for d in week %}{% if d %}<td data-date="{{ d.date }}"{% if d.events.length %} data-cal-day="{% for e in d.events %}{{ e.id }} {% endfor %}"{% endif %} class="{% if d.weekend %}is-weekend{% endif %}{% if d.off %} is-off{% endif %}"><span class="cal-day">{{ d.day }}</span>{% if d.events.length %}<ul>{% for e in d.events %}<li><button type="button" class="cal-chip cal-cat--{{ e.category }}" data-cal-open="{{ e.id }}"><span>{{ e.title }}</span></button></li>{% endfor %}</ul>{% endif %}</td>{% else %}<td class="is-empty{% if loop.index0 >= 5 %} is-weekend{% endif %}"></td>{% endif %}{% endfor %}</tr>
+{% endfor %}              </tbody>
+            </table>
+{#- phones: the grid shows a coloured mark for each date, and the names are listed under it #}
+{% if m.events.length %}            <ul class="cal-agenda">{% for e in m.events %}{{ entry(e) }}{% endfor %}</ul>
+{% else %}            <p class="cal-none">No dates published for {{ m.title }} yet.</p>
+{% endif %}          </div>
+{% endfor %}
+          <div class="cal-list">
+{% for m in calendar.months %}{% if m.starting.length %}            <h4 class="cal-list__month">{{ m.title }}</h4>
+            <ul>{% for e in m.starting %}{{ entry(e) }}{% endfor %}</ul>
+{% endif %}{% endfor %}          </div>
+
+          <div class="cal-terms">
+{% for t in calendar.terms %}            <section class="cal-term">
+              <h4>{{ t.name }}</h4>
+              <p class="cal-term__dates">{{ t.label or "Dates to be confirmed" }}</p>
+{% if t.events.length %}              <ul>{% for e in t.events %}{{ entry(e) }}{% endfor %}</ul>
+{% endif %}            </section>
+{% endfor %}          </div>
+          <div class="cal-tip" id="cal-tip" role="tooltip" data-cal-tip><div class="cal-tip__body"><div class="cal-tip__content"></div></div></div>
+        </div>
+{% else %}        <p class="cal-none">Dates will be published here soon.</p>
+{% endif %}
+{% if calendar.cards.length %}        <div class="cal-upcoming" data-cal-upcoming{% if not calendar.hasUpcoming %} hidden{% endif %}>
+          <h2 class="cal-upcoming__heading">{{ calendar.upcomingHeading }}</h2>
+          <ul>
+{% for e in calendar.cards %}            <li class="cal-card cal-cat--{{ e.category }}" data-end="{{ e.end }}"{% if not e.shown %} hidden{% endif %}>
+              <p class="cal-card__date">{{ e.label }}</p>
+              <h3>{{ e.title }}</h3>
+{% if e.description %}              <p>{{ e.description }}</p>
+{% endif %}            </li>
+{% endfor %}          </ul>
+        </div>
+{% endif %}
+{% for e in calendar.events %}        <template data-cal-detail="{{ e.id }}">
+          <article class="cal-tip__event cal-cat--{{ e.category }}">
+            <p class="cal-tip__kind">{{ e.kind }}</p>
+            <h3>{{ e.title }}</h3>
+            <p class="cal-tip__when">{{ e.when }}{% if e.days > 1 %} <span>{{ e.days }} days</span>{% endif %}</p>
+{% if e.description %}            <p class="cal-tip__text">{{ e.description }}</p>
+{% endif %}          </article>
+        </template>
+{% endfor %}      </div>
+    </section>
+{% endblock %}
+{% block photo %}{% endblock %}
+{% block sections %}
+    <!-- 3. the page's own sections -->
+{% set sectionsHtml %}    <div class="page-sections">
+{% for sec in std.sections %}{% if sec.band %}{{ bandSection(sec, true, sec.heading.split(" ")[0]) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}    </div>
+{% endset %}{{ sectionsHtml | hideNotes | safe }}
+{% endblock %}

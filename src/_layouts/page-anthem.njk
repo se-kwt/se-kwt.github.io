@@ -1,0 +1,28 @@
+{#- School Anthem (pageVariant "anthem"). Blocks: 1 the letterhead, 2 the anthem, 3 onwards the video.
+    The video and letterhead stay beside the lyrics, which light up verse by verse as the page scrolls (src/js/anthem.js). -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock %}
+
+{% block intro %}
+    <!-- 2. breadcrumbs, the video and the lyrics, on navy -->
+    <section class="page-intro anthem-page" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+        <div class="anthem-split">
+          <div class="anthem-stick page-content">
+            {% for b in blocks %}{% if loop.index > 2 %}{{ renderBlock(b) }}{% endif %}{% endfor %}
+            <div class="anthem-lock">{% if blocks.length %}{{ renderBlock(blocks[0]) }}{% endif %}</div>
+          </div>
+          <div class="anthem-lyrics page-content" data-anthem>{% if blocks.length > 1 %}{{ renderBlock(blocks[1]) }}{% endif %}</div>
+        </div>
+      </div>
+    </section>
+{% endblock %}
+{% block photo %}{% endblock %}
+{% block sections %}{% endblock %}

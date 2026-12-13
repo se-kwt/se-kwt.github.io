@@ -60,9 +60,9 @@
     </section>
 {% endmacro %}
 {#- A section as a full-width colour band (`sectionStyle: bands`): a faint giant word behind, the heading, then the copy centred. -#}
-{% macro bandSection(sec, navy) %}
+{% macro bandSection(sec, navy, backWord) %}
     <section class="page-band{% if navy %} page-band--navy{% endif %}" aria-label="{{ sec.heading | replace('==', '') | escapeHtml | safe }}">
-{% set word = sec.heading | bandWord %}{% if word %}      <p class="page-band__word" aria-hidden="true">{{ word }}</p>
+{% set word = backWord or (sec.heading | bandWord) %}{% if word %}      <p class="page-band__word" aria-hidden="true">{{ word }}</p>
 {% endif %}      <div class="page__wrap" data-reveal>
         <h2 class="page-section__heading">{{ sec.heading | accentHeading | safe }}</h2>
         <div class="page-content">

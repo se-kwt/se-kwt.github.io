@@ -19,6 +19,8 @@ import * as fees from './fees.js';
 import * as admissions from './admissions.js';
 import * as enquiry from './enquiry.js';
 import * as clubs from './clubs.js';
+import * as calendar from './calendar.js';
+import * as anthem from './anthem.js';
 // Register a feature module: add one import above and one entry below.
 // Each module exports { name, section (data-section value or null), init() (sync or async) }.
 
@@ -45,4 +47,6 @@ runModules([
   admissions,
   enquiry,
   clubs,
+  calendar,
+  anthem,
 ]);

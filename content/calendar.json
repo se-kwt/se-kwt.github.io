@@ -1,0 +1,19 @@
+{
+  "upcomingHeading": "Upcoming key dates",
+  "events": [
+    { "title": "First fee instalment due", "start": "2026-04-01", "end": "", "category": "fee", "description": "", "key": false },
+    { "title": "Second fee instalment due", "start": "2026-09-01", "end": "", "category": "fee", "description": "", "key": false },
+    { "title": "Third fee instalment due", "start": "2026-12-01", "end": "", "category": "fee", "description": "", "key": false },
+    { "title": "Unit Test II Begins", "start": "2026-12-02", "end": "", "category": "exam", "description": "", "key": false },
+    { "title": "CBSE Prep Briefing", "start": "2026-12-06", "end": "", "category": "meeting", "description": "", "key": false },
+    { "title": "Annual Sports Day", "start": "2026-12-10", "end": "2026-12-12", "category": "event", "description": "Annual athletic meet and march past.", "key": true },
+    { "title": "KG Winter Celebration", "start": "2026-12-14", "end": "", "category": "celebration", "description": "Festive activities for Pre-KG and Kindergarten.", "key": true },
+    { "title": "Science & Art Fair", "start": "2026-12-16", "end": "", "category": "activity", "description": "", "key": true },
+    { "title": "Winter Vacation", "start": "2026-12-20", "end": "2027-01-02", "category": "vacation", "description": "School closed; reopens January 4, 2027.", "key": true },
+    { "title": "Christmas Holiday", "start": "2026-12-25", "end": "", "category": "holiday", "description": "", "key": false }
+  ],
+  "terms": [
+    { "name": "Term 1", "start": "", "end": "" },
+    { "name": "Term 2", "start": "", "end": "" }
+  ]
+}

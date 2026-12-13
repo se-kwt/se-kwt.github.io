@@ -154,7 +154,7 @@ const standardSlugs = () =>
   });
 
 test("every ordinary page uses the standard design with a headline", () => {
-  assert.ok(standardSlugs().length >= 34); // the Admissions, Clubs, Parent Life and message pages have their own layouts
+  assert.ok(standardSlugs().length >= 32); // the Admissions, Clubs, Parent Life, Calendar, Anthem and message pages have their own layouts
   for (const slug of standardSlugs()) {
     const page = main(slug);
     assert.match(page, /class="page page--standard( page--showcase)?( page--life)? page--banner"/, slug);
@@ -539,9 +539,6 @@ test("School Life pages are marked as such, and other pages are not", () => {
 
 test("School Life pages never show the school's private \"AIIS to confirm\" notes, or what is left of a line that was only one", () => {
   for (const slug of LIFE) assert.doesNotMatch(main(slug), /AIIS to (confirm|link|supply)/, slug);
-  const calendar = main("calendar");
-  assert.equal([...calendar.split("<tbody>")[1].split("</tbody>")[0].matchAll(/<tr/g)].length, 4); // the two rows with no date are left out
-  assert.match(calendar, /downloadable or embedded calendar\./);
   assert.doesNotMatch(main("parent-life"), /Parent association:\s*</);
 });
 
@@ -566,4 +563,67 @@ test("Parent Life: the opening, the journey split, two lists side by side, event
   assert.doesNotMatch(page, /list-icons\.svg#star|AIIS to/); // every item has a matching icon, and no note to the school shows
   for (const words of [/Starting at a new school/, /Joining AIIS begins/, /Good communication is the heart/, /From the morning bus/, /Parents are welcome/, /Strong schools grow/]) assert.match(page, words);
   assert.equal([...page.matchAll(/class="ds-frame"/g)].length, 3); // all three photos, each in the notched frame
+});
+
+const calendarData = () => JSON.parse(fs.readFileSync("content/calendar.json", "utf8"));
+
+test("School Calendar: a toolbar, a grid for every month and every date in the list", () => {
+  const page = main("calendar");
+  assert.match(page, /class="page page--calendar page--standard page--life page--banner"/);
+  for (const view of ["month", "list", "terms"]) assert.match(page, new RegExp(`data-cal-view="${view}"`), view);
+  const months = [...page.matchAll(/class="cal-month" data-month="(\d{4}-\d{2})"/g)].map((m) => m[1]);
+  assert.ok(months.includes("2026-12"));
+  assert.deepEqual(months, [...months].sort());
+  const december = page.split('data-month="2026-12"')[1].split("</table>")[0];
+  assert.equal([...december.matchAll(/<th scope="col"/g)].length, 7);
+  assert.equal([...december.matchAll(/<td data-date="2026-12-\d\d"/g)].length, 31);
+  const list = page.split('class="cal-list"')[1].split('class="cal-terms"')[0];
+  assert.equal([...list.matchAll(/class="cal-entry /g)].length, calendarData().events.length);
+});
+
+test("School Calendar: the key dates marked in the editor become cards, and the terms are listed", () => {
+  const page = main("calendar");
+  const { events, terms, upcomingHeading } = calendarData();
+  assert.equal([...page.matchAll(/class="cal-card /g)].length, events.filter((e) => e.key).length);
+  assert.ok(page.includes(upcomingHeading));
+  assert.equal([...page.matchAll(/class="cal-term"/g)].length, terms.length);
+});
+
+test("School Calendar: every event in the month grid has details for its hover card", () => {
+  const page = main("calendar");
+  assert.match(page, /<div class="cal-tip" id="cal-tip" role="tooltip" data-cal-tip>/);
+  assert.doesNotMatch(page, /<dialog/);
+  const details = [...page.matchAll(/<template data-cal-detail="(\d+)">/g)].map((m) => m[1]);
+  assert.equal(details.length, calendarData().events.length);
+  const opened = [...page.matchAll(/data-cal-(?:open|day)="([\d ]+)"/g)].flatMap((m) => m[1].trim().split(" "));
+  assert.ok(opened.length);
+  assert.deepEqual(opened.filter((id) => !details.includes(id)), []);
+  assert.match(page, /<button type="button" class="cal-chip /);
+  assert.match(page, /Science &amp; Art Fair/);
+});
+
+test("School Calendar: the questions are the navy band with a round icon for each point", () => {
+  const band = main("calendar").split('<section class="page-band page-band--navy"')[1];
+  assert.ok(band, "no navy band");
+  assert.match(band.split(">")[0], /aria-label="Questions about a date\?"/);
+  assert.equal([...band.split("</section>")[0].matchAll(/class="page-icons__item/g)].length, 4);
+});
+
+test("School Anthem carries the school's own page: its letterhead lines and the anthem in three verses of four lines", () => {
+  const page = main("school-anthem");
+  for (const line of ["ASPIRE INDIAN INTERNATIONAL SCHOOL", "KUWAIT", "Affiliated to CBSE / Cambridge IGCSE", "IGNITING YOUNG MINDS", "SCHOOL ANTHEM"]) {
+    assert.ok(page.includes(`>${line}<`), line);
+  }
+  const verses = [...page.split('<div class="anthem">')[1].split("</div>")[0].matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+  assert.equal(verses.length, 3);
+  for (const verse of verses) assert.equal(verse.split("<br>").length, 4);
+});
+
+test("School Anthem keeps the video and letterhead on one side and the lyrics on the other", () => {
+  const page = main("school-anthem");
+  const stick = page.split('class="anthem-stick')[1].split('class="anthem-lyrics')[0];
+  assert.match(stick, /<iframe src="https:\/\/www\.youtube\.com\/embed\/6OMXs7MtTV4"[^>]*title="[^"]+"/);
+  assert.match(stick, /class="anthem-lock[\s\S]*class="anthem-school"/);
+  assert.match(page.split('class="anthem-lyrics')[1], /class="anthem-title"[\s\S]*class="anthem"/);
+  assert.doesNotMatch(page, /<img src="\/assets\/photos/);
 });

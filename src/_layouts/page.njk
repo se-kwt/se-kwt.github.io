@@ -27,8 +27,8 @@
 {#- pages without a page style of their own (and without a hand-placed story block) use the standard design -#}
 {% set hasStory = false %}{% for b in blocks %}{% if b.type == "story" %}{% set hasStory = true %}{% endif %}{% endfor %}
 {% set isStandard = not pageVariant and not hasStory %}
-{#- the Admissions pages open the standard way (banner title, text card beside a photo) and draw their own sections -#}
-{% set opensStandard = isStandard or pageVariant == "admissions" %}
+{#- the Admissions, Calendar and Anthem pages open the standard way (banner title) and draw their own sections -#}
+{% set opensStandard = isStandard or pageVariant == "admissions" or pageVariant == "calendar" or pageVariant == "anthem" %}
 {% set std = blocks | standardSections(bannerSrc) if opensStandard else null %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
 {% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if opensStandard %} page--standard{% endif %}{% if sectionStyle == 'showcase' %} page--showcase{% endif %}{% if inLife %} page--life{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">

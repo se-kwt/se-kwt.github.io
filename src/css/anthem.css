@@ -1,0 +1,45 @@
+/* ---- School Anthem: a navy-black page; the video and letterhead stay put while the lyrics scroll, the verse being read lit ---- */
+.page--anthem { --anthem-night: #14133a; }
+.page .anthem-page { padding: 40px 0 120px; background: var(--anthem-night); color: var(--c-white); }
+@media (min-width: 1050.02px) { .page .anthem-page { padding-bottom: 200px; } }
+
+/* the navy runs up behind the banner photo's curve instead of leaving a white step there. What follows the banner (the
+   "In this section" bar below 1000px, the breadcrumbs above it) is kept clear of the 60px of photo that hangs down. */
+.page--anthem.page--banner .page-masthead { margin-bottom: 0; background: none; }
+.page--anthem .page-secnav { padding-top: 76px; background: var(--anthem-night); }
+.page--anthem .page-secnav__list { background: var(--c-white); }
+/* wide screens have no menu bar, so the breadcrumbs get their own band: 64px clear of the photo and 64px above the video */
+@media (min-width: 1000px) {
+  .page--anthem.page--banner .page-intro { padding-top: 104px; }
+  .page--anthem .page-crumbs { margin-bottom: 64px; }
+}
+
+.page .anthem-page .page-crumbs, .page .anthem-page .page-crumbs :is(a, span, li) { color: rgb(255 255 255 / .75); }
+.page .anthem-page .page-content :is(p, h3) { max-width: none; margin: 0; text-align: left; text-transform: none; }
+
+.anthem-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; margin-top: 40px; }
+.page .page-content .anthem-video { overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 9; }
+.anthem-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* the letterhead: the crest beside the four lines */
+.anthem-lock { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-content: center; align-items: center; margin-top: 28px; }
+.anthem-lock p { grid-column: 2; }
+.page .page-content .anthem-crest { grid-column: 1; grid-row: 1 / span 4; box-sizing: content-box; width: 58px; height: auto; margin: 0; padding: 18px 10px; border-radius: 50%; background: var(--c-white); }
+.page .anthem-page .page-content .anthem-school { font: 700 15px / 1.45 var(--f-heading); color: var(--c-white); }
+.page .anthem-page .page-content :is(.anthem-place, .anthem-affil) { font-size: 13px; line-height: 1.7; color: rgb(255 255 255 / .72); }
+.page .anthem-page .page-content .anthem-motto { margin-top: 4px; font: 700 11px / 1.5 var(--f-heading); letter-spacing: .16em; color: var(--c-accent-light); }
+
+/* the lyrics, each line unbroken */
+.page .anthem-page .page-content .anthem-title { font: 700 14px / 1.4 var(--f-heading); letter-spacing: .3em; color: var(--c-accent-light); }
+.page .anthem-page .page-content .anthem p { margin-top: 56px; font: 700 clamp(13px, 3.6vw, 30px) / 1.9 var(--f-heading); color: var(--c-white); transition: opacity .6s cubic-bezier(.22, 1, .36, 1); }
+.page .anthem-page .page-content.is-following .anthem p { opacity: .32; }
+.page .anthem-page .page-content.is-following .anthem p.is-on { opacity: 1; }
+
+@media (min-width: 1100px) {
+  .anthem-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .anthem-stick { position: sticky; top: 130px; }
+  .page .anthem-page .page-content .anthem p { min-height: 34vh; font-size: 24px; }
+  .page .anthem-page .page-content .anthem p:last-child { min-height: 0; }
+}
+@media (min-width: 1360px) { .page .anthem-page .page-content .anthem p { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) { .page .anthem-page .page-content.is-following .anthem p { opacity: 1; transition: none; } }
