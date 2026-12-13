@@ -3,6 +3,7 @@
     Block types (the `blocks` list in content/pages/*.md, see the "Blocks" widget in src/admin/config.yml):
       richtext, image, features, points, milestones, photocards, panels, story, steps, callout, stats, buttons, divider.
     The same class names are produced by src/admin/preview.js for the editor preview - change both together. -#}
+{% from "enquiry-form.njk" import enquiryForm %}
 {% macro tables(html) %}{{ html | replace("<table", '<div class="page-table"><table') | replace("</table>", "</table></div>") | safe }}{% endmacro %}
 {% macro link(href) %}href="{{ href }}"{% if href and href.startsWith("http") %} target="_blank" rel="noopener"{% endif %}{% endmacro %}
 {#- the homepage's orange pill (.large-button, closing.css) -#}
@@ -97,7 +98,8 @@
               <span class="ds-promise__mark" aria-hidden="true">AIIS</span>
             </div>
           </div>
-{% if pair.photo %}          <div class="ds-frame ds-frame--campus" data-reveal data-reveal-delay="250">
+{% if pair.photo.type == "enquiry" %}          {{ enquiryForm(pair.photo) }}
+{% elif pair.photo %}          <div class="ds-frame ds-frame--campus" data-reveal data-reveal-delay="250">
             <img class="shape shape--dots ds-frame__dots" src="/assets/art/shapes/dots.svg" alt="" loading="lazy">
             <figure class="tp ds-frame__photo"><img src="{{ pair.photo.src }}" alt="{{ pair.photo.description | escapeHtml | safe }}"></figure>
             <span class="plus" aria-hidden="true"><span></span></span>

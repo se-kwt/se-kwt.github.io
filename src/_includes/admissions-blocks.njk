@@ -1,0 +1,64 @@
+{#- How the Admissions pages (page-admissions.njk) show the usual content blocks. Anything not listed is drawn as on other pages. -#}
+{% from "page-blocks.njk" import renderBlock, pill, photoCard %}
+{% macro icon(name) %}<svg class="adm-icon" aria-hidden="true"><use href="/assets/art/list-icons.svg#{{ name or 'star' }}"></use></svg>{% endmacro %}
+
+{#- the steps: one card each with its icon, number and a bar showing how far along it is, then a card to start -#}
+{% macro journey(block, start) %}{#- three across when that leaves no gap, else four -#}
+{% set total = block.items.length + (1 if start.length else 0) %}<ol class="adm-journey{% if total % 4 != 0 and total % 3 == 0 %} adm-journey--three{% endif %}">{% for item in block.items %}
+  <li class="adm-journey__step" data-reveal data-reveal-delay="{{ (loop.index0 % 4) * 120 }}"><div class="adm-journey__card">
+    <span class="adm-journey__icon">{{ icon(item.icon or (item.title | listIcon)) }}</span>
+    <span class="adm-journey__number" aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
+    <h3>{{ item.title | markdownInline | safe }}</h3>{{ item.body | markdown | safe }}
+    <span class="adm-journey__progress" style="--done: {{ loop.index / loop.length }}" aria-hidden="true"></span>
+  </div></li>{% endfor %}
+{% if start.length %}  <li class="adm-journey__cta" data-reveal data-reveal-delay="{{ (block.items.length % 4) * 120 }}"><div class="adm-journey__start"><p>Ready to start?</p>{% for b in start %}{% if loop.first %}{{ pill(b.label, b.link) }}{% else %}<a class="adm-journey__link" href="{{ b.link }}">{{ b.label | markdownInline | safe }}</a>{% endif %}{% endfor %}</div></li>
+{% endif %}</ol>
+{% endmacro %}
+
+{#- the documents tracker: a tile to tick per item, beside the progress card that ends in the page's register button. The count
+    comes from a CSS counter, so the card has to follow the tiles; src/js/admissions.js fills the ring and remembers ticks. -#}
+{% macro documents(block, start) %}<div class="adm-docs" data-docs>
+  <ul class="adm-docs__list">{% for item in block.items %}
+    <li><label class="adm-doc"><input type="checkbox" value="{{ item | escapeHtml | safe }}">
+      <span class="adm-doc__icon">{{ icon(item | listIcon) }}</span>
+      <span class="adm-doc__name">{{ item | markdownInline | safe }}</span>
+      <span class="adm-doc__state" aria-hidden="true"><span>Not ready yet</span><span>Ready</span></span>
+      <span class="adm-doc__tick" aria-hidden="true"></span>
+    </label></li>{% endfor %}
+  </ul>
+  <div class="adm-docs__card">
+    <p class="adm-docs__ring"><span><b></b> of {{ block.items.length }} ready</span></p>
+    <p class="adm-docs__message" data-docs-message aria-live="polite">Tick what you already have.</p>
+{% if start.length %}    {{ pill(start[0].label, start[0].link) }}
+{% endif %}    <button type="button" class="adm-docs__reset" hidden>Start again</button>
+  </div>
+</div>
+{% endmacro %}
+
+{#- a policy: one card per feature item (the first in navy), the `flow` points drawn inside the last card, anything else below -#}
+{% macro policy(section) %}{% set cards = [] %}{% set flow = [] %}{% for b in section.blocks %}{% if b.type == "features" %}{% set cards = b.items %}{% elif b.type == "points" and b.style == "flow" %}{% set flow = b.items %}{% endif %}{% endfor %}<div class="adm-policy">{% for item in cards %}
+  <div class="adm-policy__card" data-reveal data-reveal-delay="{{ loop.index0 * 150 }}">
+    <span class="adm-panel__icon">{{ icon(item.text | listIcon) }}</span>
+    <h3>{{ item.heading | markdownInline | safe }}</h3>
+    <p>{{ item.text | markdownInline | safe }}</p>
+{% if loop.last and flow.length %}    <ol class="adm-policy__flow">{% for step in flow %}<li><span>{{ step | markdownInline | safe }}</span></li>{% endfor %}</ol>
+{% endif %}  </div>{% endfor %}
+</div>
+{% for b in section.blocks %}{% if b.type != "features" and not (b.type == "points" and b.style == "flow") %}<div class="adm-policy__more page-content">{{ renderBlock(b) }}</div>
+{% endif %}{% endfor %}{% endmacro %}
+
+{#- cards: each with its icon -#}
+{% macro tiles(block) %}<ul class="adm-tiles adm-tiles--{{ block.items.length }}">{% for item in block.items %}<li class="adm-tile" data-reveal data-reveal-delay="{{ (loop.index0 % 4) * 120 }}"><span class="adm-panel__icon">{{ icon(item.icon or (item.heading | listIcon)) }}</span><h3>{{ item.heading | markdownInline | safe }}</h3><p>{{ item.text | markdownInline | safe }}</p></li>{% endfor %}</ul>
+{% endmacro %}
+
+{#- buttons as large tiles to call, email or go on; the icon follows the link -#}
+{% macro actions(block) %}<ul class="adm-actions">{% for item in block.items %}<li><a class="adm-action" href="{{ item.link }}"{% if item.link and item.link.startsWith("http") %} target="_blank" rel="noopener"{% endif %}><span class="adm-action__icon">{{ icon(item.link | linkIcon) }}</span><span class="adm-action__label">{{ item.label | markdownInline | safe }}</span></a></li>{% endfor %}</ul>
+{% endmacro %}
+
+{% macro admBlock(block) %}{% if block.type == "points" and block.style == "flow" %}<ol class="adm-route">{% for item in block.items %}<li><span>{{ item | markdownInline | safe }}</span></li>{% endfor %}</ol>
+{% elif block.type == "features" %}<ul class="adm-cards">{% for item in block.items %}<li class="adm-cards__item">{% if item.figure %}<span class="adm-cards__figure">{{ item.figure | markdownInline | safe }}</span>{% endif %}<div><h3>{{ item.heading | markdownInline | safe }}</h3><p>{{ item.text | markdownInline | safe }}</p></div></li>{% endfor %}</ul>
+{% else %}<div class="page-content">{{ renderBlock(block) }}</div>
+{% endif %}{% endmacro %}
+
+{#- a section's photo: a cut-out (.png) stands on its own, any other photo sits in the notched card -#}
+{% macro media(block) %}{% if block.src.endsWith(".png") %}<img class="adm-cutout" src="{{ block.src }}" alt="{{ block.description | escapeHtml | safe }}" loading="lazy">{% else %}{{ photoCard(block) }}{% endif %}{% endmacro %}

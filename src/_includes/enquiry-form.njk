@@ -1,0 +1,41 @@
+{#- The enquiry form (block type `enquiry`): three short steps that end in an email to the admissions office, written for the visitor
+    to send. There is no server behind the site, so nothing leaves the visitor's device until they press send. src/js/enquiry.js
+    shows one step at a time; without it the whole form shows and posts to the same address. -#}
+{% macro enquiryForm(block) %}{% set grades = ["Pre-KG", "LKG", "UKG", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"] %}<form class="adm-form" id="enquiry-form" data-enquiry data-to="{{ block.email }}" action="mailto:{{ block.email }}" method="post" enctype="text/plain" data-reveal data-reveal-delay="250">
+            <h3 class="adm-form__title">Send an enquiry</h3>
+            <div data-steps>
+              <ol class="adm-form__dots"><li data-dot>Your child</li><li data-dot>Applying for</li><li data-dot>Your details</li></ol>
+              <fieldset data-step>
+                <legend>Tell us about your child</legend>
+                <label class="adm-field adm-field--full"><span>Child’s name</span><input type="text" name="child" required pattern=".*\S.*" autocomplete="off"></label>
+                <label class="adm-field"><span>Date of birth</span><input type="date" name="dob" required></label>
+                <label class="adm-field"><span>Current grade</span><select name="current" required><option value="">Choose</option><option>Not in school yet</option>{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select></label>
+                <div class="adm-form__nav"><button type="button" class="adm-form__go" data-next>Next</button></div>
+              </fieldset>
+              <fieldset data-step>
+                <legend>What are you applying for?</legend>
+                <label class="adm-field adm-field--full"><span>Grade you are applying for</span><select name="grade" required><option value="">Choose</option>{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select></label>
+                <div class="adm-field adm-field--full" role="radiogroup" aria-label="Curriculum"><span>Curriculum</span>
+                  <div class="adm-form__chips">{% for c in ["CBSE", "Cambridge IGCSE", "Not sure yet"] %}<label class="adm-chip"><input type="radio" name="curriculum" value="{{ c }}" required><span>{{ c }}</span></label>{% endfor %}</div></div>
+                <div class="adm-form__nav"><button type="button" class="adm-form__back" data-back>Back</button><button type="button" class="adm-form__go" data-next>Next</button></div>
+              </fieldset>
+              <fieldset data-step>
+                <legend>How can we reach you?</legend>
+                <label class="adm-field adm-field--full"><span>Your name</span><input type="text" name="parent" required pattern=".*\S.*" autocomplete="name"></label>
+                <label class="adm-field"><span>Phone number</span><input type="tel" name="phone" required pattern="[0-9+ \-]{7,}" autocomplete="tel"></label>
+                <label class="adm-field"><span>Email address</span><input type="email" name="email" required autocomplete="email"></label>
+                <label class="adm-field adm-field--full"><span>Your question (optional)</span><textarea name="message" rows="3" maxlength="600"></textarea></label>
+                <div class="adm-form__nav"><button type="button" class="adm-form__back" data-back>Back</button><button type="submit" class="adm-form__go">Send enquiry</button></div>
+                <p class="adm-form__note">This opens your email app with the details filled in. Nothing is sent until you press send there.</p>
+              </fieldset>
+            </div>
+            <div class="adm-form__done" data-done hidden tabindex="-1">
+              <span class="adm-panel__icon"><svg class="adm-icon" aria-hidden="true"><use href="/assets/art/list-icons.svg#mail"></use></svg></span>
+              <h4>One last step</h4>
+              <p>Your email app should open with the enquiry written. Press send there to deliver it.</p>
+              <a class="adm-form__go" data-mail href="mailto:{{ block.email }}">Open the email again</a>
+              <p class="adm-form__note">No email app? Copy the details and send them to <a href="mailto:{{ block.email }}">{{ block.email }}</a>.</p>
+              <div class="adm-form__nav"><button type="button" class="adm-form__back" data-copy>Copy the details</button><button type="button" class="adm-form__back" data-restart>Start again</button></div>
+              <p class="adm-form__note" data-copied aria-live="polite"></p>
+            </div>
+          </form>{% endmacro %}

@@ -281,6 +281,61 @@ export default function (eleventyConfig) {
     return { hero, heroNote, intro, sections };
   });
 
+  // Admissions pages (pageVariant: admissions): one group per "## Heading" (the opening is page.njk's), each with its first
+  // photo set aside and a kind that picks its layout. Neighbouring "tile" sections share a row.
+  eleventyConfig.addFilter("admissionSections", (blocks) => {
+    const { sections } = groupByHeading((blocks || []).filter((b) => b.type !== "image" || b.src));
+    for (const s of sections) {
+      const at = s.blocks.findIndex((b) => b.type === "image");
+      s.media = at >= 0 ? s.blocks.splice(at, 1)[0] : null;
+      // buttons beside steps are the card that ends the journey
+      if (s.blocks.some((b) => b.type === "steps")) {
+        s.start = s.blocks.filter((b) => b.type === "buttons").flatMap((b) => b.items);
+        s.blocks = s.blocks.filter((b) => b.type !== "buttons");
+      }
+    }
+    // the documents tracker offers the same first button as the journey
+    const start = sections.find((s) => s.start)?.start;
+    for (const s of sections) if (s.blocks.some((b) => b.type === "points" && b.style === "checklist")) s.start = start;
+    const groups = [];
+    for (const s of sections) {
+      const has = (type, style) => s.blocks.some((b) => b.type === type && (!style || b.style === style));
+      // photo cards, or feature items with an icon, are a row of cards; a policy is feature cards with a flow
+      const pictured = s.blocks.some((b) => b.type === "photocards" || (b.type === "features" && b.items.some((i) => i.icon)));
+      s.kind = has("steps") ? "journey" : has("points", "checklist") ? "checklist" : has("points", "flow") && has("features") && !s.media ? "policy"
+        : s.media ? "split" : has("buttons") ? "contact" : pictured ? "cards" : "tile";
+      s.icon = globalThis.aiisListIcons.iconFor(s.heading) || globalThis.aiisListIcons.iconFor(s.blocks.flatMap((b) => (b.type === "features" ? b.items.map((i) => i.text) : b.type === "points" ? b.items : [])).join(" "));
+      const last = groups[groups.length - 1];
+      if (s.kind === "tile" && last?.kind === "tile") last.sections.push(s);
+      else groups.push({ kind: s.kind, sections: [s] });
+    }
+    return { groups };
+  });
+
+  // "[AIIS to confirm: …]" notes are for the school: the Admissions pages leave them out (the content editor still shows them).
+  // A line or list item that is only its label once the note is gone ("Parking —") goes with it.
+  const NOTE = /\s*\[AIIS to (?:confirm|link|supply)[^\]]*\]/g;
+  const onlyALabel = (markup) => {
+    const words = markup.replace(/<[^>]+>/g, "").replace(/&mdash;/g, "—").replace(/&nbsp;/g, " ").trim();
+    return !words || /[:—]$/.test(words);
+  };
+  eleventyConfig.addFilter("hideNotes", (html) => String(html)
+    .replace(/(<(p|li)\b[^>]*>)((?:(?!<\/?(?:p|li)\b)[\s\S])*?)(<\/\2>)/g, (whole, open, tag, inner, close) => {
+      if (!inner.includes("[AIIS to")) return whole;
+      const lines = inner.split(/<br\s*\/?>/).map((line) => line.replace(NOTE, "")).filter((line) => !onlyALabel(line));
+      return lines.length ? open + lines.join("<br>") + close : "";
+    })
+    .replace(NOTE, ""));
+
+  eleventyConfig.addFilter("linkIcon", (href) => {
+    const at = String(href || "");
+    const found = [[/^tel:/, "phone"], [/^mailto:/, "mail"], [/^http|how-to-apply/, "form"], [/visit/, "pin"], [/inquire/, "chat"],
+      [/events|calendar/, "calendar"], [/fees/, "coin"], [/contact/, "send"]].find(([pattern]) => pattern.test(at));
+    return found ? found[1] : "star";
+  });
+
+  eleventyConfig.addFilter("listIcon", (words) => globalThis.aiisListIcons.iconFor(words || ""));
+
   // Ordinary pages (no page style of their own) share one standard design:
   //  - pair: the opening text in a card beside the page's first opening photo (the banner photo is never repeated)
   //  - each section: its opening text (`lead`) beside its photo, anything wide (cards, lists, tables, steps) full width below (`wide`)
@@ -298,12 +353,13 @@ export default function (eleventyConfig) {
     const all = (blocks || []).filter((b) => b.type !== "image" || (b.src && b.src !== bannerSrc));
     const { intro, sections } = groupByHeading(all);
     let photo = null;
-    const at = intro.blocks.findIndex((b) => b.type === "image");
+    // an enquiry form takes the photo's place beside the opening words
+    const at = intro.blocks.findIndex((b) => b.type === "image" || b.type === "enquiry");
     if (at >= 0) photo = intro.blocks.splice(at, 1)[0];
     const text = intro.blocks.filter((b) => b.type === "richtext" && !needsRoom(b));
     const rest = intro.blocks.filter((b) => !text.includes(b));
     // a very wide picture (a poster, say) would lose its edges in the frame beside the card, so it is shown whole underneath
-    const size = photo && eleventyConfig.getFilter("photoInfo")(photo.src);
+    const size = photo && photo.src && eleventyConfig.getFilter("photoInfo")(photo.src);
     if (size && size.w / size.h >= 1.9) {
       rest.push(photo);
       photo = null;

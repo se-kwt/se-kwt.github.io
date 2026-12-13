@@ -11,7 +11,7 @@
     ["globe", /global|united nations/], ["door", /welcome|joining us/], ["people", /counselling team|names and roles/],
     ["coin", /fee (structure|payment)|non-refundable/], ["calendar", /calendar|april|september|dates can/],
     ["people", /pta|committee|council|parent association|personal &|medical staff|buddy|time with/],
-    ["pin", /^address|campus visit|private visit|school tour|a walk/], ["id", /passport|civil id|date of birth/],
+    ["pin", /^address|campus visit|private visit|school tour|a walk/], ["cake", /birth certificate/], ["camera", /passport-size/], ["id", /passport|civil id|date of birth/],
     ["phone", /^phone|contact number|write or call|contact the school/], ["mail", /email|affiliation letter/],
     ["building", /structural|heritage|additional rooms/], ["shield", /fire and safety|monitors/],
     ["cross", /health card|clinic|first aid/], ["certificate", /certificate|licence|\bnoc\b|self-certification/],

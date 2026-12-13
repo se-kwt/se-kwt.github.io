@@ -1,0 +1,36 @@
+{#- Admissions pages (front matter `pageVariant: admissions`): the standard opening from page.njk (banner title, heading, text card
+    beside a photo), then one band per "## Heading". What a section holds picks its look (admissionSections in eleventy.config.js): steps a journey of cards ending
+    in the section's buttons, a tick-off list a documents tracker, a photo a split, a flow point list a policy, anything else a panel. -#}
+{% extends "./page.njk" %}
+{% from "admissions-blocks.njk" import admBlock, journey, documents, policy, tiles, actions, media, icon %}
+{% block photo %}{% endblock %}
+{% block sections %}
+{% set adm = blocks | admissionSections %}
+{% set bands %}    <!-- one band per "## Heading" -->
+    <div class="page-sections">
+{% for group in adm.groups %}{% if group.kind == "tile" %}      <div class="adm-section adm-section--panels">
+        <div class="page__wrap adm-panels">
+{% for sec in group.sections %}{% set id = sec.heading | slugify %}          <section class="adm-panel" id="{{ id }}" aria-labelledby="{{ id }}-title" data-reveal data-reveal-delay="{{ loop.index0 * 150 }}">
+            <span class="adm-panel__icon">{{ icon(sec.icon) }}</span>
+            <h2 class="page-section__heading" id="{{ id }}-title">{{ sec.heading | accentHeading | safe }}</h2>
+{% for b in sec.blocks %}            {{ admBlock(b) }}
+{% endfor %}          </section>
+{% endfor %}        </div>
+      </div>
+{% else %}{% set sec = group.sections[0] %}{% set id = sec.heading | slugify %}      <section class="adm-section adm-section--{{ sec.kind }}" id="{{ id }}" aria-labelledby="{{ id }}-title">
+        <div class="page__wrap{% if sec.media %} adm-split{% endif %}">
+{% if sec.media %}          <div class="adm-split__media" data-reveal>{{ media(sec.media) }}</div>
+{% endif %}          <div class="adm-section__copy">
+            <h2 class="page-section__heading" id="{{ id }}-title">{{ sec.heading | accentHeading | safe }}</h2>
+{% if sec.kind == "policy" %}            {{ policy(sec) }}
+{% else %}{% for b in sec.blocks %}{% if b.type == "steps" %}            {{ journey(b, sec.start) }}
+{% elif b.type == "points" and b.style == "checklist" %}            {{ documents(b, sec.start) }}
+{% elif b.type == "features" and sec.kind == "cards" %}            {{ tiles(b) }}
+{% elif b.type == "buttons" and sec.kind == "contact" %}            {{ actions(b) }}
+{% else %}            {{ admBlock(b) }}
+{% endif %}{% endfor %}{% endif %}          </div>
+        </div>
+      </section>
+{% endif %}{% endfor %}    </div>
+{% endset %}{{ bands | hideNotes | safe }}
+{% endblock %}

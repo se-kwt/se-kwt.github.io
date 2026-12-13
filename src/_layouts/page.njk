@@ -25,9 +25,11 @@
 {#- pages without a page style of their own (and without a hand-placed story block) use the standard design -#}
 {% set hasStory = false %}{% for b in blocks %}{% if b.type == "story" %}{% set hasStory = true %}{% endif %}{% endfor %}
 {% set isStandard = not pageVariant and not hasStory %}
-{% set std = blocks | standardSections(bannerSrc) if isStandard else null %}
+{#- the Admissions pages open the standard way (banner title, text card beside a photo) and draw their own sections -#}
+{% set opensStandard = isStandard or pageVariant == "admissions" %}
+{% set std = blocks | standardSections(bannerSrc) if opensStandard else null %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
-{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if isStandard %} page--standard{% endif %}{% if sectionStyle == 'showcase' %} page--showcase{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
+{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if opensStandard %} page--standard{% endif %}{% if sectionStyle == 'showcase' %} page--showcase{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
 
 {% block masthead %}    <!-- 1. masthead: the title band with the notch, under the banner photo when the page has one -->
     <div class="page-masthead"{% if bannerSrc %} style="--banner: url('{{ bannerSrc | escapeHtml | safe }}')"{% endif %}>
@@ -65,7 +67,7 @@
           </ol>
         </nav>
 {% if lead %}        <h2 class="page-intro__heading animate-text">{{ lead | accentHeading | safe }}</h2>
-{% endif %}{% if isStandard %}{% if std.pair %}        {{ pairCards(std.pair, crumbLabel or pageTitle, site.labels) }}
+{% endif %}{% if opensStandard %}{% if std.pair %}        {{ pairCards(std.pair, crumbLabel or pageTitle, site.labels) }}
 {% endif %}{% if std.rest.length or std.photo %}        <div class="page-section__wide" data-reveal><div class="page-content">{% for b in std.rest %}{{ renderBlock(b) }}{% endfor %}{% if std.photo %}{{ renderBlock(std.photo) }}{% endif %}</div></div>
 {% endif %}{% else %}{% if leadHtml %}        <div class="page-lead{% if (leadHtml | striptags | length) > 240 %} page-lead--long{% endif %}" data-reveal>{{ leadHtml | safe }}</div>
 {% endif %}{% if (openingHtml | trim) or (introBlocks | rejectattr("type", "equalto", "story") | list).length > 1 or (introBlocks.length and not firstConsumed) or sectioned.intro.media %}        <div class="page-section__grid{% if sectioned.intro.media %} page-section__grid--media{% endif %} page-intro__body">

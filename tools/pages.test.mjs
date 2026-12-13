@@ -154,7 +154,7 @@ const standardSlugs = () =>
   });
 
 test("every ordinary page uses the standard design with a headline", () => {
-  assert.ok(standardSlugs().length >= 40);
+  assert.ok(standardSlugs().length >= 36); // the Admissions and message pages have their own layouts
   for (const slug of standardSlugs()) {
     const page = main(slug);
     assert.match(page, /class="page page--standard( page--showcase)? page--banner"/, slug);
@@ -322,17 +322,17 @@ test("every bulleted list on every page is an icon list, with an icon chosen for
       for (const name of list.icons) assert.ok(sprite.includes(`<symbol id="${name}"`), `${slug}: ${name} is not drawn`);
     }
   }
-  assert.ok(items > 150, `only ${items} list items found`);
+  assert.ok(items > 130, `only ${items} list items found`);
 });
 
 test("long lists use the compact layout and long sentences are not set in capitals", () => {
   assert.match(listsOf("clubs")[0].classes, /page-icons--many/);
   assert.doesNotMatch(listsOf("kindergarten-school")[0].classes, /page-icons--many/);
-  assert.doesNotMatch(listsOf("admissions-events")[0].classes, /page-icons--titles/);
+  assert.doesNotMatch(listsOf("inquire")[0].classes, /page-icons--titles/);
 });
 
 test("a link inside a list item survives the icon layout", () => {
-  assert.match(main("inquire"), /page-icons__label">[^\n]*?<a href="/);
+  assert.match(main("visit-campus"), /page-icons__label">[^\n]*?<a href="/);
 });
 
 test("on the IGCSE page only Extracurricular activities uses the Our History cards", () => {
@@ -383,4 +383,125 @@ test("the editor can change every figure on the fees page", () => {
   const config = fs.readFileSync("src/admin/config.yml", "utf8");
   assert.match(config, /file: content\/fees\.json/);
   assert.match(config, /value: fees/);
+});
+
+// Admissions pages (pageVariant: admissions, page-admissions.njk).
+test("Admission Process keeps the usual opening: banner title, then the text card beside its photo", () => {
+  const page = main("admission-process");
+  assert.match(page, /class="page page--admissions page--standard page--banner"/);
+  assert.match(page, /class="page-masthead"[\s\S]*?<h1 id="page-title"[^>]*>Admission Process<\/h1>/);
+  assert.match(page, /class="ds-intro__grid page-pair"[\s\S]*?student-article-magazine\.jpg/);
+  assert.doesNotMatch(page, /adm-hero|adm-facts|page-photo/);
+  assert.doesNotMatch(page, /adm-bar/);
+});
+
+test("Admission Process shows all seven stages open, ending in a card to register or enquire", () => {
+  const page = main("admission-process");
+  assert.equal([...page.matchAll(/class="adm-journey__step"/g)].length, 7);
+  assert.doesNotMatch(page, /data-steps|page-steps__trigger/);
+  const cta = page.match(/class="adm-journey__cta"[\s\S]*?<\/ol>/)[0];
+  assert.match(cta, /href="https:\/\/aiis\.schoolmanageronline\.com"/);
+  assert.match(cta, /href="\/inquire\/"/);
+});
+
+test("Admission Process has a tick-off list of documents and keeps the school's facts", () => {
+  const page = main("admission-process");
+  assert.equal([...page.matchAll(/<input type="checkbox"/g)].length, 6);
+  for (const words of ["April to March", "September to June", "completed 2.5 years", "three years by 15 March", "aged 3 to 15",
+    "School fees are non-refundable once paid", "7:15 am &ndash; 11:30 am", "7:15 am &ndash; 1:30 pm", "air-conditioned bus transport"]) {
+    assert.ok(page.includes(words) || page.includes(words.replace("&ndash;", "–")), words);
+  }
+  assert.doesNotMatch(page, /style="text-align/);
+});
+
+test("the documents are tiles with their own icons beside a progress tracker", () => {
+  const section = main("admission-process").match(/<section class="adm-section adm-section--checklist"[\s\S]*?<\/section>/)[0];
+  const icons = [...section.matchAll(/class="adm-doc__icon"[\s\S]*?list-icons\.svg#([a-z]+)/g)].map((m) => m[1]);
+  assert.deepEqual(icons, ["cross", "form", "certificate", "id", "cake", "camera"]);
+  assert.match(section, /data-docs[\s\S]*?of 6 ready[\s\S]*?data-docs-message/);
+  assert.match(section, /href="https:\/\/aiis\.schoolmanageronline\.com"/);
+  assert.match(section, /<button type="button" class="adm-docs__reset" hidden>/);
+  assert.doesNotMatch(section, /adm-cutout/);
+});
+
+test("the fee policy is two cards, the missed-deadline one showing what happens next", () => {
+  const section = main("admission-process").match(/<section class="adm-section adm-section--policy"[\s\S]*?<\/section>/)[0];
+  const cards = section.split('class="adm-policy__card"').slice(1);
+  assert.equal(cards.length, 2);
+  assert.match(cards[0], /School fees are non-refundable once paid/);
+  assert.doesNotMatch(cards[0], /adm-policy__flow/);
+  assert.match(cards[1], /temporary removal from school rolls[\s\S]*?<ol class="adm-policy__flow">/);
+  assert.equal([...cards[1].split("adm-policy__flow")[1].split("</ol>")[0].matchAll(/<li/g)].length, 4);
+  assert.match(section, /href="\/fees-schedules\/"/);
+});
+
+const sectionOf = (page, kind) => [...page.matchAll(new RegExp(`<section class="adm-section adm-section--${kind}"[\\s\\S]*?</section>`, "g"))].map((m) => m[0]);
+const count = (text, pattern) => [...text.matchAll(pattern)].length;
+const OTHERS = { "how-to-apply": "play-area.jpg", inquire: null, // a form sits where its photo would
+ "visit-campus": "classrooms.jpg", "admissions-events": "assembly.jpg" };
+
+test("the other Admissions pages open the same way and show no unfinished notes", () => {
+  for (const [slug, photo] of Object.entries(OTHERS)) {
+    const page = main(slug);
+    assert.match(page, /class="page page--admissions page--standard page--banner"/, slug);
+    if (photo) assert.match(page, new RegExp(`class="ds-intro__grid page-pair"[\\s\\S]*?${photo.replace(".", "\\.")}`), slug);
+    assert.doesNotMatch(page, /\[AIIS to|adm-bar/, slug);
+    // the notes stay in the content file, for the school to fill in
+    assert.match(fs.readFileSync(`content/pages/${slug}.md`, "utf8"), /\[AIIS to/, slug);
+  }
+});
+
+test("How to Apply: five steps and a register card, the documents tracker, then ways to ask", () => {
+  const page = main("how-to-apply");
+  assert.equal(count(page, /class="adm-journey__step"/g), 5);
+  assert.match(page, /class="adm-journey__cta"[\s\S]*?aiis\.schoolmanageronline\.com/);
+  assert.equal(count(sectionOf(page, "checklist")[0], /<input type="checkbox"/g), 6);
+  assert.equal(count(sectionOf(page, "contact")[0], /class="adm-action"/g), 3);
+  for (const words of ["completed 2.5 years", "three years by 15 March", "September to June", "so you can plan before you apply"]) assert.ok(page.includes(words), words);
+  assert.doesNotMatch(page, /Application deadline|Assessment dates:/); // labels whose answer is still missing
+});
+
+test("Admission Enquiry: four stages, then buttons to call, email or register", () => {
+  const page = main("inquire");
+  assert.equal(count(page, /class="adm-journey__step"/g), 4);
+  const contact = sectionOf(page, "contact")[0];
+  for (const href of ['href="tel:+96555195455"', 'href="mailto:info@aiiskwt.com"', 'href="https://aiis.schoolmanageronline.com"']) assert.ok(contact.includes(href), href);
+  assert.match(page, /href="#enquiry-form"/);
+  assert.doesNotMatch(contact, /page-icons|Arrange a school tour/); // the buttons are enough
+  assert.doesNotMatch(page, /available here|available soon|Office hours:/);
+});
+
+test("Visit the Campus: ways to visit as cards, the day as a route, then booking and finding us", () => {
+  const page = main("visit-campus");
+  assert.equal(count(sectionOf(page, "cards")[0], /class="adm-tile"/g), 4);
+  assert.match(page, /<ol class="adm-route">/);
+  assert.equal(count(page.split('<ol class="adm-route">')[1].split("</ol>")[0], /<li/g), 4);
+  assert.equal(sectionOf(page, "contact").length, 2);
+  assert.ok(page.includes("Street 100, Block 1"));
+  assert.doesNotMatch(page, /Parking and drop-off/);
+});
+
+test("Admissions Events: a photo card per school stage, other ways to meet, then how to register", () => {
+  const page = main("admissions-events");
+  const [stages, ways] = sectionOf(page, "cards");
+  // the school's photo cards, as on Our History: title over the photo, description opening under it
+  assert.equal(count(stages, /class="page-cards__item"/g), 3);
+  assert.equal(count(stages, /<div class="ds-frame" tabindex="0">/g), 3);
+  assert.doesNotMatch(stages, /adm-tile/);
+  assert.equal(count(ways, /class="adm-tile"/g), 4);
+  assert.equal(count(page.split('<ol class="adm-route">')[1].split("</ol>")[0], /<li/g), 4);
+  assert.equal(sectionOf(page, "contact").length, 1);
+});
+
+test("Admission Enquiry opens with a three-step form where the photo was", () => {
+  const page = main("inquire");
+  const opening = page.match(/<section class="page-intro[\s\S]*?<\/section>/)[0];
+  assert.match(opening, /class="ds-intro__grid page-pair"[\s\S]*?<form class="adm-form" id="enquiry-form" data-enquiry data-to="info@aiiskwt\.com"/);
+  assert.doesNotMatch(opening, /open-ground\.jpg|ds-frame/);
+  // without scripts the whole form shows and hands itself to the visitor's mail app
+  assert.match(opening, /action="mailto:info@aiiskwt\.com" method="post" enctype="text\/plain"/);
+  assert.equal(count(opening, /<fieldset data-step/g), 3);
+  for (const name of ["child", "dob", "current", "grade", "curriculum", "parent", "phone", "email", "message"]) assert.match(opening, new RegExp(`name="${name}"`), name);
+  assert.equal(count(opening, /type="radio" name="curriculum"/g), 3);
+  for (const grade of ["Pre-KG", "LKG", "UKG", "Grade 1", "Grade 12"]) assert.ok(opening.includes(`>${grade}</option>`), grade);
 });

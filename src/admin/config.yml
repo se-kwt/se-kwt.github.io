@@ -265,7 +265,7 @@ collections:
             name: pageVariant
             widget: select
             required: false
-            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }]
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
           - label: "Section style"
             name: sectionStyle
@@ -310,13 +310,13 @@ collections:
                   - label: Items
                     name: items
                     widget: list
-                    fields: [{ label: Heading, name: heading, widget: string }, { label: Text, name: text, widget: text }]
+                    fields: [{ label: "Big number (Admissions pages, optional)", name: figure, widget: string, required: false }, { label: "Icon (Admissions pages, optional: shows the items as cards)", name: icon, widget: select, required: false, options: [chat, form, pen, people, certificate, coin, compass, calendar, clock, phone, mail, pin, book, cap, door, blocks, screen, trophy, star] }, { label: Heading, name: heading, widget: string }, { label: Text, name: text, widget: text }]
               - label: "Point list"
                 name: points
                 summary: "Points: {{fields.items.0}}…"
                 fields:
                   - { label: Items, name: items, widget: list, field: { label: Point, name: point, widget: string } }
-                  - { label: Style, name: style, widget: select, required: false, options: [{ label: "Subject groups (write each point as Name: one, two, three)", value: groups }, { label: "Navy colour band: this section full width, points under round white icons", value: band }] }
+                  - { label: Style, name: style, widget: select, required: false, options: [{ label: "Subject groups (write each point as Name: one, two, three)", value: groups }, { label: "Navy colour band: this section full width, points under round white icons", value: band }, { label: "Tick-off checklist (Admissions pages)", value: checklist }, { label: "Numbered flow joined by lines (Admissions pages)", value: flow }] }
               - label: "Steps (numbered accordion)"
                 name: steps
                 summary: "Steps: {{fields.items.0.title}}…"
@@ -329,6 +329,7 @@ collections:
                     fields:
                       - { label: Title, name: title, widget: string, hint: "Shown on the closed step, e.g. Register online. The 01, 02, 03 numbers are added automatically." }
                       - { label: Details, name: body, widget: markdown, hint: "Shown when the step is opened. Can hold several paragraphs and links." }
+                      - { label: "Icon (Admissions pages)", name: icon, widget: select, required: false, options: [chat, form, pen, people, certificate, coin, compass, calendar, clock, phone, mail, pin, book, trophy, star] }
               - label: "Milestones (colour blocks)"
                 name: milestones
                 summary: "Milestones: {{fields.items.0.title}}…"
@@ -434,6 +435,12 @@ collections:
                     fields:
                       - { label: Label, name: label, widget: string }
                       - { label: Link, name: link, widget: string, hint: "A page on this site such as /fees-schedules/ or a full address starting with https://." }
+              - label: "Enquiry form"
+                name: enquiry
+                summary: "Enquiry form to {{fields.email}}"
+                hint: "A short form beside the opening words (Admissions pages). It writes an email that the visitor sends from their own mail app."
+                fields:
+                  - { label: "Send enquiries to (email address)", name: email, widget: string }
               - label: "Divider (crest rule)"
                 name: divider
                 summary: "Divider (AIIS crest)"
