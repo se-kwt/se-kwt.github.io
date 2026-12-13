@@ -230,8 +230,15 @@ test("the Curriculum page shows each stage as a full-width colour band, light th
   assert.match(main("curriculum-choices"), /class="ds-intro__grid page-pair"/);
 });
 
+test("the Outcomes career guidance list is a navy colour band", () => {
+  const [band] = bandsOf("outcomes");
+  assert.match(band.split(">")[0], /page-band--navy/);
+  assert.match(band.split(">")[0], /aria-label="College and career guidance"/);
+  assert.equal(iconsOf(band.split("</section>")[0]).length, 5);
+});
+
 // how many colour bands each page that asks for them should show
-const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1, "student-leadership-program": 1 };
+const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1, "student-leadership-program": 1, outcomes: 1 };
 
 test("pages that do not ask for colour bands get none", () => {
   for (const slug of standardSlugs().filter((s) => !BANDS[s])) assert.equal(bandsOf(slug).length, 0, slug);

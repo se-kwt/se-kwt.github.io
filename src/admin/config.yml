@@ -316,7 +316,7 @@ collections:
                 summary: "Points: {{fields.items.0}}…"
                 fields:
                   - { label: Items, name: items, widget: list, field: { label: Point, name: point, widget: string } }
-                  - { label: Style, name: style, widget: select, required: false, options: [{ label: "Subject groups (write each point as Name: one, two, three)", value: groups }] }
+                  - { label: Style, name: style, widget: select, required: false, options: [{ label: "Subject groups (write each point as Name: one, two, three)", value: groups }, { label: "Navy colour band: this section full width, points under round white icons", value: band }] }
               - label: "Steps (numbered accordion)"
                 name: steps
                 summary: "Steps: {{fields.items.0.title}}…"

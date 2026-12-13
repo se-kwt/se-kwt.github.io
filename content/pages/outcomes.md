@@ -40,6 +40,7 @@ blocks:
   - type: richtext
     body: "Guidance begins well before the final year. Students explore subjects and careers early, so that subject choices at Grade 9 and Grade 11 are made with a direction in mind."
   - type: points
+    style: band
     items:
       - "Subject and stream counselling at the key transition points"
       - "Career talks and conversations with professionals and alumni"

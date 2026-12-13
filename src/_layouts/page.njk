@@ -95,7 +95,7 @@
 {% block sections %}
     <!-- 3. sections: one per "## Heading", tinted and white bands alternating -->
     <div class="page-sections">
-{% if isStandard and sectionStyle == "bands" %}{% for sec in std.sections %}{{ bandSection(sec, loop.index % 2 == 0) }}{% endfor %}{% elif isStandard %}{% for sec in std.sections %}{% if sectionStyle == "showcase" and loop.revindex <= 3 and sec.wide[0].type != "photocards" %}{{ showcaseSection(sec) }}{% elif sectionStyle == "last-band" and loop.last %}{{ bandSection(sec, true) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}{% else %}{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}{% endif %}    </div>
+{% if isStandard and sectionStyle == "bands" %}{% for sec in std.sections %}{{ bandSection(sec, loop.index % 2 == 0) }}{% endfor %}{% elif isStandard %}{% for sec in std.sections %}{% if sectionStyle == "showcase" and loop.revindex <= 3 and sec.wide[0].type != "photocards" %}{{ showcaseSection(sec) }}{% elif sec.band or (sectionStyle == "last-band" and loop.last) %}{{ bandSection(sec, true) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}{% else %}{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}{% endif %}    </div>
 {% endblock %}
   </div><!-- /build:page -->
 {% endblock %}

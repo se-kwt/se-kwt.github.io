@@ -314,6 +314,8 @@ export default function (eleventyConfig) {
       photo = null;
     }
     for (const sec of sections) {
+      // a point list styled `band` turns its whole section into a navy colour band
+      sec.band = sec.blocks.some((b) => b.type === "points" && b.style === "band");
       const own = sec.blocks.slice();
       const imageAt = own.findIndex((b) => b.type === "image");
       sec.media = imageAt >= 0 ? own.splice(imageAt, 1)[0] : null;

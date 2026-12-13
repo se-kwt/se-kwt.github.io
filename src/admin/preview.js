@@ -274,6 +274,7 @@
     if (photo && assetUrl(photo.src) === poster) { rest.push(photo); photo = null; }
     if (photo && !text.length && sections.length) { sections[0].blocks.push(photo); photo = null; }
     sections.forEach(function (sec) {
+      sec.band = sec.blocks.some(function (b) { return b.type === "points" && b.style === "band"; });
       var own = sec.blocks.slice(), imageAt = -1, wideAt = -1;
       own.forEach(function (b, i) { if (imageAt < 0 && b.type === "image") imageAt = i; });
       sec.media = imageAt >= 0 ? own.splice(imageAt, 1)[0] : null;
@@ -454,7 +455,7 @@
       h("div", { className: "page-sections" }, isStandard ? std.sections.map(function (sec, n) {
         if (data.sectionStyle === "bands") return BandSection(sec, n, (n + 1) % 2 === 0);
         if (data.sectionStyle === "showcase" && n >= std.sections.length - 3 && !(sec.wide[0] && sec.wide[0].type === "photocards")) return ShowcaseSection(sec, n);
-        if (data.sectionStyle === "last-band" && n === std.sections.length - 1) return BandSection(sec, n, true);
+        if (sec.band || (data.sectionStyle === "last-band" && n === std.sections.length - 1)) return BandSection(sec, n, true);
         return StandardSection(sec, n);
       })
         : sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })));
