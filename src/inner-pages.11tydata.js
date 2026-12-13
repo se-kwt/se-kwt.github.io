@@ -10,15 +10,15 @@ const FIELDS = [
 
 const STYLES = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "design", "footer"];
 // page styles with a layout of their own; every other page uses page.njk
-const LAYOUTS = { message: "page-message.njk", fees: "page-fees.njk", admissions: "page-admissions.njk" };
-const OWN_STYLES = ["fees", "admissions"];
+const LAYOUTS = { message: "page-message.njk", fees: "page-fees.njk", admissions: "page-admissions.njk", clubs: "page-clubs.njk", family: "page-family.njk" };
+const OWN_STYLES = ["fees", "admissions", "clubs", "family"];
 
 export default {
   pagination: { data: "innerPages", size: 1, alias: "pg" },
   permalink: (data) => `/${data.pg.slug}/index.html`,
   eleventyComputed: {
     ...Object.fromEntries(FIELDS.map((field) => [field, (data) => data.pg[field]])),
-    // pageVariant "message" (chairman / principal / vice principal), "fees" and "admissions" extend page.njk
+    // pageVariant "message" (chairman / principal / vice principal), "fees", "admissions", "clubs" and "family" extend page.njk
     layout: (data) => LAYOUTS[data.pg.pageVariant] || "page.njk",
     styles: (data) => (OWN_STYLES.includes(data.pg.pageVariant) ? [...STYLES, data.pg.pageVariant] : STYLES),
   },

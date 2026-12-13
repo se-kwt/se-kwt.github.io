@@ -119,7 +119,7 @@
 {% if sec.media %}          <div class="page-section__media" data-reveal data-reveal-delay="400">{{ photoCard(sec.media) }}</div>
 {% endif %}        </div>
 {% if sec.wide.length %}        <div class="page-section__wide" data-reveal><div class="page-content">
-{% for b in sec.wide %}          {{ renderBlock(b) }}
+{% for b in sec.wide %}          {% if b.type == "image" %}{{ photoCard(b) }}{% else %}{{ renderBlock(b) }}{% endif %}
 {% endfor %}        </div></div>
 {% endif %}      </div>
     </section>

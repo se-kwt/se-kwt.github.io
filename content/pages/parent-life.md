@@ -5,6 +5,7 @@ heroImage:
   alt: "A group of KG students"
 eyebrow: "SCHOOL LIFE"
 lead: "You are not just a parent at AIIS &mdash; you are part of the school."
+pageVariant: family
 blocks:
   - type: richtext
     body: "Starting at a new school can feel like a big step for the whole family. At AIIS, parents and teachers work as partners, so you always know how your child is doing and who to speak to when you have a question."
@@ -59,4 +60,8 @@ blocks:
       - "Volunteering at school events: [AIIS to confirm: how parents can volunteer]"
       - "Parent workshops and talks: [AIIS to confirm: topics and schedule]"
       - "Questions or feedback: reach us through the <a href=\"/contact\">Contact</a> page"
+  - type: buttons
+    items:
+      - label: "Contact"
+        link: "/contact"
 ---

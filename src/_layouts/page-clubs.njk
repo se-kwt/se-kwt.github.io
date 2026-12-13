@@ -1,0 +1,51 @@
+{#- The Clubs page (front matter `pageVariant: clubs`): banner title from page.njk, the opening words beside a framed photo with the
+    two facts, a navy band where tabs show one interest group at a time (src/js/clubs.js), then the closing words and photo
+    as the site's usual pair (pairCards: off-white panel and notched photo).
+    The blocks are read by the `clubPage` filter in eleventy.config.js; styles are in src/css/clubs.css. -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock, photoCard, pairCards %}
+{% block photo %}{% endblock %}
+{% block intro %}
+{% set club = blocks | clubPage %}
+    <section class="clubs-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+        <div class="clubs-split">
+          <div data-reveal>
+{% if lead %}            <h2 class="clubs-title">{{ lead | accentHeading | safe }}</h2>
+{% endif %}            <div class="clubs-words page-content">{% for b in club.text %}{{ renderBlock(b) }}{% endfor %}</div>
+{% if club.facts.length %}            <ul class="clubs-facts">{% for f in club.facts %}<li class="clubs-fact"><b>{{ f.figure | markdownInline | safe }}</b><span>{{ f.label | markdownInline | safe }}</span></li>{% endfor %}</ul>
+{% endif %}          </div>
+{% if club.photo %}          <div class="clubs-frame" data-reveal data-reveal-delay="150">{{ photoCard(club.photo) }}</div>
+{% endif %}        </div>
+      </div>
+    </section>
+{% endblock %}
+{% block sections %}
+{% set club = blocks | clubPage %}
+    <section class="clubs-band" data-clubs aria-labelledby="clubs-heading">
+      <div class="page__wrap">
+        <h2 class="clubs-band__heading" id="clubs-heading">{{ club.heading | accentHeading | safe }}</h2>
+        {#- hidden until the script runs: without it every club is simply listed -#}
+        <div class="clubs-tabs" role="group" aria-label="Show clubs by interest" hidden>
+          <button type="button" data-club-tab="all" aria-pressed="true">All clubs<span class="clubs-tabs__count">{{ club.total }}</span></button>
+{% for g in club.groups %}          <button type="button" data-club-tab="{{ loop.index }}" aria-pressed="false">{{ g.title | markdownInline | safe }}<span class="clubs-tabs__count">{{ g.clubs.length }}</span></button>
+{% endfor %}        </div>
+        <p class="sr" data-club-status aria-live="polite"></p>
+        <ul class="clubs-grid">
+{% for g in club.groups %}{% set number = loop.index %}{% for c in g.clubs %}          <li class="clubs-card" data-club-group="{{ number }}"><span class="clubs-card__icon" aria-hidden="true"><svg><use href="/assets/art/list-icons.svg#{{ (c | listIcon) or "star" }}"></use></svg></span><span class="clubs-card__name">{{ c | markdownInline | safe }}</span></li>
+{% endfor %}{% endfor %}        </ul>
+      </div>
+    </section>
+{% if club.closing.length or club.closingPhoto %}    <section class="clubs-end page--standard" aria-label="More about clubs">
+      <div class="page__wrap">
+        {{ pairCards({ text: club.closing, photo: club.closingPhoto }, crumbLabel or pageTitle, site.labels) }}
+      </div>
+    </section>
+{% endif %}{% endblock %}

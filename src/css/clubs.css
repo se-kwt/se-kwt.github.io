@@ -1,0 +1,75 @@
+/* The Clubs page (src/_layouts/page-clubs.njk). Colours and fonts from tokens.css; loaded after page.css and design.css. */
+.page--clubs .page__wrap { box-sizing: border-box; }
+.page--clubs .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- opening: words and facts beside a framed photo ---- */
+.clubs-intro { padding: 24px 0 64px; background: var(--c-white); }
+@media (min-width: 1000px) { .clubs-intro { padding: 32px 0 96px; } }
+.clubs-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 32px; }
+@media (min-width: 1000px) { .clubs-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; margin-top: 48px; } }
+.page .clubs-title { margin: 0 0 22px; font: 700 clamp(30px, 3.6vw, 48px) / 1.18 var(--f-heading); color: var(--c-navy); text-wrap: balance; }
+.page .clubs-words p { margin: 0 0 16px; max-width: none; font: 300 18px / 1.7 var(--f-sans); color: var(--c-navy); }
+.page .clubs-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+.clubs-fact { display: flex; align-items: center; gap: 16px; margin: 0; padding: 16px 20px; border-radius: 18px; background: #FFF1E6; }
+.clubs-fact:nth-child(even) { background: #EAF5FC; }
+.clubs-fact b { font: 400 52px / 1 var(--f-display); color: var(--c-navy); }
+.clubs-fact span { font: 700 14px / 1.4 var(--f-heading); color: var(--c-navy); }
+/* the site's notched photo with its "+" (design.css): the badge sits in the cut-out corner */
+.clubs-frame { min-width: 0; }
+.page .clubs-frame figure.ds-frame__photo { margin: 0; }
+.page .clubs-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.clubs-frame .plus { bottom: 4px; }
+
+/* ---- the band: tabs, then a card for every club ---- */
+.clubs-band { padding: 64px 0 72px; background: var(--c-navy); }
+@media (min-width: 1000px) { .clubs-band { padding: 96px 0 104px; } }
+.page .clubs-band__heading { margin: 0 0 32px; font: 700 clamp(30px, 3.4vw, 46px) / 1.2 var(--f-heading); color: var(--c-white); text-align: center; }
+.page .clubs-band .hl { background-image: none; color: var(--c-accent-light); }
+.clubs-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 40px; }
+.clubs-tabs[hidden] { display: none; }
+.clubs-tabs button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px 0 20px; border: 1px solid rgb(255 255 255 / .28); border-radius: 99px; background: none; font: 700 14px / 1.2 var(--f-heading); color: var(--c-white); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+.clubs-tabs__count { display: grid; place-content: center; min-width: 30px; height: 30px; border-radius: 99px; background: rgb(255 255 255 / .14); font: 700 12px / 1 var(--f-sans); }
+.clubs-tabs button[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-navy-800); }
+.clubs-tabs button[aria-pressed="true"] .clubs-tabs__count { background: var(--c-white); }
+.clubs-tabs button:focus-visible { outline: 3px solid var(--c-white); outline-offset: 3px; }
+@media (hover: hover) { .clubs-tabs button[aria-pressed="false"]:hover { border-color: var(--c-white); background: rgb(255 255 255 / .1); } }
+
+/* a centred flex row, so a small group sits in the middle and never leaves a lopsided gap */
+.page .clubs-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.clubs-card { display: flex; flex: 0 0 100%; align-items: center; gap: 16px; box-sizing: border-box; min-height: 84px; margin: 0; padding: 14px 16px; border-radius: 18px; background: var(--c-white); transition: transform .25s ease, box-shadow .25s ease; }
+@media (min-width: 560px) { .clubs-card { flex-basis: calc((100% - 14px) / 2); } }
+@media (min-width: 860px) { .clubs-card { flex-basis: calc((100% - 28px) / 3); } }
+@media (min-width: 1140px) { .clubs-card { flex-basis: calc((100% - 42px) / 4); } }
+.clubs-card[hidden] { display: none; }
+.clubs-card__icon { display: flex; flex: none; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 16px; background: #FFF1E6; color: var(--c-navy); }
+.clubs-card__icon svg { width: 30px; height: 30px; }
+.clubs-card__name { min-width: 0; font: 700 15px / 1.4 var(--f-heading); color: var(--c-navy); }
+@media (hover: hover) { .clubs-card:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -18px rgb(0 0 0 / .55); } }
+.clubs-grid.is-changing .clubs-card { animation: clubs-in .35s ease both; animation-delay: calc(var(--order, 0) * 25ms); }
+@keyframes clubs-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---- the ending: the site's own pair (design.css, page.css); only the spacing and the size of the words are set here ---- */
+.clubs-end { padding: 64px 0 160px; background: var(--c-white); } /* the footer banner overlaps the foot of the page */
+@media (min-width: 1000px) { .clubs-end { padding: 112px 0 190px; } }
+.page.page--clubs .clubs-end .ds-promise__quote p { font-size: clamp(20px, 2vw, 25px); line-height: 1.65; }
+/* no scroll fade here: a short filtered list pulls this into view without any scrolling */
+.page.page--clubs .clubs-end [data-reveal] { opacity: 1; transform: none; }
+
+/* phones: tabs in a tidy two-column block, clubs as small tiles two to a row */
+@media (max-width: 559.98px) {
+  .clubs-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 28px; }
+  .clubs-tabs[hidden] { display: none; }
+  .clubs-tabs button { justify-content: space-between; gap: 6px; padding: 0 8px 0 14px; font-size: 12px; text-align: left; }
+  .clubs-tabs button:first-child { grid-column: 1 / -1; justify-content: center; gap: 10px; }
+  .clubs-tabs__count { min-width: 26px; height: 26px; }
+  .page .clubs-grid { gap: 10px; }
+  .clubs-card { flex: 0 0 calc((100% - 10px) / 2); flex-direction: column; justify-content: center; gap: 10px; padding: 16px 8px; text-align: center; }
+  .clubs-card__icon { width: 46px; height: 46px; border-radius: 14px; }
+  .clubs-card__icon svg { width: 26px; height: 26px; }
+  .clubs-card__name { font-size: 13px; overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clubs-card, .clubs-tabs button { transition: none; }
+  .clubs-grid.is-changing .clubs-card { animation: none; }
+}

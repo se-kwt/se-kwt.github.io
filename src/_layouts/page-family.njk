@@ -1,0 +1,66 @@
+{#- The Parent Life page (front matter `pageVariant: family`): banner title from page.njk, then words beside the notched photo and one
+    design per kind of section (the `familyPage` filter in eleventy.config.js): a section with a photo is a split with the photo on the
+    left; sections with cards sit side by side as two plain lists; a section with a list is a closing box with its buttons.
+    Styles: src/css/family.css. The school's "AIIS to confirm" notes are left out (hideNotes). -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock, photoCard, pill, standardSection %}
+{% macro words(list) %}<div class="family-words page-content">{% for b in list %}{{ renderBlock(b) }}{% endfor %}</div>{% endmacro %}
+{% block photo %}{% endblock %}
+{% block intro %}
+{% set family = blocks | familyPage %}
+    <section class="family-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+        <div class="family-split">
+          <div data-reveal>
+{% if lead %}            <h2 class="family-title">{{ lead | accentHeading | safe }}</h2>
+{% endif %}            {{ words(family.intro.text) }}
+          </div>
+{% if family.intro.photo %}          <div class="family-photo" data-reveal data-reveal-delay="150">{{ photoCard(family.intro.photo) }}</div>
+{% endif %}        </div>
+      </div>
+    </section>
+{% endblock %}
+{% block sections %}
+{% set family = blocks | familyPage %}
+{#- page--standard gives the splits the same dotted photo frames as the site's standard pages -#}
+{% set html %}    <div class="page-sections page--standard">
+{% for g in family.groups %}{% if g.kind == "story" %}{% set s = g.sections[0] %}{{ standardSection({ heading: s.heading, lead: s.text, media: s.photo, wide: s.rest }, true, "") }}
+{% elif g.kind == "cards" %}    <section class="family-lists">
+      <div class="page__wrap family-cols">
+{% for s in g.sections %}        <div class="family-col" data-reveal data-reveal-delay="{{ loop.index0 * 150 }}">
+          <h2 class="page-section__heading">{{ s.heading | accentHeading | safe }}</h2>
+          {{ words(s.text) }}
+          <ul class="family-list">
+{% for item in s.cards %}            <li class="family-item"><span class="family-icon" aria-hidden="true"><svg><use href="/assets/art/list-icons.svg#{{ (item.heading | listIcon) or "star" }}"></use></svg></span><div><h3>{{ item.heading | markdownInline | safe }}</h3><p>{{ item.text | markdownInline | safe }}</p></div></li>
+{% endfor %}          </ul>
+{% for b in s.rest %}          {{ renderBlock(b) }}
+{% endfor %}{% if s.photo %}          {{ photoCard(s.photo) }}
+{% endif %}        </div>
+{% endfor %}      </div>
+    </section>
+{% else %}{% set s = g.sections[0] %}    <section class="family-join" aria-label="{{ s.heading | replace('==', '') | escapeHtml | safe }}">
+      <div class="page__wrap">
+        <div class="family-join__box" data-reveal>
+          <div>
+            <h2 class="family-join__heading">{{ s.heading | accentHeading | safe }}</h2>
+            {{ words(s.text) }}
+{% for item in s.points %}            <p class="family-join__item">{{ item | markdownInline | safe }}</p>
+{% endfor %}          </div>
+          <div class="family-join__actions">
+{% for b in s.rest %}{% if b.type == "buttons" %}{% for item in b.items %}            {{ pill(item.label, item.link) }}
+{% endfor %}{% else %}            {{ renderBlock(b) }}
+{% endif %}{% endfor %}{% if s.photo %}            {{ photoCard(s.photo) }}
+{% endif %}          </div>
+        </div>
+      </div>
+    </section>
+{% endif %}{% endfor %}    </div>
+{% endset %}{{ html | hideNotes | safe }}
+{% endblock %}

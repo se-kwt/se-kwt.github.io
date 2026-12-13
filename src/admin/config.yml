@@ -265,7 +265,7 @@ collections:
             name: pageVariant
             widget: select
             required: false
-            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }]
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }, { label: "Admissions: page bar, timeline steps, fact cards and tick-off lists", value: admissions }, { label: "Clubs: tabs by interest group (write each group as a ### Name line, then a list)", value: clubs }, { label: "Parent Life: photo splits, side-by-side lists and a closing box, chosen from what each ## section holds", value: family }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
           - label: "Section style"
             name: sectionStyle

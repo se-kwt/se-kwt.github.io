@@ -13,6 +13,8 @@
 {% from "shapes.njk" import shape %}
 {% set pageTitle = title %}
 {% set nav = page.url | sectionNav(site.menu) %}
+{#- School Life pages share a few finishing touches (page.css, "School Life") and keep the school's "to confirm" notes private -#}
+{% set inLife = nav and (nav.title | lower) == "school life" %}
 {#- the eyebrow only shows when it adds something: the menu section is already in the breadcrumbs -#}
 {% set eyebrowText = eyebrow if (eyebrow and not (nav and (eyebrow | lower | trim) == (nav.title | lower | trim))) else "" %}
 {% set sectioned = blocks | pageSections %}
@@ -29,7 +31,7 @@
 {% set opensStandard = isStandard or pageVariant == "admissions" %}
 {% set std = blocks | standardSections(bannerSrc) if opensStandard else null %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
-{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if opensStandard %} page--standard{% endif %}{% if sectionStyle == 'showcase' %} page--showcase{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
+{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if opensStandard %} page--standard{% endif %}{% if sectionStyle == 'showcase' %} page--showcase{% endif %}{% if inLife %} page--life{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
 
 {% block masthead %}    <!-- 1. masthead: the title band with the notch, under the banner photo when the page has one -->
     <div class="page-masthead"{% if bannerSrc %} style="--banner: url('{{ bannerSrc | escapeHtml | safe }}')"{% endif %}>
@@ -96,8 +98,9 @@
 {% endif %}{% endblock %}
 {% block sections %}
     <!-- 3. sections: one per "## Heading", tinted and white bands alternating -->
-    <div class="page-sections">
+{% set sectionsHtml %}    <div class="page-sections">
 {% if isStandard and sectionStyle == "bands" %}{% for sec in std.sections %}{{ bandSection(sec, loop.index % 2 == 0) }}{% endfor %}{% elif isStandard %}{% for sec in std.sections %}{% if sectionStyle == "showcase" and loop.revindex <= 3 and sec.wide[0].type != "photocards" %}{{ showcaseSection(sec) }}{% elif sec.band or (sectionStyle == "last-band" and loop.last) %}{{ bandSection(sec, true) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}{% else %}{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}{% endif %}    </div>
+{% endset %}{% if inLife %}{{ sectionsHtml | hideNotes | safe }}{% else %}{{ sectionsHtml | safe }}{% endif %}
 {% endblock %}
   </div><!-- /build:page -->
 {% endblock %}

@@ -6,7 +6,7 @@
   var RULES = [
     ["chef", /kitchen|culinary/], ["bowl", /meals for/], ["drop", /hydration|water test/], ["cup", /cup of kindness/],
     ["sun", /affirmation/], ["gift", /joy of giving/], ["tools", /do it yourself|labour|life skills/], ["eye", /eye &|sensor/],
-    ["send", /send us/], ["bus", /transport|\bbus\b|parking/], ["clock", /deadline|office hours|\d:\d\d/],
+    ["send", /send us/], ["bus", /transport|\bbus\b|parking/], ["clock", /timings/], ["screen", /portal/], ["chart", /weekly tests/], ["cross", /health & wellness/], ["clock", /deadline|office hours|\d:\d\d/],
     ["book", /read the|^core:/], ["compass", /electives|choose the division|counselling and|stream counselling|mentor/],
     ["globe", /global|united nations/], ["door", /welcome|joining us/], ["people", /counselling team|names and roles/],
     ["coin", /fee (structure|payment)|non-refundable/], ["calendar", /calendar|april|september|dates can/],

@@ -154,10 +154,10 @@ const standardSlugs = () =>
   });
 
 test("every ordinary page uses the standard design with a headline", () => {
-  assert.ok(standardSlugs().length >= 36); // the Admissions and message pages have their own layouts
+  assert.ok(standardSlugs().length >= 34); // the Admissions, Clubs, Parent Life and message pages have their own layouts
   for (const slug of standardSlugs()) {
     const page = main(slug);
-    assert.match(page, /class="page page--standard( page--showcase)? page--banner"/, slug);
+    assert.match(page, /class="page page--standard( page--showcase)?( page--life)? page--banner"/, slug);
     assert.match(page, /class="page-intro__heading/, slug);
     assert.doesNotMatch(page, /class="page-photo"/, slug);
   }
@@ -195,10 +195,32 @@ test("a standard page's intro loses none of its words", () => {
   assert.match(main("primary-school"), /favouring broad-based, enquiring learning/);
 });
 
-test("a long list runs across the page instead of down the side of a photo", () => {
-  const section = sectionsOf("clubs").find((part) => part.includes('class="page-icons '));
-  assert.doesNotMatch(section, /page-section__grid--media/);
-  assert.match(section, /page-section__wide[\s\S]*page-icons[\s\S]*<figure/);
+test("a long list runs across the page instead of down the side of a photo", async () => {
+  const filters = {};
+  const stub = new Proxy({ addFilter: (name, fn) => (filters[name] = fn), getFilter: (name) => filters[name] }, { get: (target, key) => target[key] || (key === "ignores" ? new Set() : () => {}) });
+  (await import("../eleventy.config.js")).default(stub);
+  const photo = { type: "image", src: "/assets/a.jpg" };
+  const list = { type: "points", items: Array.from({ length: 9 }, (_, i) => `Item ${i}`) };
+  const { sections } = filters.standardSections([{ type: "richtext", body: "## Why" }, photo, list], "");
+  assert.equal(sections[0].media, null);
+  assert.deepEqual(sections[0].wide, [list, photo]);
+});
+
+test("Clubs: the opening with its two facts, a tab for each interest group, every club once, then the closing words", () => {
+  const page = main("clubs");
+  assert.match(page, /class="page page--clubs page--life page--banner"/);
+  assert.equal([...page.matchAll(/class="clubs-fact"/g)].length, 2);
+  assert.match(page, /class="clubs-frame"[^>]*><div class="ds-frame"><figure class="tp ds-frame__photo">[\s\S]*?<span class="plus"/); // the badge sits in the photo's notch
+  const tabs = [...page.matchAll(/data-club-tab="([^"]+)"[^>]*>(?:<[^>]+>)*([^<]+)/g)].map((m) => m[2].trim());
+  assert.deepEqual(tabs, ["All clubs", "Art &amp; making", "Stage &amp; voice", "Words &amp; discovery", "Wellbeing &amp; service"]);
+  const cards = [...page.matchAll(/class="clubs-card" data-club-group="(\d)"[\s\S]*?<span class="clubs-card__name">([\s\S]*?)<\/span>/g)];
+  assert.equal(cards.length, 24);
+  assert.equal(new Set(cards.map((m) => m[2])).size, 24);
+  assert.deepEqual([1, 2, 3, 4].map((n) => cards.filter((m) => m[1] === String(n)).length), [7, 6, 7, 4]);
+  assert.match(page, /Yoga, Zumba &amp; Aerobics/);
+  assert.doesNotMatch(page, /list-icons\.svg#star/); // every club has an icon that matches its name
+  // the ending is the site's own pair: the words in the off-white panel, then the notched photo with its "+"
+  assert.match(page, /clubs-card[\s\S]*class="ds-intro__grid page-pair"[\s\S]*ds-promise[\s\S]*Whichever club a student picks[\s\S]*ds-frame--campus[\s\S]*<figure[\s\S]*class="plus"/);
 });
 
 test("each sport page leads on to the other sports, with no photo of a different one beside its words", () => {
@@ -322,11 +344,11 @@ test("every bulleted list on every page is an icon list, with an icon chosen for
       for (const name of list.icons) assert.ok(sprite.includes(`<symbol id="${name}"`), `${slug}: ${name} is not drawn`);
     }
   }
-  assert.ok(items > 130, `only ${items} list items found`);
+  assert.ok(items > 105, `only ${items} list items found`);
 });
 
 test("long lists use the compact layout and long sentences are not set in capitals", () => {
-  assert.match(listsOf("clubs")[0].classes, /page-icons--many/);
+  assert.match(listsOf("curriculum-choices")[0].classes, /page-icons--many/);
   assert.doesNotMatch(listsOf("kindergarten-school")[0].classes, /page-icons--many/);
   assert.doesNotMatch(listsOf("inquire")[0].classes, /page-icons--titles/);
 });
@@ -504,4 +526,44 @@ test("Admission Enquiry opens with a three-step form where the photo was", () =>
   for (const name of ["child", "dob", "current", "grade", "curriculum", "parent", "phone", "email", "message"]) assert.match(opening, new RegExp(`name="${name}"`), name);
   assert.equal(count(opening, /type="radio" name="curriculum"/g), 3);
   for (const grade of ["Pre-KG", "LKG", "UKG", "Grade 1", "Grade 12"]) assert.ok(opening.includes(`>${grade}</option>`), grade);
+});
+
+// School Life: every page in that menu.
+const LIFE = ["clubs", "student-article-magazine", "health-wellness", "after-school-activities", "achievements", "celebrations", "assembly",
+  "aspire-indian-international-school-timings", "special-assemblies", "parent-life", "calendar", "school-anthem"];
+
+test("School Life pages are marked as such, and other pages are not", () => {
+  for (const slug of LIFE) assert.match(main(slug), /class="page [^"]*page--life/, slug);
+  assert.doesNotMatch(main("kindergarten-school"), /page--life/);
+});
+
+test("School Life pages never show the school's private \"AIIS to confirm\" notes, or what is left of a line that was only one", () => {
+  for (const slug of LIFE) assert.doesNotMatch(main(slug), /AIIS to (confirm|link|supply)/, slug);
+  const calendar = main("calendar");
+  assert.equal([...calendar.split("<tbody>")[1].split("</tbody>")[0].matchAll(/<tr/g)].length, 4); // the two rows with no date are left out
+  assert.match(calendar, /downloadable or embedded calendar\./);
+  assert.doesNotMatch(main("parent-life"), /Parent association:\s*</);
+});
+
+test("a heading's highlighted word never wraps away from the punctuation after it", () => {
+  assert.match(main("celebrations"), /<span style="white-space:nowrap"><span class="hl">milestones<\/span>,<\/span>/);
+});
+
+test("a wide section photo gets the same notched frame as the others", () => {
+  assert.match(main("assembly"), /page-section__wide[\s\S]*?<div class="ds-frame"><figure class="tp ds-frame__photo">[\s\S]*?class="plus"/);
+});
+
+test("Parent Life: the opening, the journey split, two lists side by side, events and the ways to get involved", () => {
+  const page = main("parent-life");
+  assert.match(page, /class="page page--family page--life page--banner"/);
+  const order = [...page.matchAll(/<section class="(family-[a-z]+|page-section[^"]*)"/g)].map((m) => m[1]);
+  const split = "page-section page-section--flip"; // the flipped split is the one with its photo on the left
+  assert.deepEqual(order, ["family-intro", split, "family-lists", split, "family-join"]);
+  assert.equal([...page.matchAll(/class="family-col"/g)].length, 2);
+  assert.equal([...page.matchAll(/class="family-item"/g)].length, 6);
+  assert.equal([...page.matchAll(/class="family-join__item"/g)].length, 1); // the other three are still only notes to the school
+  assert.match(page, /<a class="large-button" href="\/contact"/);
+  assert.doesNotMatch(page, /list-icons\.svg#star|AIIS to/); // every item has a matching icon, and no note to the school shows
+  for (const words of [/Starting at a new school/, /Joining AIIS begins/, /Good communication is the heart/, /From the morning bus/, /Parents are welcome/, /Strong schools grow/]) assert.match(page, words);
+  assert.equal([...page.matchAll(/class="ds-frame"/g)].length, 3); // all three photos, each in the notched frame
 });

@@ -200,7 +200,10 @@ export default function (eleventyConfig) {
     [...marked].sort((a, b) => b - a).forEach((i) => {
       const w = words[i];
       const part = parts[w.p];
-      parts[w.p] = part.slice(0, w.at) + '<span class="hl">' + w.core + "</span>" + part.slice(w.at + w.core.length);
+      // the word reveal sets each word as its own box, so a comma or full stop is tied to its word or it can start the next line
+      const tail = part.slice(w.at + w.core.length).match(/^(?:[.,;:!?]|&[a-z]+;)*/i)[0];
+      const marked = '<span class="hl">' + w.core + "</span>";
+      parts[w.p] = part.slice(0, w.at) + (tail ? '<span style="white-space:nowrap">' + marked + tail + "</span>" : marked) + part.slice(w.at + w.core.length + tail.length);
     });
     return parts.join("");
   });
@@ -312,7 +315,54 @@ export default function (eleventyConfig) {
     return { groups };
   });
 
-  // "[AIIS to confirm: …]" notes are for the school: the Admissions pages leave them out (the content editor still shows them).
+  // Clubs page (pageVariant: clubs): the opening (words, photo, facts), then under the "## Heading" one group per text block that
+  // is a "### Name" line followed by a list. The first photo there and any other text are the closing pair.
+  eleventyConfig.addFilter("clubPage", (blocks) => {
+    const { intro, sections } = groupByHeading((blocks || []).filter((b) => b.type !== "image" || b.src));
+    const [first] = sections;
+    const page = {
+      text: intro.blocks.filter((b) => b.type === "richtext"),
+      photo: intro.blocks.find((b) => b.type === "image"),
+      facts: intro.blocks.filter((b) => b.type === "stats").flatMap((b) => b.items),
+      heading: first ? first.heading : "",
+      groups: [], closing: [], closingPhoto: null, total: 0,
+    };
+    for (const b of sections.flatMap((s) => s.blocks)) {
+      const group = b.type === "richtext" && String(b.body || "").trim().match(/^###[ \t]+([^\n]+)\n([\s\S]*)$/);
+      if (group) {
+        const clubs = group[2].split("\n").map((line) => line.replace(/^\s*[-*]\s+/, "").trim()).filter(Boolean);
+        page.groups.push({ title: group[1].trim(), clubs });
+        page.total += clubs.length;
+      } else if (b.type === "image" && !page.closingPhoto) page.closingPhoto = b;
+      else page.closing.push(b);
+    }
+    return page;
+  });
+
+  // Parent Life (pageVariant: family): the opening words and photo, then each "## Heading" sorted into its words, photo, cards
+  // (a features block) and list. The layout picks a design from what a section holds, so the school can reorder or add sections.
+  eleventyConfig.addFilter("familyPage", (blocks) => {
+    const { intro, sections } = groupByHeading((blocks || []).filter((b) => b.type !== "image" || b.src));
+    const sort = (heading, list) => ({
+      heading,
+      text: list.filter((b) => b.type === "richtext"),
+      photo: list.find((b) => b.type === "image"),
+      cards: list.filter((b) => b.type === "features").flatMap((b) => b.items),
+      points: list.filter((b) => b.type === "points").flatMap((b) => b.items),
+      rest: list.filter((b, i) => !["richtext", "features", "points"].includes(b.type) && !(b.type === "image" && list.findIndex((x) => x.type === "image") === i)),
+    });
+    // card sections that follow one another share a band, so two of them sit side by side
+    const groups = [];
+    for (const { heading, blocks: list } of sections) {
+      const section = sort(heading, list);
+      const kind = section.cards.length ? "cards" : section.points.length ? "join" : "story";
+      if (kind === "cards" && groups.at(-1)?.kind === "cards") groups.at(-1).sections.push(section);
+      else groups.push({ kind, sections: [section] });
+    }
+    return { intro: sort("", intro.blocks), groups };
+  });
+
+  // "[AIIS to confirm: …]" notes are for the school: the Admissions and School Life pages leave them out (the content editor still shows them).
   // A line or list item that is only its label once the note is gone ("Parking —") goes with it.
   const NOTE = /\s*\[AIIS to (?:confirm|link|supply)[^\]]*\]/g;
   const onlyALabel = (markup) => {
@@ -320,6 +370,9 @@ export default function (eleventyConfig) {
     return !words || /[:—]$/.test(words);
   };
   eleventyConfig.addFilter("hideNotes", (html) => String(html)
+    // a table row with a cell that is only a note has nothing to say yet
+    .replace(/<tr\b(?:(?!<\/tr>)[\s\S])*?<\/tr>\s*/g, (row) => (/<td\b[^>]*>\s*\[AIIS to [^\]]*\]\s*<\/td>/.test(row) ? "" : row))
+    .replace(/:\s*\[AIIS to (?:confirm|link|supply)[^\]]*\](?=\.)/g, "")
     .replace(/(<(p|li)\b[^>]*>)((?:(?!<\/?(?:p|li)\b)[\s\S])*?)(<\/\2>)/g, (whole, open, tag, inner, close) => {
       if (!inner.includes("[AIIS to")) return whole;
       const lines = inner.split(/<br\s*\/?>/).map((line) => line.replace(NOTE, "")).filter((line) => !onlyALabel(line));

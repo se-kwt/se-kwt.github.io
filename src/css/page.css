@@ -588,6 +588,31 @@ main:has(> .page) { padding-top: 0; }
 @media (min-width: 700px) { .page-content .page-icons--many { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .page-content .page-icons--many { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* a wide photo under a section: the same notched frame and "+" as the photos beside the text */
+.page--standard .page-section__wide .page-content .ds-frame { max-width: 720px; margin: 32px auto; }
+.page--standard .page-section__wide .page-content .ds-frame figure.ds-frame__photo { max-width: none; margin: 0; }
+.page--standard .page-section__wide .ds-frame .plus { bottom: 4px; }
+
+/* ---- School Life: list cards as on the Clubs page, card headings in line, a table that fits a phone ---- */
+.page--life .page-section__grid--media .page-content .page-icons { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 24px 0; }
+.page--life .page-section__grid--media .page-content .page-icons:has(> :nth-child(5)) { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.page--life .page-section__grid--media .page-content .page-icons__item { gap: 14px; min-height: 76px; padding: 12px 14px; border-radius: 18px; background: var(--c-bg-alt); }
+.page--life .page-section--alt .page-section__grid--media .page-content .page-icons__item { background: var(--c-white); }
+.page--life .page-section__grid--media .page-icons__disc { width: 52px; height: 52px; border-radius: 16px; background: #FFF1E6; }
+.page--life .page-section__grid--media .page-icons__icon { width: 26px; height: 26px; }
+.page--life .page-section__grid--media .page-content .page-icons__label { font: 700 14px / 1.4 var(--f-heading); }
+/* the photo beside a long card list is taller, to stand up to the list (much taller would cut people off at the sides) */
+@media (min-width: 1000px) {
+  .page--life .page-section__grid--media:has(.page-icons > :nth-child(5)) .page-section__media .ds-frame__photo { aspect-ratio: 14 / 13; }
+}
+/* headings of the colour cards start at the same height, however long the text under them */
+.page--life .page-content .page-features__item::before { margin-bottom: 0; }
+@media (max-width: 599.98px) {
+  .page--life .page-content table { min-width: 0; }
+  .page--life .page-content .page-table thead th, .page--life .page-content .page-table tbody td { padding: 12px 10px !important; }
+  .page--life .page-content .page-table tbody td:first-child { white-space: nowrap; }
+}
+
 /* ---- tables: a white card with a navy header row (the raw tables carry inline colours, hence !important) ---- */
 .page--standard .page-content .page-table { padding: 12px; border-radius: 20px; background: var(--c-white); text-align: left; }
 .page--standard .page-section:not(.page-section--alt) .page-content .page-table { background: var(--c-bg-alt); }

@@ -1,6 +1,7 @@
 ---
 title: "Clubs"
 lead: "Skills the classroom cannot always reach"
+pageVariant: clubs
 heroImage:
   src: /assets/photos/pages/subject-enrichment-activities.jpg
   alt: "Students at an activity day stall"
@@ -14,11 +15,54 @@ blocks:
   - type: image
     description: "A teacher reading with students"
     src: /assets/photos/pages/student-article-magazine.jpg
+  - type: stats
+    items:
+      - figure: "3"
+        label: "Clubs each student can choose"
+      - figure: "3"
+        label: "Activity periods a week"
   - type: richtext
     body: "## What&rsquo;s on offer"
   - type: richtext
-    body: "<ul class=\"page-points\">\n            <li class=\"page-points__item\">Art &amp; Craft</li>\n            <li class=\"page-points__item\">Calligraphy</li>\n            <li class=\"page-points__item\">Yoga, Zumba &amp; Aerobics</li>\n            <li class=\"page-points__item\">Dance</li>\n            <li class=\"page-points__item\">Music</li>\n            <li class=\"page-points__item\">Dramatics</li>\n            <li class=\"page-points__item\">Debating &amp; Recitation</li>\n            <li class=\"page-points__item\">Radio Jockeying</li>\n            <li class=\"page-points__item\">Photography</li>\n            <li class=\"page-points__item\">Culinary Skills</li>\n            <li class=\"page-points__item\">Community Service</li>\n            <li class=\"page-points__item\">Robotics</li>\n            <li class=\"page-points__item\">Book Club</li>\n            <li class=\"page-points__item\">Embroidery</li>\n            <li class=\"page-points__item\">Model Making</li>\n            <li class=\"page-points__item\">Buddy Club</li>\n            <li class=\"page-points__item\">Creative Writing</li>\n            <li class=\"page-points__item\">Film &amp; Movie Making</li>\n            <li class=\"page-points__item\">French</li>\n            <li class=\"page-points__item\">First Aid (Helping Hands)</li>\n            <li class=\"page-points__item\">Model United Nations</li>\n            <li class=\"page-points__item\">Math Club (Pi)</li>\n            <li class=\"page-points__item\">Science Club (Quantum)</li>\n            <li class=\"page-points__item\">Business Studies (Sharks)</li>\n          </ul>\n"
-    raw: true
+    body: |-
+      ### Art & making
+
+      - Art & Craft
+      - Calligraphy
+      - Photography
+      - Culinary Skills
+      - Embroidery
+      - Model Making
+      - Film & Movie Making
+  - type: richtext
+    body: |-
+      ### Stage & voice
+
+      - Dance
+      - Music
+      - Dramatics
+      - Debating & Recitation
+      - Radio Jockeying
+      - Model United Nations
+  - type: richtext
+    body: |-
+      ### Words & discovery
+
+      - Book Club
+      - Creative Writing
+      - French
+      - Math Club (Pi)
+      - Science Club (Quantum)
+      - Business Studies (Sharks)
+      - Robotics
+  - type: richtext
+    body: |-
+      ### Wellbeing & service
+
+      - Yoga, Zumba & Aerobics
+      - Community Service
+      - Buddy Club
+      - First Aid (Helping Hands)
   - type: image
     description: "Students taking part in a club activity at AIIS"
     src: /assets/photos/pages/clubs.jpg
