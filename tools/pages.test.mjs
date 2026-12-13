@@ -1,4 +1,5 @@
 // Inner-page template: builds the site once into a temporary folder and checks the markup.
+import "../src/admin/list-icons.js";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -56,7 +57,7 @@ test("every inner page has a photo behind its title", () => {
 test("a small photo stays in the page under a banner of its own", () => {
   assert.doesNotMatch(main("primary-school"), /class="page-photo"/);
   assert.doesNotMatch(main("gymnasium"), /class="page-photo"/);
-  assert.match(main("assembly"), /class="page-photo"/);
+  assert.match(main("assembly"), /class="ds-frame ds-frame--campus"/);
 });
 
 test("Our History opens with the two boxes, then carries on with its sections", () => {
@@ -143,4 +144,175 @@ test("Our Campus is built from the design system pieces", () => {
   for (const slug of ["classrooms", "auditorium", "badminton", "cricket", "basket-ball", "soccer", "open-ground", "swimming-pool", "gymnasium", "play-area"]) {
     assert.match(page, new RegExp(`href="/${slug}"`), slug);
   }
+});
+
+// Ordinary pages (no page style of their own, no hand-placed story block) all share the standard design.
+const standardSlugs = () =>
+  fs.readdirSync("content/pages").map((f) => f.slice(0, -3)).filter((slug) => {
+    const source = fs.readFileSync(`content/pages/${slug}.md`, "utf8");
+    return !/^pageVariant:/m.test(source) && !/type: story/.test(source);
+  });
+
+test("every ordinary page uses the standard design with a headline", () => {
+  assert.ok(standardSlugs().length >= 40);
+  for (const slug of standardSlugs()) {
+    const page = main(slug);
+    assert.match(page, /class="page page--standard page--banner"/, slug);
+    assert.match(page, /class="page-intro__heading/, slug);
+    assert.doesNotMatch(page, /class="page-photo"/, slug);
+  }
+});
+
+test("the standard opening is a text card beside a photo", () => {
+  for (const slug of ["kindergarten-school", "primary-school", "middle-school", "assembly", "classrooms"]) {
+    const page = main(slug);
+    assert.match(page, /class="ds-intro__grid page-pair"/, slug);
+    assert.match(page, /class="ds-eyebrow">/, slug);
+    assert.match(page, /class="ds-frame ds-frame--campus"/, slug);
+    assert.match(page, /CBSE and Cambridge IGCSE, from Pre-KG/, slug);
+  }
+});
+
+const sectionsOf = (slug) => main(slug).split('<section class="page-section').slice(1);
+
+test("a standard section with only a list keeps it beside the photo", () => {
+  assert.ok(sectionsOf("health-wellness").some((part) => part.includes("page-section__grid--media") && part.includes('class="page-icons ')));
+});
+
+test("a standard section with cards and no opening words shows its photo below them", () => {
+  const section = sectionsOf("best-igcse-cambridge-school-in-kuwait").find((part) => part.includes('class="page-features"') && part.includes("<figure"));
+  assert.ok(section);
+  assert.ok(section.indexOf("page-section__wide") < section.indexOf("<figure"));
+});
+
+test("a standard page's intro loses none of its words", () => {
+  assert.match(main("das-trailblazer"), /contact the academy directly/);
+  assert.match(main("primary-school"), /favouring broad-based, enquiring learning/);
+});
+
+test("a long list runs across the page instead of down the side of a photo", () => {
+  const section = sectionsOf("clubs").find((part) => part.includes('class="page-icons '));
+  assert.doesNotMatch(section, /page-section__grid--media/);
+  assert.match(section, /page-section__wide[\s\S]*page-icons[\s\S]*<figure/);
+});
+
+test("each sport page leads on to the other sports, with no photo of a different one beside its words", () => {
+  for (const slug of ["badminton", "cricket", "basket-ball", "soccer"]) {
+    const page = main(slug);
+    assert.equal([...page.matchAll(/class="page-cards__item"/g)].length, 3, slug);
+    assert.doesNotMatch(page, /ds-frame--campus/, slug);
+    assert.doesNotMatch(page, new RegExp(`href="/${slug}">About`), slug);
+  }
+});
+
+test("a wide poster is shown whole, not cropped into the opening frame", () => {
+  const page = main("das-trailblazer");
+  assert.doesNotMatch(page, /ds-frame--campus/);
+  assert.match(page, /<figure class="tp"><img src="\/assets\/photos\/pages\/das-trailblazer\.jpg"/);
+});
+
+// A page can ask for its sections as colour bands (`sectionStyle: bands` in its front matter).
+const bandsOf = (slug) => main(slug).split('<section class="page-band').slice(1);
+
+test("the Curriculum page shows each stage as a full-width colour band, light then navy", () => {
+  const bands = bandsOf("curriculum-choices");
+  assert.equal(bands.length, 2);
+  assert.doesNotMatch(bands[0].split(">")[0], /page-band--navy/);
+  assert.match(bands[1].split(">")[0], /page-band--navy/);
+  assert.match(bands[0], /class="page-band__word" aria-hidden="true">Preschool</);
+  assert.match(bands[1], /class="page-band__word" aria-hidden="true">Primary &amp; secondary</);
+  assert.deepEqual(bands.map((band) => iconsOf(band).length), [10, 7]);
+  assert.match(main("curriculum-choices"), /class="ds-intro__grid page-pair"/);
+});
+
+// how many colour bands each page that asks for them should show
+const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1 };
+
+test("pages that do not ask for colour bands get none", () => {
+  for (const slug of standardSlugs().filter((s) => !BANDS[s])) assert.equal(bandsOf(slug).length, 0, slug);
+});
+
+test("only the last Kindergarten section is a colour band, in navy", () => {
+  const bands = bandsOf("kindergarten-school");
+  assert.equal(bands.length, 1);
+  assert.match(bands[0].split(">")[0], /page-band--navy/);
+  assert.match(bands[0], /class="page-band__word" aria-hidden="true">Impact</);
+  assert.match(bands[0], /Over a year in our Kindergarten/);
+  assert.equal(iconsOf(bands[0]).length, 5);
+  assert.equal(sectionsOf("kindergarten-school").length, 2);
+});
+
+// The editor preview (src/admin/preview.js) has its own copy of the layout: render every page with stand-ins for Decap's globals.
+test("the editor preview renders every page, ordinary ones in the standard design", async () => {
+  const require = (await import("node:module")).createRequire(import.meta.url);
+  const vm = await import("node:vm");
+  const { default: matter } = await import("gray-matter");
+  const templates = {};
+  const h = (tag, props, ...children) => ({ tag, props: props || {}, children });
+  const context = {
+    window: { markdownit: (options) => require("markdown-it")(options) },
+    document: { createElement: () => ({ set innerHTML(v) { this.value = v; } }) },
+    h,
+    createClass: (spec) => spec,
+    CMS: { registerPreviewStyle() {}, registerPreviewTemplate: (name, component) => (templates[name] = component) },
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync("src/admin/list-icons.js", "utf8"), context);
+  vm.runInContext(fs.readFileSync("src/admin/preview.js", "utf8"), context);
+  const classes = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((n) => classes(n, found));
+    else if (node && node.tag) { found.push(node.props.className || ""); classes(node.children, found); }
+    return found;
+  };
+  for (const file of fs.readdirSync("content/pages")) {
+    const slug = file.slice(0, -3);
+    const { data } = matter(fs.readFileSync(`content/pages/${file}`, "utf8"));
+    const component = templates[slug];
+    assert.ok(component, `${slug} has no preview`);
+    const tree = component.render.call({
+      props: { entry: { get: () => ({ toJS: () => structuredClone(data) }) } },
+      state: component.getInitialState(), measure() {},
+    });
+    assert.equal(classes(tree).some((c) => c.includes("page--standard")), standardSlugs().includes(slug), slug);
+    if (slug === "kindergarten-school") assert.match(JSON.stringify(tree), /class=\\"page-icons /, "the preview shows the icon list");
+    assert.equal(classes(tree).filter((c) => c.startsWith("page-band ") || c === "page-band").length, BANDS[slug] || 0, `${slug} preview bands`);
+  }
+});
+
+const iconsOf = (page) => [...page.matchAll(/list-icons\.svg#([a-z]+)"/g)].map((m) => m[1]);
+const listsOf = (slug) => [...main(slug).matchAll(/<ul class="(page-icons[^"]*)">([\s\S]*?)<\/ul>/g)].map((m) => ({ classes: m[1], icons: iconsOf(m[2]), body: m[2] }));
+
+test("each point on the Kindergarten page has its own matching icon", () => {
+  const [list] = listsOf("kindergarten-school");
+  assert.deepEqual(list.icons, ["person", "star", "chat", "cap", "bulb"]);
+  assert.match(list.classes, /page-icons--titles/);
+  assert.match(list.body, /<span class="page-icons__label">Build confidence<\/span>/);
+});
+
+test("every bulleted list on every page is an icon list, with an icon chosen for each item", () => {
+  const sprite = fs.readFileSync("src/assets/art/list-icons.svg", "utf8");
+  const { iconFor } = globalThis.aiisListIcons;
+  let items = 0;
+  for (const file of fs.readdirSync("content/pages")) {
+    const slug = file.slice(0, -3);
+    assert.doesNotMatch(main(slug), /<ul class="page-points"|<li class="page-points__item"/, slug);
+    for (const list of listsOf(slug)) {
+      for (const [, label] of list.body.matchAll(/<span class="page-icons__label">([\s\S]*?)<\/span><\/li>/g)) {
+        items += 1;
+        assert.ok(iconFor(label), `${slug}: no icon matches "${label}"`);
+      }
+      for (const name of list.icons) assert.ok(sprite.includes(`<symbol id="${name}"`), `${slug}: ${name} is not drawn`);
+    }
+  }
+  assert.ok(items > 150, `only ${items} list items found`);
+});
+
+test("long lists use the compact layout and long sentences are not set in capitals", () => {
+  assert.match(listsOf("clubs")[0].classes, /page-icons--many/);
+  assert.doesNotMatch(listsOf("kindergarten-school")[0].classes, /page-icons--many/);
+  assert.doesNotMatch(listsOf("admissions-events")[0].classes, /page-icons--titles/);
+});
+
+test("a link inside a list item survives the icon layout", () => {
+  assert.match(main("inquire"), /page-icons__label">[^\n]*?<a href="/);
 });

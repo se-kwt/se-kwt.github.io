@@ -9,7 +9,7 @@
     The block/section markup lives in src/_includes/page-blocks.njk so a variant can import the same macros. A page can also set
     `pageVariant` in its front matter (add it to FIELDS in src/inner-pages.11tydata.js): it only adds a `page--<variant>` class. -#}
 {% extends "./base.njk" %}
-{% from "page-blocks.njk" import renderBlock, renderSection, tables, photoCard, storyCards %}
+{% from "page-blocks.njk" import renderBlock, renderSection, tables, photoCard, storyCards, pairCards, standardSection, bandSection %}
 {% from "shapes.njk" import shape %}
 {% set pageTitle = title %}
 {% set nav = page.url | sectionNav(site.menu) %}
@@ -22,8 +22,12 @@
 {% set photo = (heroPhoto.src | photoInfo) if heroPhoto else null %}
 {#- a photo narrower than 1000px is shown at most a third larger than its real size, so it never goes soft -#}
 {% set photoMax = ((photo.w * 1.3) | round) if (photo and photo.w < 1000) else 0 %}
+{#- pages without a page style of their own (and without a hand-placed story block) use the standard design -#}
+{% set hasStory = false %}{% for b in blocks %}{% if b.type == "story" %}{% set hasStory = true %}{% endif %}{% endfor %}
+{% set isStandard = not pageVariant and not hasStory %}
+{% set std = blocks | standardSections(bannerSrc) if isStandard else null %}
 {% set title = ((headTitle or title) + " | Aspire Indian International School") | safe %}
-{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
+{% block content %}  <!-- build:page --><div class="page{% if pageVariant %} page--{{ pageVariant }}{% endif %}{% if isStandard %} page--standard{% endif %}{% if bannerSrc %} page--banner{% endif %}" data-section="page" data-k="page-root">
 
 {% block masthead %}    <!-- 1. masthead: the title band with the notch, under the banner photo when the page has one -->
     <div class="page-masthead"{% if bannerSrc %} style="--banner: url('{{ bannerSrc | escapeHtml | safe }}')"{% endif %}>
@@ -61,7 +65,9 @@
           </ol>
         </nav>
 {% if lead %}        <h2 class="page-intro__heading animate-text">{{ lead | accentHeading | safe }}</h2>
-{% endif %}{% if leadHtml %}        <div class="page-lead{% if (leadHtml | striptags | length) > 240 %} page-lead--long{% endif %}" data-reveal>{{ leadHtml | safe }}</div>
+{% endif %}{% if isStandard %}{% if std.pair %}        {{ pairCards(std.pair, crumbLabel or pageTitle, site.labels) }}
+{% endif %}{% if std.rest.length or std.photo %}        <div class="page-section__wide" data-reveal><div class="page-content">{% for b in std.rest %}{{ renderBlock(b) }}{% endfor %}{% if std.photo %}{{ renderBlock(std.photo) }}{% endif %}</div></div>
+{% endif %}{% else %}{% if leadHtml %}        <div class="page-lead{% if (leadHtml | striptags | length) > 240 %} page-lead--long{% endif %}" data-reveal>{{ leadHtml | safe }}</div>
 {% endif %}{% if (openingHtml | trim) or (introBlocks | rejectattr("type", "equalto", "story") | list).length > 1 or (introBlocks.length and not firstConsumed) or sectioned.intro.media %}        <div class="page-section__grid{% if sectioned.intro.media %} page-section__grid--media{% endif %} page-intro__body">
           <div class="page-section__copy" data-reveal data-reveal-delay="50"><div class="page-content">
 {% if firstConsumed %}{% if openingHtml | trim %}            {{ tables(openingHtml) }}
@@ -71,10 +77,10 @@
 {% if sectioned.intro.media %}          <div class="page-section__media" data-reveal data-reveal-delay="400">{{ photoCard(sectioned.intro.media) }}</div>
 {% endif %}        </div>
 {% endif %}{% for b in introBlocks %}{% if b.type == "story" %}        {{ storyCards(b) }}
-{% endif %}{% endfor %}      </div>
+{% endif %}{% endfor %}{% endif %}      </div>
     </section>
 {% endblock %}
-{% block photo %}{% if heroPhoto %}
+{% block photo %}{% if heroPhoto and not isStandard %}
     <!-- 2b. the page photo: a notched card under the intro -->
     <div class="page-photo">
       <div class="page__wrap">
@@ -89,7 +95,7 @@
 {% block sections %}
     <!-- 3. sections: one per "## Heading", tinted and white bands alternating -->
     <div class="page-sections">
-{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}    </div>
+{% if isStandard and sectionStyle == "bands" %}{% for sec in std.sections %}{{ bandSection(sec, loop.index % 2 == 0) }}{% endfor %}{% elif isStandard %}{% for sec in std.sections %}{% if sectionStyle == "last-band" and loop.last %}{{ bandSection(sec, true) }}{% else %}{{ standardSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endif %}{% endfor %}{% else %}{% for sec in sectioned.sections %}{{ renderSection(sec, loop.index % 2 == 0, "alt" if loop.index % 2 == 1 else "") }}{% endfor %}{% endif %}    </div>
 {% endblock %}
   </div><!-- /build:page -->
 {% endblock %}

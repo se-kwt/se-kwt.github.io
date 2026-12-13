@@ -1,5 +1,6 @@
 ---
 title: "Classrooms"
+lead: "Rooms built for interactive learning"
 heroImage:
   src: /assets/photos/pages/classrooms.jpg
   alt: "A classroom"
@@ -15,6 +16,6 @@ blocks:
     body: "<ul class=\"page-points\">\n            <li class=\"page-points__item\">Multimedia-enabled teaching</li>\n            <li class=\"page-points__item\">Real-time learning feedback</li>\n            <li class=\"page-points__item\">Curated digital resources</li>\n            <li class=\"page-points__item\">Flexible, student-centred layout</li>\n          </ul>\n"
     raw: true
   - type: image
-    description: "The school building and courts"
-    src: /assets/photos/pages/open-ground.jpg
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
 ---

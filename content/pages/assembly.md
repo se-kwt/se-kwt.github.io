@@ -1,5 +1,6 @@
 ---
 title: "Assembly"
+lead: "Every morning starts together"
 heroImage:
   src: /assets/photos/pages/school-anthem.jpg
   alt: "Students singing on stage"

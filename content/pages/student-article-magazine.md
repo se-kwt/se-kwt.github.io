@@ -1,5 +1,6 @@
 ---
 title: "Student Article / Magazine"
+lead: "Giving students a way to think out loud"
 heroImage:
   src: /assets/photos/pages/primary-school.jpg
   alt: "A teacher with primary students"

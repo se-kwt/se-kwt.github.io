@@ -1,5 +1,6 @@
 ---
 title: "Mandatory Public Disclosure"
+lead: "School records, open to every family"
 heroImage:
   src: /assets/photos/pages/classrooms.jpg
   alt: "A classroom"

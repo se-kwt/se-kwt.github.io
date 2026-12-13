@@ -1,5 +1,7 @@
 ---
 title: "Curriculum"
+lead: "Two curricula, one complete education"
+sectionStyle: bands
 heroImage:
   src: /assets/photos/pages/middle-school.jpg
   alt: "A teacher with middle school students"
@@ -35,7 +37,4 @@ blocks:
       - "Free expression of ideas &amp; emotions"
       - "Sensory development"
       - "Structured, purposeful play"
-  - type: image
-    description: "A teacher reading with students"
-    src: /assets/photos/pages/student-article-magazine.jpg
 ---

@@ -1,5 +1,6 @@
 ---
 title: "School Anthem"
+lead: "One song that brings the school together"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -13,6 +14,9 @@ blocks:
   - type: image
     description: "Students singing the school anthem at an AIIS assembly"
     src: /assets/photos/pages/school-anthem.jpg
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
   - type: richtext
     body: "Students learn the anthem early on, and singing it together becomes one of the small, recurring moments that build a shared sense of belonging to the school."
 ---

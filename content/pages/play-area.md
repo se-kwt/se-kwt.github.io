@@ -1,5 +1,6 @@
 ---
 title: "KG Play Area"
+lead: "A play space made for little learners"
 heroImage:
   src: /assets/photos/pages/play-area.jpg
   alt: "The KG play area"

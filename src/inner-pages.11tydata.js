@@ -4,7 +4,7 @@
 // field off the paginated item. Add a name to FIELDS if a field is added to the
 // Inner Pages collection in src/admin/config.yml.
 const FIELDS = [
-  "title", "headTitle", "crumbLabel", "lead", "eyebrow", "heroImage", "blocks", "pageVariant", "portrait", "intro",
+  "title", "headTitle", "crumbLabel", "lead", "eyebrow", "heroImage", "blocks", "pageVariant", "sectionStyle", "portrait", "intro",
   "headNoindexComment", "headIntroComment", "headSafetyNetsComment", "headTestHarnessComment",
 ];
 

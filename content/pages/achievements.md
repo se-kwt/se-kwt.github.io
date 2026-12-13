@@ -1,5 +1,6 @@
 ---
 title: "Achievements"
+lead: "Celebrating effort, kindness and healthy habits"
 heroImage:
   src: /assets/photos/pages/student-leadership-program.jpg
   alt: "Student council members with a teacher"

@@ -1,5 +1,6 @@
 ---
 title: "CSR Reports"
+lead: "Responsibility across the school group"
 heroImage:
   src: /assets/photos/pages/student-leadership-program.jpg
   alt: "Student council members with a teacher"

@@ -1,5 +1,6 @@
 ---
 title: "After School Activities"
+lead: "Sport, music and more after the final bell"
 headNoindexComment: false
 headIntroComment: false
 headSafetyNetsComment: false
@@ -10,6 +11,9 @@ blocks:
   - type: image
     description: "Students taking part in an after-school sports session at AIIS"
     src: /assets/photos/pages/after-school-activities.jpg
+  - type: image
+    description: "Students playing basketball"
+    src: /assets/photos/pages/basket-ball.jpg
   - type: richtext
     body: "Beyond the skills themselves, the goal is confidence, better focus, and a healthier relationship with free time &mdash; the kind of habits that carry well past school."
 ---

@@ -1,5 +1,6 @@
 ---
 title: "Special Assemblies"
+lead: "Special days, led by our students"
 heroImage:
   src: /assets/photos/pages/celebrations.jpg
   alt: "Students performing on stage"

@@ -1,5 +1,6 @@
 ---
 title: "Clubs"
+lead: "Skills the classroom cannot always reach"
 heroImage:
   src: /assets/photos/pages/subject-enrichment-activities.jpg
   alt: "Students at an activity day stall"

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
+import "./src/admin/list-icons.js";
 
 // Inner-page content lives in `content/pages/*.md` — a plain directory Decap
 // CMS edits directly, outside Eleventy's "src" input dir. `src/_data/innerPages.js`
@@ -87,6 +88,8 @@ export default function (eleventyConfig) {
   // Inline-only markdown -> HTML (no wrapping <p>), for short strings such
   // as a page's `title`/`crumbLabel`/`lead` that need the same smart-quote
   // and ampersand handling as richtext but must never gain a block wrapper.
+  eleventyConfig.addFilter("iconLists", (markup) => globalThis.aiisListIcons.transform(markup));
+
   eleventyConfig.addFilter("markdownInline", (str) => {
     if (str === null || str === undefined) return "";
     return reencodeTypographicEntities(markdownIt.renderInline(String(str)));
@@ -240,6 +243,22 @@ export default function (eleventyConfig) {
     const m = String(b.body || "").trim().match(/^##[ \t]+([^#\n][^\n]*)\n?([\s\S]*)$/);
     return m ? { text: m[1].trim(), rest: m[2].trim() } : null;
   };
+  const groupByHeading = (blocks) => {
+    const intro = { heading: "", blocks: [] };
+    const sections = [];
+    let current = intro;
+    for (const b of blocks) {
+      const h = headingOf(b);
+      if (h) {
+        current = { heading: h.text, blocks: [] };
+        sections.push(current);
+        if (h.rest) current.blocks.push({ ...b, body: h.rest });
+      } else {
+        current.blocks.push(b);
+      }
+    }
+    return { intro, sections };
+  };
   //  - A photo block with no file yet (just a `description` of the photo wanted) never enters the flow: the title band shows a
   //    designed fallback instead, so a page never carries empty grey tiles. `heroNote` keeps the first such description.
   eleventyConfig.addFilter("pageSections", (blocks) => {
@@ -250,19 +269,7 @@ export default function (eleventyConfig) {
     all.push(...kept);
     const heroAt = all.some((b) => b.type === "story") ? -1 : all.findIndex((b) => b.type === "image" && b.src);
     const hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
-    const intro = { heading: "", blocks: [] };
-    const sections = [];
-    let current = intro;
-    for (const b of all) {
-      const h = headingOf(b);
-      if (h) {
-        current = { heading: h.text, blocks: [] };
-        sections.push(current);
-        if (h.rest) current.blocks.push({ ...b, body: h.rest });
-      } else {
-        current.blocks.push(b);
-      }
-    }
+    const { intro, sections } = groupByHeading(all);
     for (const s of [intro, ...sections]) {
       s.wide = s.blocks.some(isWide);
       s.media = null;
@@ -272,6 +279,54 @@ export default function (eleventyConfig) {
       }
     }
     return { hero, heroNote, intro, sections };
+  });
+
+  // Ordinary pages (no page style of their own) share one standard design:
+  //  - pair: the opening text in a card beside the page's first opening photo (the banner photo is never repeated)
+  //  - each section: its opening text (`lead`) beside its photo, anything wide (cards, lists, tables, steps) full width below (`wide`)
+  const hasList = (b) => b.type === "richtext" && /<(ul|ol|table)[\s>]|^\s*([-*]|\d+\.)\s/im.test(String(b.body || ""));
+  const needsRoom = (b) => isWide(b) || hasList(b);
+  // lists and steps still read well in the column beside a photo; card rows and tables do not
+  const itemCount = (b) => (b.items ? b.items.length : (String(b.body || "").match(/<li[\s>]/gi) || []).length);
+  const fitsColumn = (b) => itemCount(b) <= 8 && (b.type === "points" || b.type === "steps" || (hasList(b) && !/<table[\s>]/i.test(String(b.body || ""))));
+  // The giant word behind a colour band: the section heading without its "education approach" ending; a long one gives one word.
+  eleventyConfig.addFilter("bandWord", (heading) => {
+    const word = String(heading || "").replace(/==/g, "").replace(/\s+(education\s+)?approach$/i, "").replace(/\s+and\s+/gi, " & ").trim();
+    return word.length <= 24 ? word : word.split(" ").find((w) => w.length >= 5) || "";
+  });
+  eleventyConfig.addFilter("standardSections", (blocks, bannerSrc) => {
+    const all = (blocks || []).filter((b) => b.type !== "image" || (b.src && b.src !== bannerSrc));
+    const { intro, sections } = groupByHeading(all);
+    let photo = null;
+    const at = intro.blocks.findIndex((b) => b.type === "image");
+    if (at >= 0) photo = intro.blocks.splice(at, 1)[0];
+    const text = intro.blocks.filter((b) => b.type === "richtext" && !needsRoom(b));
+    const rest = intro.blocks.filter((b) => !text.includes(b));
+    // a very wide picture (a poster, say) would lose its edges in the frame beside the card, so it is shown whole underneath
+    const size = photo && eleventyConfig.getFilter("photoInfo")(photo.src);
+    if (size && size.w / size.h >= 1.9) {
+      rest.push(photo);
+      photo = null;
+    }
+    // a photo with no opening words to sit beside moves to the first section
+    if (photo && !text.length && sections.length) {
+      sections[0].blocks.push(photo);
+      photo = null;
+    }
+    for (const sec of sections) {
+      const own = sec.blocks.slice();
+      const imageAt = own.findIndex((b) => b.type === "image");
+      sec.media = imageAt >= 0 ? own.splice(imageAt, 1)[0] : null;
+      const wideAt = own.findIndex(needsRoom);
+      sec.lead = wideAt < 0 ? own : own.slice(0, wideAt);
+      sec.wide = wideAt < 0 ? [] : own.slice(wideAt);
+      // nothing to put beside the photo: keep lists with it; otherwise the photo follows the cards
+      if (sec.media && !sec.lead.length) {
+        if (sec.wide.every((b) => fitsColumn(b) || !needsRoom(b))) [sec.lead, sec.wide] = [sec.wide, []];
+        else { sec.wide.push(sec.media); sec.media = null; }
+      }
+    }
+    return { pair: text.length ? { text, photo } : null, photo: text.length ? null : photo, rest, sections };
   });
 
   // Pixel size of a photo under src/ (e.g. "/assets/photos/pages/x.jpg"), read from the file header. The page photo (under the

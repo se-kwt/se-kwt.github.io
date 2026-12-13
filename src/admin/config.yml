@@ -267,6 +267,12 @@ collections:
             required: false
             options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
+          - label: "Section style"
+            name: sectionStyle
+            widget: select
+            required: false
+            options: [{ label: "Colour bands: each section full width, off-white then navy, points under round icons", value: bands }, { label: "Colour band on the last section only (navy)", value: last-band }]
+            hint: "Leave empty for the usual sections. Colour bands works on standard pages only."
           - { label: "Intro line (message pages)", name: intro, widget: text, required: false, hint: "One short sentence shown in larger type under the headline, before the letter begins. Leave empty to skip it. Message pages only." }
           - label: "Portrait (message pages)"
             name: portrait
@@ -692,6 +698,8 @@ collections:
             name: labels
             widget: object
             fields:
+              - { label: "Page card: place", name: cardPlace, widget: string, hint: "Shown in the opening card of ordinary pages." }
+              - { label: "Page card: line", name: cardLine, widget: string }
               - { label: Home, name: home, widget: string }
               - { label: "In section", name: inSection, widget: string }
               - { label: "More on campus", name: moreOnCampus, widget: string }

@@ -1,5 +1,6 @@
 ---
 title: "Celebrations"
+lead: "Festivals and milestones, shared by everyone"
 heroImage:
   src: /assets/photos/pages/celebrations.jpg
   alt: "Students performing on stage"

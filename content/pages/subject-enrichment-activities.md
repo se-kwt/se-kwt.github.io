@@ -1,5 +1,6 @@
 ---
 title: "Subject Enrichment Activities"
+lead: "Bringing classroom learning to life"
 blocks:
   - type: richtext
     body: "<p>Subject Enrichment Activities bring classroom learning to life through themed days and hands-on projects — from costume and colour days for our youngest learners to subject-linked activities for older grades — designed to make a concept memorable well beyond the lesson itself.</p>\n"
@@ -7,6 +8,9 @@ blocks:
   - type: image
     description: "Students taking part in a themed subject enrichment activity day at AIIS"
     src: /assets/photos/pages/subject-enrichment-activities.jpg
+  - type: image
+    description: "Young students at a mini zoo activity"
+    src: /assets/photos/pages/clubs.jpg
   - type: richtext
     body: "Activities run across every grade from Pre-KG through Grade 10, tied to the calendar of festivals, awareness days and curriculum topics through the school year."
   - type: richtext

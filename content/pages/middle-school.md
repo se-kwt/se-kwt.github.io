@@ -1,5 +1,6 @@
 ---
 title: "Middle School"
+lead: "Building skills for every subject ahead"
 blocks:
   - type: richtext
     body: "<p>The middle school years at AIIS (Grades 6 to 8) are where foundational skills are built — the ones a learner needs to understand, apply, analyse and create across every subject they will go on to study.</p>\n"
@@ -12,6 +13,9 @@ blocks:
     src: /assets/photos/pages/middle-school.jpg
   - type: richtext
     body: "Special assemblies give every student a stage to showcase a talent, and a dedicated school counsellor supports the emotional wellbeing that keeps students rooted and happy through these formative years."
+  - type: image
+    description: "Students at their desks in class"
+    src: /assets/photos/pages/curriculum-choices.jpg
   - type: richtext
     body: "## Why Middle School at AIIS?"
   - type: richtext
@@ -32,4 +36,7 @@ blocks:
         text: "Builds a platform suited to each student's own abilities."
   - type: richtext
     body: "Across every method, the aim is the same: to spark curiosity, build well-rounded development, and prepare students to pursue their own ideas with confidence."
+  - type: image
+    description: "Students at morning assembly"
+    src: /assets/photos/pages/assembly.jpg
 ---

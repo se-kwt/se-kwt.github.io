@@ -1,5 +1,6 @@
 ---
 title: "Health & Wellness"
+lead: "Caring for every child&rsquo;s health"
 heroImage:
   src: /assets/photos/pages/after-school-activities.jpg
   alt: "Students in the indoor gym"

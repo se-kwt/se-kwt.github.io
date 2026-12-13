@@ -1,5 +1,6 @@
 ---
 title: "Primary School"
+lead: "Learning that stays enjoyable"
 blocks:
   - type: richtext
     body: "The Primary School curriculum at AIIS is child-centred and activity-based, so that learning stays enjoyable while building the social, cognitive, emotional and physical skills every child needs at this age."
@@ -9,6 +10,9 @@ blocks:
   - type: image
     description: "Teachers guiding a Primary School class through an activity at AIIS"
     src: /assets/photos/pages/primary-school.jpg
+  - type: image
+    description: "A teacher reading with students"
+    src: /assets/photos/pages/student-article-magazine.jpg
   - type: richtext
     body: "## A five-step learning process"
   - type: richtext

@@ -1,5 +1,6 @@
 ---
 title: "Open Play Ground"
+lead: "Room to run, compete and grow"
 heroImage:
   src: /assets/photos/pages/open-ground.jpg
   alt: "The school building and courts"

@@ -1,5 +1,6 @@
 ---
 title: "Weekly Test"
+lead: "Small, steady steps through the year"
 heroImage:
   src: /assets/photos/pages/classrooms.jpg
   alt: "A classroom"

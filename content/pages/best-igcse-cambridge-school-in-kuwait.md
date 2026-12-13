@@ -1,5 +1,6 @@
 ---
 title: "About Cambridge IGCSE at AIIS"
+lead: "Cambridge IGCSE with a passion for learning"
 heroImage:
   src: /assets/photos/pages/middle-school.jpg
   alt: "A teacher with middle school students"

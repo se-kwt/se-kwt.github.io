@@ -1,5 +1,6 @@
 ---
 title: "Auditorium"
+lead: "A stage for the whole school"
 heroImage:
   src: /assets/photos/pages/auditorium.jpg
   alt: "The school auditorium"

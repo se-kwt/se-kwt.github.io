@@ -1,11 +1,16 @@
 ---
 title: "Kindergarten"
+lead: "Where learning starts as play"
+sectionStyle: last-band
 blocks:
   - type: richtext
     body: "Pre-KG and KG at AIIS is where learning starts as play. Our youngest students discover, learn and grow through a kindergarten programme built around curiosity rather than rote instruction."
   - type: image
     description: "Kindergarten children exploring a hands-on classroom activity at AIIS"
     src: /assets/photos/pages/kindergarten-school.jpg
+  - type: image
+    description: "A student in the KG play area"
+    src: /assets/photos/pages/play-area.jpg
   - type: richtext
     body: "## Why Kindergarten at AIIS?"
   - type: richtext
@@ -26,8 +31,8 @@ blocks:
   - type: richtext
     body: "Teachers bring together varied activities and age-appropriate strategies so that every child, whatever their pace or personality, finds a way into the lesson that works for them."
   - type: image
-    description: "A student in the KG play area"
-    src: /assets/photos/pages/play-area.jpg
+    description: "Young students at a mini zoo activity"
+    src: /assets/photos/pages/clubs.jpg
   - type: richtext
     body: "## Impact of our teaching methods"
   - type: richtext

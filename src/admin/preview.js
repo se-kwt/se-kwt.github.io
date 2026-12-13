@@ -56,13 +56,7 @@
     return m ? { text: m[1].trim(), rest: m[2].trim() } : null;
   }
 
-  // Same grouping as the `pageSections` filter in eleventy.config.js: hero photo, intro, then one section per "## Heading".
-  function pageSections(rawBlocks) {
-    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
-    var heroAt = -1;
-    var paired = all.some(function (b) { return b.type === "story"; });
-    all.forEach(function (b, i) { if (!paired && heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
-    var hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
+  function groupByHeading(all) {
     var intro = { heading: "", blocks: [] };
     var sections = [];
     var current = intro;
@@ -76,6 +70,17 @@
         current.blocks.push(b);
       }
     });
+    return { intro: intro, sections: sections };
+  }
+
+  // Same grouping as the `pageSections` filter in eleventy.config.js: hero photo, intro, then one section per "## Heading".
+  function pageSections(rawBlocks) {
+    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
+    var heroAt = -1;
+    var paired = all.some(function (b) { return b.type === "story"; });
+    all.forEach(function (b, i) { if (!paired && heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
+    var hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
+    var grouped = groupByHeading(all), intro = grouped.intro, sections = grouped.sections;
     [intro].concat(sections).forEach(function (sec) {
       sec.wide = sec.blocks.some(isWide);
       sec.media = null;
@@ -138,7 +143,7 @@
     switch (block.type) {
       case "richtext":
         // `raw` blocks hold hand-written HTML; everything else is markdown.
-        return html(wrapTables(block.raw ? block.body || "" : blockMd(block.body)), "div", { key: i });
+        return html(aiisListIcons.transform(wrapTables(block.raw ? block.body || "" : blockMd(block.body))), "div", { key: i });
       case "image":
         return block.src
           ? h("figure", { className: "tp", key: i }, h("img", { src: assetUrl(block.src), alt: block.description || "" }))
@@ -148,9 +153,9 @@
           return h("li", { className: "page-features__item", key: n }, html(inlineMd(item.heading), "h3"), html(inlineMd(item.text), "p"));
         }));
       case "points":
-        return h("ul", { className: "page-points", key: i }, items.map(function (item, n) {
-          return html(inlineMd(typeof item === "string" ? item : item && item.point), "li", { className: "page-points__item", key: n });
-        }));
+        return html(aiisListIcons.transform('<ul class="page-points">' + items.map(function (item) {
+          return '<li class="page-points__item">' + inlineMd(typeof item === "string" ? item : item && item.point) + "</li>";
+        }).join("") + "</ul>"), "div", { key: i });
       case "steps":
         return h("div", { className: "page-steps", key: i }, items.map(function (item, n) {
           return h("div", { className: "page-steps__item", key: n },
@@ -238,6 +243,93 @@
         sec.media ? h("div", { className: "page-section__media" }, PhotoCard(sec.media)) : null));
   }
 
+  // Ordinary pages (no page style, no story block): the standard design. Same rules as the `standardSections` filter in
+  // eleventy.config.js and the `pairCards` / `standardSection` macros in page-blocks.njk.
+  function hasList(b) { return b.type === "richtext" && /<(ul|ol|table)[\s>]|^\s*([-*]|\d+\.)\s/im.test(String(b.body || "")); }
+  function needsRoom(b) { return isWide(b) || hasList(b); }
+  function fitsColumn(b) {
+    var count = b.items ? b.items.length : (String(b.body || "").match(/<li[\s>]/gi) || []).length;
+    return count <= 8 && (b.type === "points" || b.type === "steps" || (hasList(b) && !/<table[\s>]/i.test(String(b.body || ""))));
+  }
+
+  // `banner` is the photo behind the title (never repeated); `poster` is a very wide picture, shown whole under the opening.
+  function standardSections(rawBlocks, banner, poster) {
+    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || (b.src && assetUrl(b.src) !== banner); });
+    var grouped = groupByHeading(all), intro = grouped.intro, sections = grouped.sections;
+    var photo = null, at = -1;
+    intro.blocks.forEach(function (b, i) { if (at < 0 && b.type === "image") at = i; });
+    if (at >= 0) photo = intro.blocks.splice(at, 1)[0];
+    var text = intro.blocks.filter(function (b) { return b.type === "richtext" && !needsRoom(b); });
+    var rest = intro.blocks.filter(function (b) { return text.indexOf(b) < 0; });
+    if (photo && assetUrl(photo.src) === poster) { rest.push(photo); photo = null; }
+    if (photo && !text.length && sections.length) { sections[0].blocks.push(photo); photo = null; }
+    sections.forEach(function (sec) {
+      var own = sec.blocks.slice(), imageAt = -1, wideAt = -1;
+      own.forEach(function (b, i) { if (imageAt < 0 && b.type === "image") imageAt = i; });
+      sec.media = imageAt >= 0 ? own.splice(imageAt, 1)[0] : null;
+      own.forEach(function (b, i) { if (wideAt < 0 && needsRoom(b)) wideAt = i; });
+      sec.lead = wideAt < 0 ? own : own.slice(0, wideAt);
+      sec.wide = wideAt < 0 ? [] : own.slice(wideAt);
+      if (sec.media && !sec.lead.length) {
+        if (sec.wide.every(function (b) { return fitsColumn(b) || !needsRoom(b); })) { sec.lead = sec.wide; sec.wide = []; }
+        else { sec.wide.push(sec.media); sec.media = null; }
+      }
+    });
+    return { pair: text.length ? { text: text, photo: photo } : null, photo: text.length ? null : photo, rest: rest, sections: sections };
+  }
+
+  function Wide(blocks) {
+    return h("div", { className: "page-section__wide" }, h("div", { className: "page-content" }, blocks.map(Block)));
+  }
+
+  function StandardIntro(data, std, measure) {
+    var pair = std.pair;
+    var below = std.rest.concat(std.photo ? [std.photo] : []);
+    return h("section", { className: "page-intro" },
+      h("div", { className: "page__wrap" },
+        data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
+        pair ? h("div", { className: "ds-intro__grid page-pair" },
+          h("div", { className: "ds-promise" },
+            h("img", { className: "shape shape--mark ds-promise__shape", src: "/assets/art/shapes/mark.svg", alt: "" }),
+            html(inlineMd(data.title), "p", { className: "ds-eyebrow" }),
+            h("div", { className: "ds-promise__quote page-content" }, pair.text.map(Block)),
+            // the same two lines as site.labels.cardPlace / cardLine
+            h("div", { className: "ds-promise__foot" },
+              h("p", null, h("strong", null, "Abbasiya, Kuwait"), h("span", null, "CBSE and Cambridge IGCSE, from Pre-KG")),
+              h("span", { className: "ds-promise__mark", "aria-hidden": "true" }, "AIIS"))),
+          pair.photo ? h("div", { className: "ds-frame ds-frame--campus" },
+            h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(pair.photo.src), alt: pair.photo.description || "", onLoad: measure })),
+            h("span", { className: "plus", "aria-hidden": "true" }, h("span"))) : null) : null,
+        below.length ? Wide(below) : null));
+  }
+
+  function StandardSection(sec, n) {
+    var alt = (n + 1) % 2 === 1, flip = (n + 1) % 2 === 0;
+    return h("section", { className: "page-section" + (alt ? " page-section--alt" : "") + (flip ? " page-section--flip" : ""), key: n },
+      h("div", { className: "page__wrap" },
+        h("div", { className: "page-section__grid" + (sec.media ? " page-section__grid--media" : "") },
+          h("div", { className: "page-section__copy" },
+            html(accentHeading(sec.heading), "h2", { className: "page-section__heading" }),
+            sec.lead.length ? h("div", { className: "page-content" }, sec.lead.map(Block)) : null),
+          sec.media ? h("div", { className: "page-section__media" }, PhotoCard(sec.media)) : null),
+        sec.wide.length ? Wide(sec.wide) : null));
+  }
+
+  // `sectionStyle: bands`: same markup as the `bandSection` macro, same word as the `bandWord` filter.
+  function bandWord(heading) {
+    var word = String(heading || "").replace(/==/g, "").replace(/\s+(education\s+)?approach$/i, "").replace(/\s+and\s+/gi, " & ").trim();
+    return word.length <= 24 ? word : word.split(" ").filter(function (w) { return w.length >= 5; })[0] || "";
+  }
+  function BandSection(sec, n, navy) {
+    var word = bandWord(sec.heading);
+    var blocks = sec.lead.concat(sec.wide, sec.media ? [sec.media] : []);
+    return h("section", { className: "page-band" + (navy ? " page-band--navy" : ""), key: n },
+      word ? html(inlineMd(word), "p", { className: "page-band__word", "aria-hidden": "true" }) : null,
+      h("div", { className: "page__wrap" },
+        html(accentHeading(sec.heading), "h2", { className: "page-section__heading" }),
+        h("div", { className: "page-content" }, blocks.map(Block))));
+  }
+
   // Message pages (pageVariant: message): same split as the `messageSplit` filter in eleventy.config.js and the markup of
   // src/_layouts/page-message.njk: the portrait beside the letter (opening, body, closing line, sign-off).
   function messageSplit(rawBlocks) {
@@ -280,15 +372,16 @@
   // The `pageArt` rule in eleventy.config.js: an editor's Banner photo takes the title band; otherwise the page's first photo does
   // when it is wide enough. The editor only learns a photo's size once it has loaded, hence the state.
   var PagePreview = createClass({
-    getInitialState: function () { return { wide: "" }; },
-    render: function () { return renderPage(this.props, this.state.wide, this.measure); },
+    getInitialState: function () { return { wide: "", poster: "" }; },
+    render: function () { return renderPage(this.props, this.state.wide, this.measure, this.state.poster); },
     measure: function (e) {
       var img = e.target;
       if (img.naturalWidth >= 1200 && img.naturalWidth / img.naturalHeight >= 3) this.setState({ wide: img.getAttribute("src") });
+      else if (img.naturalWidth / img.naturalHeight >= 1.9) this.setState({ poster: img.getAttribute("src") });
     },
   });
 
-  function renderPage(props, wideSrc, measure) {
+  function renderPage(props, wideSrc, measure, posterSrc) {
     var data = props.entry.get("data").toJS();
     var sectioned = pageSections(data.blocks);
     var first = sectioned.hero && { src: assetUrl(sectioned.hero.src), alt: sectioned.hero.description };
@@ -311,12 +404,19 @@
     var introRest = (firstConsumed ? intro.blocks.slice(1) : intro.blocks).filter(function (b) { return !isPair(b); });
     var hasBody = openingHtml.trim() || introRest.length || intro.media;
 
-    return h("div", { className: "page" + (data.pageVariant ? " page--" + data.pageVariant : "") + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
+    var isStandard = !data.pageVariant && !(data.blocks || []).some(isPair);
+    var std = isStandard ? standardSections(data.blocks, banner, posterSrc) : null;
+    // until the first photo has loaded its width is unknown, so it is measured off screen (it may belong behind the title)
+    var probe = isStandard && first && !chosen && !banner
+      ? h("img", { src: first.src, alt: "", onLoad: measure, style: { display: "none" } }) : null;
+
+    return h("div", { className: "page" + (data.pageVariant ? " page--" + data.pageVariant : "") + (isStandard ? " page--standard" : "") + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
       h("div", { className: "page-masthead", style: banner ? { "--banner": "url('" + banner + "')", "--hdr": "0px" } : {} },
         data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
         html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),
         h("span", { className: "page-masthead__notch", "aria-hidden": "true" })),
-      data.pageVariant === "message" ? MessageIntro(data) : h("section", { className: "page-intro" },
+      probe,
+      isStandard ? StandardIntro(data, std, measure) : data.pageVariant === "message" ? MessageIntro(data) : h("section", { className: "page-intro" },
         h("div", { className: "page__wrap" },
           data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
           leadHtml ? html(leadHtml, "div", { className: "page-lead" + (leadHtml.replace(/<[^>]+>/g, "").length > 240 ? " page-lead--long" : "") }) : null,
@@ -327,12 +427,17 @@
                 introRest.map(Block))),
             intro.media ? h("div", { className: "page-section__media" }, PhotoCard(intro.media)) : null) : null,
           pairs.map(Block))),
-      heroPhoto ? h("div", { className: "page-photo" },
+      heroPhoto && !isStandard ? h("div", { className: "page-photo" },
         h("div", { className: "page__wrap" },
           h("div", { className: "ds-frame page-photo__frame" },
             h("figure", { className: "tp ds-frame__photo" }, h("img", { src: heroPhoto.src, alt: heroPhoto.alt || "", onLoad: measure })),
             h("span", { className: "plus", "aria-hidden": "true" }, h("span"))))) : null,
-      h("div", { className: "page-sections" }, sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })));
+      h("div", { className: "page-sections" }, isStandard ? std.sections.map(function (sec, n) {
+        if (data.sectionStyle === "bands") return BandSection(sec, n, (n + 1) % 2 === 0);
+        if (data.sectionStyle === "last-band" && n === std.sections.length - 1) return BandSection(sec, n, true);
+        return StandardSection(sec, n);
+      })
+        : sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })));
   }
 
   // ---- outline preview for the structured files ----------------------------

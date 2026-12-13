@@ -110,7 +110,7 @@
   ],
   "logo": { "label": "Aspire Indian International School home", "path": "/" },
   "origin": "https://www.aiiskwt.com",
-  "labels": { "home": "Home", "inSection": "In this section", "moreOnCampus": "More on campus",
+  "labels": { "cardPlace": "Abbasiya, Kuwait", "cardLine": "CBSE and Cambridge IGCSE, from Pre-KG", "home": "Home", "inSection": "In this section", "moreOnCampus": "More on campus",
     "formNotice": "This form is not connected yet", "previous": "Previous", "next": "Next", "close": "Close" },
   "pending": ["/web/category/*", "/web/single-galleries/*"]
 }

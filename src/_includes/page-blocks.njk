@@ -27,10 +27,10 @@
 {% endif %}            <span class="plus" aria-hidden="true"><span></span></span>
           </div>
 {% endif %}        </div>{% endmacro %}
-{% macro renderBlock(block, figureClass="") %}{% if block.type == "richtext" %}{% if block.raw %}{{ tables(block.body) }}{% else %}{{ tables(block.body | markdown) }}{% endif %}
+{% macro renderBlock(block, figureClass="") %}{% if block.type == "richtext" %}{% if block.raw %}{{ tables(block.body) | iconLists | safe }}{% else %}{{ tables(block.body | markdown) | iconLists | safe }}{% endif %}
 {% elif block.type == "image" %}{% if block.src %}<figure class="tp{% if figureClass %} {{ figureClass }}{% endif %}"><img src="{{ block.src }}" alt="{{ block.description | escapeHtml | safe }}" loading="lazy"></figure>{% else %}<figure class="tp" data-temp-photo><span class="sr">{{ block.description | safe }}</span></figure>{% endif %}
 {% elif block.type == "features" %}<ul class="page-features">{% for item in block.items %}<li class="page-features__item"><h3>{{ item.heading | markdownInline | safe }}</h3><p>{{ item.text | markdownInline | safe }}</p></li>{% endfor %}</ul>
-{% elif block.type == "points" %}<ul class="page-points">{% for item in block.items %}<li class="page-points__item">{{ item | markdownInline | safe }}</li>{% endfor %}</ul>
+{% elif block.type == "points" %}{% set points %}<ul class="page-points">{% for item in block.items %}<li class="page-points__item">{{ item | markdownInline | safe }}</li>{% endfor %}</ul>{% endset %}{{ points | iconLists | safe }}
 {% elif block.type == "steps" %}{% set stepsId = "steps-" + ((block.items[0].title if block.items.length else "") | slugify) %}<div class="page-steps" data-steps>{% for item in block.items %}
   <div class="page-steps__item"><h3 class="page-steps__header"><button class="page-steps__trigger" type="button" aria-expanded="false" aria-controls="{{ stepsId }}-{{ loop.index }}"><span class="page-steps__label">{{ item.title | markdownInline | safe }}</span><span class="page-steps__icon" aria-hidden="true"></span></button></h3>
     <div class="page-steps__panel" id="{{ stepsId }}-{{ loop.index }}" role="region"><div class="page-steps__body"><div class="page-content page-steps__inner">{{ item.body | markdown | safe }}</div></div></div></div>{% endfor %}</div>
@@ -54,6 +54,56 @@
 {% endfor %}          </div>
         </div>
 {% if sec.media %}        <div class="page-section__media" data-reveal data-reveal-delay="400">{{ photoCard(sec.media) }}</div>
+{% endif %}      </div>
+    </section>
+{% endmacro %}
+{#- A section as a full-width colour band (`sectionStyle: bands`): a faint giant word behind, the heading, then the copy centred. -#}
+{% macro bandSection(sec, navy) %}
+    <section class="page-band{% if navy %} page-band--navy{% endif %}" aria-label="{{ sec.heading | replace('==', '') | escapeHtml | safe }}">
+{% set word = sec.heading | bandWord %}{% if word %}      <p class="page-band__word" aria-hidden="true">{{ word }}</p>
+{% endif %}      <div class="page__wrap" data-reveal>
+        <h2 class="page-section__heading">{{ sec.heading | accentHeading | safe }}</h2>
+        <div class="page-content">
+{% for b in sec.lead %}          {{ renderBlock(b) }}
+{% endfor %}{% for b in sec.wide %}          {{ renderBlock(b) }}
+{% endfor %}{% if sec.media %}          {{ renderBlock(sec.media) }}
+{% endif %}        </div>
+      </div>
+    </section>
+{% endmacro %}
+{#- The standard opening: the intro text in a card beside its photo. `foot` is site.labels (the same two lines on every page). -#}
+{% macro pairCards(pair, title, foot) %}<div class="ds-intro__grid page-pair">
+          <div class="ds-promise" data-reveal>
+            <img class="shape shape--mark ds-promise__shape" src="/assets/art/shapes/mark.svg" alt="" loading="lazy">
+            <p class="ds-eyebrow">{{ title | markdownInline | safe }}</p>
+            <div class="ds-promise__quote page-content">{% for b in pair.text %}{{ renderBlock(b) }}{% endfor %}</div>
+            <div class="ds-promise__foot">
+              <p><strong>{{ foot.cardPlace | markdownInline | safe }}</strong><span>{{ foot.cardLine | markdownInline | safe }}</span></p>
+              <span class="ds-promise__mark" aria-hidden="true">AIIS</span>
+            </div>
+          </div>
+{% if pair.photo %}          <div class="ds-frame ds-frame--campus" data-reveal data-reveal-delay="250">
+            <img class="shape shape--dots ds-frame__dots" src="/assets/art/shapes/dots.svg" alt="" loading="lazy">
+            <figure class="tp ds-frame__photo"><img src="{{ pair.photo.src }}" alt="{{ pair.photo.description | escapeHtml | safe }}"></figure>
+            <span class="plus" aria-hidden="true"><span></span></span>
+          </div>
+{% endif %}        </div>{% endmacro %}
+{#- A standard section: heading and opening text beside the photo (sides alternate), then anything wide across the page. -#}
+{% macro standardSection(sec, flip, tone) %}
+    <section class="page-section{% if tone == 'alt' %} page-section--alt{% endif %}{% if flip %} page-section--flip{% endif %}" aria-label="{{ sec.heading | replace('==', '') | escapeHtml | safe }}">
+      <div class="page__wrap">
+        <div class="page-section__grid{% if sec.media %} page-section__grid--media{% endif %}">
+          <div class="page-section__copy" data-reveal data-reveal-delay="50">
+            <h2 class="page-section__heading">{{ sec.heading | accentHeading | safe }}</h2>
+{% if sec.lead.length %}            <div class="page-content">
+{% for b in sec.lead %}              {{ renderBlock(b) }}
+{% endfor %}            </div>
+{% endif %}          </div>
+{% if sec.media %}          <div class="page-section__media" data-reveal data-reveal-delay="400">{{ photoCard(sec.media) }}</div>
+{% endif %}        </div>
+{% if sec.wide.length %}        <div class="page-section__wide" data-reveal><div class="page-content">
+{% for b in sec.wide %}          {{ renderBlock(b) }}
+{% endfor %}        </div></div>
 {% endif %}      </div>
     </section>
 {% endmacro %}

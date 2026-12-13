@@ -1,5 +1,6 @@
 ---
 title: "School Timings"
+lead: "A school week from Sunday to Thursday"
 heroImage:
   src: /assets/photos/pages/classrooms.jpg
   alt: "A classroom"
