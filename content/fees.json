@@ -1,0 +1,37 @@
+{
+  "instalmentDates": ["1 April", "1 September", "1 December"],
+  "finderHeading": "Work out your child’s fees",
+  "tuitionHeading": "Tuition fees",
+  "tuitionText": "Fees are payable in three instalments across the academic year: 1 April, 1 September and 1 December.",
+  "busHeading": "School bus fees",
+  "busText": "One fee for the year, set by the area you live in.",
+  "notesHeading": "Good to know",
+  "classes": [
+    { "name": "LKG", "first": 195, "second": 190, "third": 190 },
+    { "name": "UKG", "first": 195, "second": 190, "third": 190 },
+    { "name": "Grade 1–4", "first": 240, "second": 230, "third": 230 },
+    { "name": "Grade 5–8", "first": 280, "second": 260, "third": 260 },
+    { "name": "Grade 9–12", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." }
+  ],
+  "transport": [
+    { "fee": 120, "areas": ["Abbasiya", "Jleeb", "Ishbiliya"] },
+    { "fee": 170, "areas": ["Farwaniya", "Khaitan", "Omariya", "Jaber Al Ahmad"] },
+    { "fee": 200, "areas": ["Salmiya", "Sabah Al Salem", "Abdullah Mubarak"] },
+    { "fee": 230, "areas": ["Hawally", "Jabriya", "Fintas", "Mangaf", "Fahaheel"] }
+  ],
+  "transportRules": [
+    { "title": "Paid in advance", "text": "Transport fees are paid in advance for the term and are non-refundable." },
+    { "title": "Full term applies", "text": "Using the bus even once in a term means the full term’s transport fee is due — no partial discount applies." },
+    { "title": "Stopping the bus", "text": "Dropping transport requires a month’s written notice to the Registration Office; verbal or messaging notice to drivers or staff is not accepted." }
+  ],
+  "notes": [
+    { "title": "Grade 9–12 discount", "text": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." },
+    { "title": "Registration fee", "text": "If admission is cancelled before the student has attended a single day of term, the school retains the KD 50 registration fee." },
+    { "title": "Payment deadlines", "text": "School fees are non-refundable once paid. Missing the payment deadline results in temporary removal from school rolls; re-admission is possible once dues and a re-admission fee are paid." }
+  ],
+  "help": {
+    "heading": "Questions about ==fees==?",
+    "text": "The admissions office can help you with fees, payment dates and bus areas.",
+    "phone": "+965 5519 5455"
+  }
+}

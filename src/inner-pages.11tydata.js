@@ -8,13 +8,17 @@ const FIELDS = [
   "headNoindexComment", "headIntroComment", "headSafetyNetsComment", "headTestHarnessComment",
 ];
 
+const STYLES = ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "design", "footer"];
+// page styles with a layout of their own; every other page uses page.njk
+const LAYOUTS = { message: "page-message.njk", fees: "page-fees.njk" };
+
 export default {
-  styles: ["tokens", "base", "header", "intro", "hero", "shapes", "page", "divisions", "closing", "design", "footer"],
   pagination: { data: "innerPages", size: 1, alias: "pg" },
   permalink: (data) => `/${data.pg.slug}/index.html`,
   eleventyComputed: {
     ...Object.fromEntries(FIELDS.map((field) => [field, (data) => data.pg[field]])),
-    // pageVariant "message" (chairman / principal / vice principal) uses src/_layouts/page-message.njk, which extends page.njk
-    layout: (data) => (data.pg.pageVariant === "message" ? "page-message.njk" : "page.njk"),
+    // pageVariant "message" (chairman / principal / vice principal) and "fees" extend page.njk
+    layout: (data) => LAYOUTS[data.pg.pageVariant] || "page.njk",
+    styles: (data) => (data.pg.pageVariant === "fees" ? [...STYLES, "fees"] : STYLES),
   },
 };

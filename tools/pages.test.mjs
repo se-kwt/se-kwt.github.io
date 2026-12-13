@@ -351,3 +351,36 @@ test("the IGCSE academic program is three subject groups, each subject its own t
   assert.deepEqual([...page.matchAll(/<h3 class="page-groups__name">.*?<\/svg>([^<]+)<\/h3>/g)].map((m) => m[1]), ["Core", "Electives", "Also"]);
   assert.deepEqual([...page.matchAll(/<ul class="page-groups__tags">(.*?)<\/ul>/g)].map((m) => m[1].match(/<li>/g).length), [6, 6, 1]);
 });
+
+// Fees & Schedules has its own layout (page-fees.njk); the figures come from content/fees.json.
+test("the fees page shows a fee finder and tables with the totals added up", () => {
+  const page = main("fees-schedules");
+  assert.match(page, /class="page page--fees page--banner"/);
+  assert.match(page, /data-fee-finder hidden/); // shown by fees.js; without scripts the tables are the whole answer
+  assert.equal([...page.matchAll(/type="radio" name="fee-class"/g)].length, 5);
+  assert.deepEqual([...page.matchAll(/<td data-label="Total per year"[^>]*>KD (\d+)<\/td>/g)].map((m) => Number(m[1])), [575, 575, 700, 800, 990]);
+  assert.doesNotMatch(page, /style="text-align/);
+});
+
+test("the fees page lists every bus area once, in the finder and in the area cards", () => {
+  const page = main("fees-schedules");
+  const fees = JSON.parse(fs.readFileSync("content/fees.json", "utf8"));
+  const areas = fees.transport.flatMap((group) => group.areas);
+  const options = [...page.split('id="fee-area"')[1].split("</select>")[0].matchAll(/<option value="(\d+)"[^>]*>([^<]+)<\/option>/g)];
+  assert.equal(options.length, areas.length + 1);
+  assert.equal(options[0][1], "0");
+  assert.equal([...page.matchAll(/class="fees-bus__card"/g)].length, fees.transport.length);
+  for (const area of areas) assert.match(page, new RegExp(`<li>${area}</li>`), area);
+});
+
+test("the fee finder starts on the first class with its own figures filled in", () => {
+  const result = main("fees-schedules").split('class="fee-result"')[1].split("</div><!-- /fee-result -->")[0];
+  assert.match(result, /data-fee="total">KD 575</);
+  assert.deepEqual([...result.matchAll(/data-fee="instalment">KD (\d+)</g)].map((m) => m[1]), ["195", "190", "190"]);
+});
+
+test("the editor can change every figure on the fees page", () => {
+  const config = fs.readFileSync("src/admin/config.yml", "utf8");
+  assert.match(config, /file: content\/fees\.json/);
+  assert.match(config, /value: fees/);
+});

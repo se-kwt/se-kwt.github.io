@@ -440,6 +440,7 @@
         h("div", { className: "page__wrap" },
           data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
           leadHtml ? html(leadHtml, "div", { className: "page-lead" + (leadHtml.replace(/<[^>]+>/g, "").length > 240 ? " page-lead--long" : "") }) : null,
+          data.pageVariant === "fees" ? h("p", { className: "page-lead" }, "The fee finder, tables and notes on this page are filled from Admissions · Fee figures.") : null,
           hasBody ? h("div", { className: "page-section__grid page-intro__body" + (intro.media ? " page-section__grid--media" : "") },
             h("div", { className: "page-section__copy" },
               h("div", { className: "page-content" },
@@ -555,7 +556,7 @@
   INNER_PAGES.forEach(function (file) {
     CMS.registerPreviewTemplate(file, PagePreview);
   });
-  ["homepage", "our-story", "site"].forEach(function (file) {
+  ["homepage", "our-story", "site", "fee-figures"].forEach(function (file) {
     CMS.registerPreviewTemplate(file, Outline);
   });
 })();

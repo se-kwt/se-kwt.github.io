@@ -265,7 +265,7 @@ collections:
             name: pageVariant
             widget: select
             required: false
-            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }]
+            options: [{ label: "Message page: portrait beside the opening paragraph, crest divider, signed ending", value: message }, { label: "Vision and Mission: statement, photos beside the text, numbered points", value: vision }, { label: "Our Campus: photos with a dot grid beside the text", value: campus }, { label: "Fees: fee finder and tables, filled from Admissions · Fee figures", value: fees }]
             hint: "Leave empty for a standard page. Choose Message page for a letter from the Chairman, Principal or Vice Principal."
           - label: "Section style"
             name: sectionStyle
@@ -488,6 +488,56 @@ collections:
         label: "Admissions · Fees & Schedules"
         file: content/pages/fees-schedules.md
         fields: *pageFields
+      - name: fee-figures
+        label: "Admissions · Fee figures"
+        file: content/fees.json
+        fields:
+          - label: "Instalment dates"
+            name: instalmentDates
+            widget: list
+            field: { label: Date, name: date, widget: string }
+            hint: "Three dates, first to third, e.g. 1 April."
+          - { label: "Fee finder heading", name: finderHeading, widget: string }
+          - { label: "Tuition heading", name: tuitionHeading, widget: string }
+          - { label: "Tuition intro", name: tuitionText, widget: text }
+          - label: "Tuition by class (KD)"
+            name: classes
+            widget: list
+            summary: "{{fields.name}}: {{fields.first}} + {{fields.second}} + {{fields.third}}"
+            hint: "The yearly total is added up for you."
+            fields:
+              - { label: Class, name: name, widget: string }
+              - { label: "1st instalment", name: first, widget: number, value_type: int, min: 0 }
+              - { label: "2nd instalment", name: second, widget: number, value_type: int, min: 0 }
+              - { label: "3rd instalment", name: third, widget: number, value_type: int, min: 0 }
+              - { label: "Note shown with this class", name: note, widget: text, required: false }
+          - { label: "Bus heading", name: busHeading, widget: string }
+          - { label: "Bus intro", name: busText, widget: text }
+          - label: "Bus fees by area (KD per year)"
+            name: transport
+            widget: list
+            summary: "KD {{fields.fee}}"
+            fields:
+              - { label: "Fee for the year", name: fee, widget: number, value_type: int, min: 0 }
+              - { label: Areas, name: areas, widget: list, field: { label: Area, name: area, widget: string } }
+          - label: "Bus rules"
+            name: transportRules
+            widget: list
+            summary: "{{fields.title}}"
+            fields: [{ label: Title, name: title, widget: string }, { label: Text, name: text, widget: text }]
+          - { label: "Notes heading", name: notesHeading, widget: string }
+          - label: Notes
+            name: notes
+            widget: list
+            summary: "{{fields.title}}"
+            fields: [{ label: Title, name: title, widget: string }, { label: Text, name: text, widget: text }]
+          - label: "Help box"
+            name: help
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string, hint: "Put ==double equals== around the words to highlight." }
+              - { label: Text, name: text, widget: text }
+              - { label: Phone, name: phone, widget: string }
       - name: admission-process
         label: "Admissions · Admission Process"
         file: content/pages/admission-process.md

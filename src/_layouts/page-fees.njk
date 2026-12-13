@@ -1,0 +1,133 @@
+{#- Fees & Schedules (front matter `pageVariant: fees`): breadcrumbs and heading, the fee finder, then tuition, school bus,
+    notes and a help box. Every figure and heading below the page heading comes from content/fees.json through src/_data/fees.js;
+    the finder's sums are in src/js/fee-math.js and its behaviour in src/js/fees.js. Without scripts the finder stays hidden and
+    the tables carry everything. The page's own `blocks`, if an editor adds any, follow the notes. -#}
+{% extends "./page.njk" %}
+{% from "page-blocks.njk" import renderBlock, pill %}
+{% block intro %}
+    <!-- 2. breadcrumbs, heading, jump links and the fee finder -->
+    <section class="page-intro fees-intro" aria-label="Introduction">
+      <div class="page__wrap">
+        <nav class="page-crumbs" aria-label="{{ site.labels.breadcrumb or 'Breadcrumb' }}">
+          <ol>
+            <li><a href="/">{{ site.labels.home }}</a></li>
+{% if nav %}            <li><a href="{{ nav.path }}">{{ nav.title | markdownInline | safe }}</a></li>
+{% endif %}            <li aria-current="page"><span>{{ (crumbLabel or pageTitle) | markdownInline | safe }}</span></li>
+          </ol>
+        </nav>
+{% if lead %}        <h2 class="page-intro__heading">{{ lead | accentHeading | safe }}</h2>
+{% endif %}        <ul class="fees-jump">
+          <li><a href="#tuition">{{ fees.tuitionHeading }}</a></li>
+          <li><a href="#school-bus">{{ fees.busHeading }}</a></li>
+          <li><a href="#good-to-know">{{ fees.notesHeading }}</a></li>
+        </ul>
+
+        <div class="fee-finder" data-fee-finder hidden>
+          <form class="fee-form">
+            <h3 class="fee-form__title">{{ fees.finderHeading }}</h3>
+            <fieldset class="fee-form__group">
+              <legend class="fee-form__label"><span class="fee-step" aria-hidden="true">1</span>Your child’s class</legend>
+              <div class="fee-chips">
+{% for c in fees.classes %}                <label class="fee-chip"><input type="radio" name="fee-class" value="{{ loop.index0 }}" data-name="{{ c.name }}" data-first="{{ c.first }}" data-second="{{ c.second }}" data-third="{{ c.third }}" data-note="{{ c.note }}"{% if loop.first %} checked{% endif %}><span>{{ c.name }}</span></label>
+{% endfor %}              </div>
+            </fieldset>
+            <div class="fee-form__group">
+              <label class="fee-form__label" for="fee-area"><span class="fee-step" aria-hidden="true">2</span>School bus from your area</label>
+              <select id="fee-area" class="fee-select">
+                <option value="0">No school bus</option>
+{% for a in fees.areas %}                <option value="{{ a.fee }}" data-group="{{ a.group }}">{{ a.area }}</option>
+{% endfor %}              </select>
+            </div>
+          </form>
+{% set first = fees.classes[0] %}          <div class="fee-result">
+            <p class="fee-result__for"><span data-fee="class">{{ first.name }}</span> · <span data-fee="area">No school bus</span></p>
+            <p class="fee-result__label">Total for the year</p>
+            <p class="fee-result__total" data-fee="total">KD {{ first.total }}</p>
+            <dl class="fee-result__split">
+              <div><dt>Tuition</dt><dd data-fee="tuition">KD {{ first.tuition }}</dd></div>
+              <div><dt>School bus</dt><dd data-fee="bus">KD 0</dd></div>
+            </dl>
+            <p class="fee-result__sub">Tuition in three instalments</p>
+            <ol class="fee-pay">
+{% for amount in first.instalments %}              <li><span class="fee-pay__date">{{ fees.instalmentDates[loop.index0] }}</span><strong data-fee="instalment">KD {{ amount }}</strong></li>
+{% endfor %}            </ol>
+            <p class="fee-result__note" data-fee="bus-note" hidden>The bus fee is separate from these instalments and is paid in advance for the term.</p>
+            <p class="fee-result__note" data-fee="class-note"{% if not first.note %} hidden{% endif %}>{{ first.note }}</p>
+            <p class="sr" aria-live="polite" data-fee="announce"></p>
+          </div><!-- /fee-result -->
+        </div>
+      </div>
+    </section>
+{% endblock %}
+{% block photo %}{% endblock %}
+{% block sections %}
+    <!-- 3. the full tables and notes -->
+    <div class="page-sections">
+      <section class="fees-section fees-section--alt" id="tuition" aria-labelledby="tuition-title">
+        <div class="page__wrap">
+          <h2 class="page-section__heading" id="tuition-title">{{ fees.tuitionHeading | accentHeading | safe }}</h2>
+          <p class="fees-section__text">{{ fees.tuitionText }}</p>
+          <table class="fees-table" role="table">
+            <caption class="sr">Tuition fees by class, in Kuwaiti dinars</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Class</th>
+{% for date in fees.instalmentDates %}                <th role="columnheader" scope="col">{{ date }}</th>
+{% endfor %}                <th role="columnheader" scope="col">Total per year</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+{% for c in fees.classes %}              <tr role="row" data-class="{{ loop.index0 }}">
+                <th role="rowheader" scope="row">{{ c.name }}</th>
+{% for amount in c.instalments %}                <td data-label="{{ fees.instalmentDates[loop.index0] }}" role="cell">{{ amount }}</td>
+{% endfor %}                <td data-label="Total per year" role="cell" class="fees-table__total">KD {{ c.total }}</td>
+              </tr>
+{% endfor %}            </tbody>
+          </table>
+          <p class="fees-section__unit">All amounts are in Kuwaiti dinars (KD).</p>
+        </div>
+      </section>
+
+      <section class="fees-section" id="school-bus" aria-labelledby="school-bus-title">
+        <div class="page__wrap">
+          <h2 class="page-section__heading" id="school-bus-title">{{ fees.busHeading | accentHeading | safe }}</h2>
+          <p class="fees-section__text">{{ fees.busText }}</p>
+          <ul class="fees-bus">
+{% for g in fees.transport %}            <li class="fees-bus__card" data-group="{{ loop.index0 }}">
+              <p class="fees-bus__fee"><span>KD</span> {{ g.fee }}</p>
+              <p class="fees-bus__per">per year</p>
+              <ul class="fees-bus__areas">{% for area in g.areas %}<li>{{ area }}</li>{% endfor %}</ul>
+            </li>
+{% endfor %}          </ul>
+          <ul class="fees-rules">
+{% for rule in fees.transportRules %}            <li><h3>{{ rule.title }}</h3><p>{{ rule.text }}</p></li>
+{% endfor %}          </ul>
+        </div>
+      </section>
+
+      <section class="fees-section fees-section--alt" id="good-to-know" aria-labelledby="good-to-know-title">
+        <div class="page__wrap">
+          <h2 class="page-section__heading" id="good-to-know-title">{{ fees.notesHeading | accentHeading | safe }}</h2>
+          <ul class="fees-notes">
+{% for note in fees.notes %}            <li><h3>{{ note.title }}</h3><p>{{ note.text }}</p></li>
+{% endfor %}          </ul>
+{% if blocks.length %}          <div class="page-content">{% for b in blocks %}{{ renderBlock(b) }}{% endfor %}</div>
+{% endif %}        </div>
+      </section>
+
+      <section class="fees-help" aria-labelledby="fees-help-title">
+        <div class="page__wrap">
+          <div class="fees-help__card">
+            <div>
+              <h2 id="fees-help-title">{{ fees.help.heading | accentHeading | safe }}</h2>
+              <p>{{ fees.help.text }}</p>
+            </div>
+            <div class="fees-help__actions">
+              <a class="fees-help__phone" href="tel:{{ fees.help.phone | replace(' ', '') }}">Call {{ fees.help.phone }}</a>
+              {{ pill("Send an enquiry", "/inquire/") }}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+{% endblock %}

@@ -15,6 +15,7 @@ import * as carousel from './carousel.js';
 import * as values from './values.js';
 import * as valuePanels from './value-panels.js';
 import * as page from './page.js';
+import * as fees from './fees.js';
 // Register a feature module: add one import above and one entry below.
 // Each module exports { name, section (data-section value or null), init() (sync or async) }.
 
@@ -37,4 +38,5 @@ runModules([
   values,
   valuePanels,
   page,
+  fees,
 ]);
