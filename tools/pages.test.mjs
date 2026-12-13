@@ -496,10 +496,10 @@ test("Admissions Events: a photo card per school stage, other ways to meet, then
 test("Admission Enquiry opens with a three-step form where the photo was", () => {
   const page = main("inquire");
   const opening = page.match(/<section class="page-intro[\s\S]*?<\/section>/)[0];
-  assert.match(opening, /class="ds-intro__grid page-pair"[\s\S]*?<form class="adm-form" id="enquiry-form" data-enquiry data-to="info@aiiskwt\.com"/);
+  assert.match(opening, /class="ds-intro__grid page-pair"[\s\S]*?<form class="adm-form" id="enquiry-form" data-enquiry data-to="amalbiju@stellareducation\.com"/);
   assert.doesNotMatch(opening, /open-ground\.jpg|ds-frame/);
   // without scripts the whole form shows and hands itself to the visitor's mail app
-  assert.match(opening, /action="mailto:info@aiiskwt\.com" method="post" enctype="text\/plain"/);
+  assert.match(opening, /action="mailto:amalbiju@stellareducation\.com" method="post" enctype="text\/plain"/);
   assert.equal(count(opening, /<fieldset data-step/g), 3);
   for (const name of ["child", "dob", "current", "grade", "curriculum", "parent", "phone", "email", "message"]) assert.match(opening, new RegExp(`name="${name}"`), name);
   assert.equal(count(opening, /type="radio" name="curriculum"/g), 3);

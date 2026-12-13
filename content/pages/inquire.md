@@ -10,7 +10,7 @@ blocks:
   - type: richtext
     body: "Choosing a school is a big decision, and we are glad you are considering AIIS. Whether your child is about to begin Kindergarten or is moving from another school in Kuwait or abroad, a short enquiry is the easiest way to begin. There is no commitment, and we are happy to answer questions at any stage."
   - type: enquiry
-    email: "info@aiiskwt.com"
+    email: "amalbiju@stellareducation.com"
   - type: richtext
     body: "## What happens after you enquire"
   - type: richtext
