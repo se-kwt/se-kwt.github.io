@@ -30,11 +30,12 @@ blocks:
   - type: richtext
     body: "The school week runs Sunday to Thursday, and the Administration Office is open 7:00 am &ndash; 2:00 pm. Please check with us first, as hours can change through the year."
   - type: points
+    style: band
     items:
-      - "**Address** &mdash; Street 100, Block 1, Abbasiya School Complex, Kuwait"
-      - "**Phone** &mdash; [+965 5519 5455](tel:+96555195455)"
-      - "**Email** &mdash; [AIIS to confirm: school office email]"
-      - "**Office hours** &mdash; Sunday to Thursday, 7:00 am &ndash; 2:00 pm"
+      - "**Address** Street 100, Block 1, Abbasiya School Complex, Kuwait"
+      - "**Phone** [+965 5519 5455](tel:+96555195455)"
+      - "**Email** [AIIS to confirm: school office email]"
+      - "**Office hours** Sunday to Thursday, 7:00 am &ndash; 2:00 pm"
   - type: richtext
     body: "## Find us on campus"
   - type: image

@@ -415,7 +415,7 @@ export function registerSiteFilters(eleventyConfig, { markdownIt, readPhotoSize 
   // The giant word behind a colour band: the section heading without its "education approach" ending; a long one gives one word.
   eleventyConfig.addFilter("bandWord", (heading) => {
     const word = String(heading || "").replace(/==/g, "").replace(/\s+(education\s+)?approach$/i, "").replace(/\s+and\s+/gi, " & ").trim();
-    return word.length <= 24 ? word : word.split(" ").find((w) => w.length >= 5) || "";
+    return word.length <= 20 ? word : word.split(" ").find((w) => w.length >= 5) || "";
   });
   eleventyConfig.addFilter("standardSections", (blocks, bannerSrc) => {
     const all = (blocks || []).filter((b) => b.type !== "image" || (b.src && b.src !== bannerSrc));

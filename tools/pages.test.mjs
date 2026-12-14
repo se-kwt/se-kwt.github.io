@@ -259,7 +259,7 @@ test("the Outcomes career guidance list is a navy colour band", () => {
 });
 
 // how many colour bands each page that asks for them should show
-const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1, "student-leadership-program": 1, outcomes: 1 };
+const BANDS = { "curriculum-choices": 2, "kindergarten-school": 1, "student-leadership-program": 1, outcomes: 1, contact: 1 };
 
 test("pages that do not ask for colour bands get none", () => {
   for (const slug of standardSlugs().filter((s) => !BANDS[s])) assert.equal(bandsOf(slug).length, 0, slug);

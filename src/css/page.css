@@ -669,6 +669,10 @@ main:has(> .page) { padding-top: 0; }
 .page-band .page-content .page-icons .page-icons__icon { width: 40px; height: 40px; }
 .page-band .page-content .page-icons .page-icons__label { max-width: 220px; margin: 0; text-transform: none; font: 700 15px / 1.45 var(--f-sans); color: var(--c-navy); }
 .page-band--navy .page-content .page-icons .page-icons__label { color: var(--c-white); }
+/* a "**Term** detail" point: the term is the title, the detail sits under it */
+.page-band .page-content .page-icons .page-icons__label strong { display: block; color: inherit; }
+.page-band .page-content .page-icons .page-icons__label:has(> strong) { font-weight: 400; }
+.page-band .page-content .page-icons .page-icons__label > strong { font-weight: 700; }
 .page-band--navy .page-content a { color: var(--c-white); }
 
 /* ------------------------------------------------------------------------------------------------------------------
