@@ -13,7 +13,7 @@ edge function). GitHub users' tokens pass straight through. A password user hold
 only a signed session; the proxy checks it and uses a shared GitHub key that
 never reaches the browser. Password users can publish changes to `content/` and
 pictures, videos
-and PDFs in the upload folders (`src/assets/photos/`, `video/` and `docs/`).
+and PDFs (not SVG files, which can carry code) in the upload folders (`src/assets/photos/`, `video/` and `docs/`).
 
 Run the tests with `npm run test:cms`.
 
@@ -71,6 +71,12 @@ and change `CMS_SESSION_SECRET` (this signs every password user out).
 
 ## Security notes
 
+- Page text comes from editors, so it must never run as script (the sign-in is
+  stored on the website's own address). Each build gives its own scripts a new
+  random key and tells the browser to run nothing else; the editor's preview runs
+  no scripts at all. A new `<script>` needs `nonce="{{ cspNonce }}"`, and inline
+  `onclick`-style attributes do not work. `npm run dev` leaves this off;
+  `tools/security.test.mjs` checks the real build.
 - Passwords are stored only as salted scrypt hashes; usernames are 2 to 32
   characters and passwords at least 12.
 - Sign-in attempts are limited to 10 a minute per address.

@@ -18,10 +18,13 @@ const NO_SCRIPT = {
   },
 };
 
+// A page file with one of these names would be written over the editor or the site's own files.
+const RESERVED = new Set(["admin", "assets", "css", "js"]);
+
 export default () =>
   fs
     .readdirSync(PAGES_DIR)
-    .filter((filename) => filename.endsWith(".md"))
+    .filter((filename) => filename.endsWith(".md") && !RESERVED.has(filename.slice(0, -".md".length).toLowerCase()))
     .sort()
     .map((filename) => {
       const { data } = matter(fs.readFileSync(path.join(PAGES_DIR, filename), "utf8"), NO_SCRIPT);

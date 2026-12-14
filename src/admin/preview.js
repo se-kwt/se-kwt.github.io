@@ -115,7 +115,7 @@
     return html
       .replace(/<script\b[\s\S]*?<\/script>/gi, "")
       .replace(/<noscript>[\s\S]*?<\/noscript>/gi, "")
-      .replace(/media="print" onload="this\.media='all'"/g, "")
+      .replace(/media="print" data-late/g, "")
       .replace(/<div class="intro" data-section="intro"[\s\S]*?(?=<!-- build:header -->)/, "")
       .replace('<html lang="en">', '<html lang="en" data-intro="none" class="reveal-now intro-done">')
       .replace("<head>", '<head><base href="/">')
@@ -360,7 +360,7 @@
             className: "sp-frame",
             title: "Page preview",
             // no scripts run in the preview, whatever a page's text holds
-            srcDoc: "<!doctype html><html><head><meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'none'\"></head><body></body></html>",
+            srcDoc: "<!doctype html><html><head><meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'none'; object-src 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com\"></head><body></body></html>",
             ref: function (node) { self.frame = node; },
             onLoad: function () { self.ready = true; self.head = null; self.editing = null; self.chosen = new Map(); self.listen(); self.fit(); self.schedule(0); },
           })));

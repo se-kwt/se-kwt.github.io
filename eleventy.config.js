@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
 import { pageArt, registerSiteFilters } from "./src/admin/site-filters.js";
@@ -51,7 +52,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("src/js");
   eleventyConfig.addPassthroughCopy("src/assets");
-  eleventyConfig.addPassthroughCopy("src/admin");
+  // index.html is a template (it gets the script key below), so it is not also copied as it stands.
+  eleventyConfig.addPassthroughCopy("src/admin/*.{js,css,yml}");
+  // One key per build for the pages' script policy; none under `npm run dev`, which adds its own reload script.
+  eleventyConfig.addGlobalData("cspNonce", () => (process.env.ELEVENTY_RUN_MODE === "serve" ? "" : randomBytes(18).toString("base64")));
   // The Decap preview renders markdown with the same library as the build.
   eleventyConfig.addPassthroughCopy({ "node_modules/markdown-it/dist/markdown-it.min.js": "admin/vendor/markdown-it.min.js" });
   eleventyConfig.addPassthroughCopy({ "node_modules/nunjucks/browser/nunjucks.min.js": "admin/vendor/nunjucks.min.js" });

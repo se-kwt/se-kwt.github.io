@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+{#- Page text comes from the CMS, so only scripts carrying this build's key may run. The key is new on every build (see
+    eleventy.config.js), so nothing typed into a page can name it. Left out under `npm run dev`, whose live reload adds its own. #}
+{% if cspNonce %}  <meta http-equiv="Content-Security-Policy" content="script-src 'nonce-{{ cspNonce }}' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; form-action 'self' mailto:">
+{% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title or "Aspire Indian International School" }}</title>
 {% if headNoindexComment != false %}  <!-- Keep the page out of search engines while it still shows temporary media. Remove this tag at launch. -->
 {% endif %}  <meta name="robots" content="noindex, nofollow">
-  <script>
+  <script nonce="{{ cspNonce }}">
 {% if headIntroComment != false %}    /* Intro decision, made before first paint. data-intro = full (first visit) | replay (repeat visit: hero entrance only) | none (?nointro, reduced motion). */
 {% endif %}    (function () {
       var d = document.documentElement, m = 'full';
+      // the font stylesheet loads without holding up the page; apply it once it has arrived
+      document.addEventListener('load', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-late')) e.target.media = 'all'; }, true);
       try { if (/[?&]nointro(=|&|$)/.test(location.search)) m = 'none'; } catch (e) {}
       try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) m = 'none'; } catch (e) {}
       if (m === 'full') { try { if (sessionStorage.getItem('aiis-intro-seen')) m = 'replay'; } catch (e) {} }
@@ -30,12 +36,12 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@100..900&family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@100..900&family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap" media="print" data-late>
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@100..900&family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap"></noscript>
 {% for s in styles %}  <link rel="stylesheet" href="/css/{{ s }}.css">
-{% endfor %}  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
-  <script type="module" src="/js/main.js"></script>
+{% endfor %}  <script nonce="{{ cspNonce }}" defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script nonce="{{ cspNonce }}" defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <script nonce="{{ cspNonce }}" type="module" src="/js/main.js"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to main content</a>

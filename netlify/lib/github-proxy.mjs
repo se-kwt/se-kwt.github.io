@@ -12,9 +12,10 @@ const BRANCH = "main";
 // Password users may publish these files and nothing else: the content, and
 // pictures, videos and PDFs in the upload folders of src/admin/config.yml.
 // Anything wider would let them change code, and code could read the shared key.
+// No SVG: opened by its address it runs script on the website, where CMS sign-ins are stored.
 const PUBLISHABLE = [
   /^content\/.+\.(json|md)$/,
-  /^src\/assets\/(photos|video|docs)\/.+\.(jpe?g|png|gif|webp|avif|svg|mp4|webm|mov|pdf)$/i,
+  /^src\/assets\/(photos|video|docs)\/.+\.(jpe?g|png|gif|webp|avif|mp4|webm|mov|pdf)$/i,
 ];
 const COMPARE_FILE_LIMIT = 300; // GitHub lists no more than this
 
@@ -167,7 +168,7 @@ async function route(request, url, env, fetchImpl) {
       result.files.every(
         (file) => writable(file.filename) && (!file.previous_filename || writable(file.previous_filename)),
       );
-    if (!allowed) return refuse("Your account can only publish page content and uploads.");
+    if (!allowed) return refuse("Your account can only publish page content, photos (not SVG), videos and PDFs.");
     return forward(encode({ sha: data.sha, force: false }));
   }
 

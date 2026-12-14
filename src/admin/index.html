@@ -2,6 +2,8 @@
 <html>
 <head>
   <meta charset="utf-8" />
+  <!-- Page text is shown in this editor, and the sign-in is stored here: only the scripts below may run. -->
+  {% if cspNonce %}<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-{{ cspNonce }}' 'unsafe-eval'; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com" />{% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <title>Content Manager | Aspire Indian International School</title>
@@ -19,15 +21,15 @@
     <h1 class="login-hero__title">Update the school <span>website</span></h1>
     <p class="login-hero__lead">Sign in to edit pages, photos and documents.</p>
   </div>
-  <script src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js" integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM" crossorigin="anonymous"></script>
+  <script nonce="{{ cspNonce }}" src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js" integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM" crossorigin="anonymous"></script>
   <!-- Preview support. markdown-it and Nunjucks are copied from node_modules at build time (see eleventy.config.js), so the
        preview draws pages with the same templates and markdown as the site build. -->
-  <script src="/admin/vendor/markdown-it.min.js"></script>
-  <script src="/admin/vendor/nunjucks.min.js"></script>
-  <script src="/admin/list-icons.js"></script>
-  <script src="/admin/preview.js"></script>
+  <script nonce="{{ cspNonce }}" src="/admin/vendor/markdown-it.min.js"></script>
+  <script nonce="{{ cspNonce }}" src="/admin/vendor/nunjucks.min.js"></script>
+  <script nonce="{{ cspNonce }}" src="/admin/list-icons.js"></script>
+  <script nonce="{{ cspNonce }}" src="/admin/preview.js"></script>
   <!-- The login popup offers GitHub or a username and password, so the button names neither. -->
-  <script>
+  <script nonce="{{ cspNonce }}">
     var en = CMS.getLocale("en");
     CMS.registerLocale("en", Object.assign({}, en, { auth: Object.assign({}, en.auth, { loginWithGitHub: "Sign in" }) }));
   </script>

@@ -183,6 +183,15 @@ test("publishing anything else is refused before the branch moves", async () => 
   }
 });
 
+test("files that run script when opened on their own are refused", async () => {
+  // an SVG opened by its address is a document on the website's origin, where the CMS sign-in is stored
+  for (const filename of ["src/assets/photos/a.svg", "src/assets/docs/A.SVG", "content/a.html", "src/assets/photos/a.xml"]) {
+    const upstream = github(compare({ status: "ahead", files: [{ filename }] }));
+    assert.equal((await move(upstream)).status, 403, filename);
+    assert.deepEqual(upstream.calls.map((c) => c.method), ["GET"], filename);
+  }
+});
+
 test("a forced branch update is refused", async () => {
   const upstream = github();
   assert.equal((await move(upstream, { force: true })).status, 403);
