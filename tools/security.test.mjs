@@ -46,6 +46,15 @@ test("the editor's preview frame runs no scripts and opens no other documents", 
   assert.match(source, /script-src 'none'; object-src 'none'; frame-src https:\/\/www\.youtube\.com/);
 });
 
+test("the editor starts only after its wording and previews have registered", () => {
+  // with a script policy the browser loads scripts one at a time, so an editor that starts by itself starts too early
+  const html = fs.readFileSync(path.join(out, "admin", "index.html"), "utf8");
+  const at = (text) => { const i = html.indexOf(text); assert.ok(i >= 0, text); return i; };
+  assert.ok(at("window.CMS_MANUAL_INIT = true") < at("decap-cms.js"));
+  assert.ok(at("/admin/preview.js") < at("CMS.init()"));
+  assert.ok(at("CMS.registerLocale(") < at("CMS.init()"));
+});
+
 test("a page file cannot take the place of the editor or the site's own folders", async () => {
   const names = ["admin", "assets", "css", "js"];
   const made = names.map((name) => `content/pages/${name}.md`);

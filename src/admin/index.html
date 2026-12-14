@@ -21,6 +21,8 @@
     <h1 class="login-hero__title">Update the school <span>website</span></h1>
     <p class="login-hero__lead">Sign in to edit pages, photos and documents.</p>
   </div>
+  <!-- The editor is started at the end of this page, once everything it is given below has registered. -->
+  <script nonce="{{ cspNonce }}">window.CMS_MANUAL_INIT = true;</script>
   <script nonce="{{ cspNonce }}" src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js" integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM" crossorigin="anonymous"></script>
   <!-- Preview support. markdown-it and Nunjucks are copied from node_modules at build time (see eleventy.config.js), so the
        preview draws pages with the same templates and markdown as the site build. -->
@@ -32,6 +34,7 @@
   <script nonce="{{ cspNonce }}">
     var en = CMS.getLocale("en");
     CMS.registerLocale("en", Object.assign({}, en, { auth: Object.assign({}, en.auth, { loginWithGitHub: "Sign in" }) }));
+    CMS.init();
   </script>
 </body>
 </html>
