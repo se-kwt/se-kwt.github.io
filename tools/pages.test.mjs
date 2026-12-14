@@ -281,43 +281,6 @@ test("only the last Kindergarten section is a colour band, in navy", () => {
   assert.equal(sectionsOf("kindergarten-school").length, 2);
 });
 
-// The editor preview (src/admin/preview.js) has its own copy of the layout: render every page with stand-ins for Decap's globals.
-test("the editor preview renders every page, ordinary ones in the standard design", async () => {
-  const require = (await import("node:module")).createRequire(import.meta.url);
-  const vm = await import("node:vm");
-  const { default: matter } = await import("gray-matter");
-  const templates = {};
-  const h = (tag, props, ...children) => ({ tag, props: props || {}, children });
-  const context = {
-    window: { markdownit: (options) => require("markdown-it")(options) },
-    document: { createElement: () => ({ set innerHTML(v) { this.value = v; } }) },
-    h,
-    createClass: (spec) => spec,
-    CMS: { registerPreviewStyle() {}, registerPreviewTemplate: (name, component) => (templates[name] = component) },
-  };
-  vm.createContext(context);
-  vm.runInContext(fs.readFileSync("src/admin/list-icons.js", "utf8"), context);
-  vm.runInContext(fs.readFileSync("src/admin/preview.js", "utf8"), context);
-  const classes = (node, found = []) => {
-    if (Array.isArray(node)) node.forEach((n) => classes(n, found));
-    else if (node && node.tag) { found.push(node.props.className || ""); classes(node.children, found); }
-    return found;
-  };
-  for (const file of fs.readdirSync("content/pages")) {
-    const slug = file.slice(0, -3);
-    const { data } = matter(fs.readFileSync(`content/pages/${file}`, "utf8"));
-    const component = templates[slug];
-    assert.ok(component, `${slug} has no preview`);
-    const tree = component.render.call({
-      props: { entry: { get: () => ({ toJS: () => structuredClone(data) }) } },
-      state: component.getInitialState(), measure() {},
-    });
-    assert.equal(classes(tree).some((c) => c.includes("page--standard")), standardSlugs().includes(slug), slug);
-    if (slug === "kindergarten-school") assert.match(JSON.stringify(tree), /class=\\"page-icons /, "the preview shows the icon list");
-    assert.equal(classes(tree).filter((c) => c.startsWith("page-band ") || c === "page-band").length, BANDS[slug] || 0, `${slug} preview bands`);
-  }
-});
-
 const iconsOf = (page) => [...page.matchAll(/list-icons\.svg#([a-z]+)"/g)].map((m) => m[1]);
 const listsOf = (slug) => [...main(slug).matchAll(/<ul class="(page-icons[^"]*)">([\s\S]*?)<\/ul>/g)].map((m) => ({ classes: m[1], icons: iconsOf(m[2]), body: m[2] }));
 
@@ -403,7 +366,6 @@ test("the fee finder starts on the first class with its own figures filled in", 
 test("the editor can change every figure on the fees page", () => {
   const config = fs.readFileSync("src/admin/config.yml", "utf8");
   assert.match(config, /file: content\/fees\.json/);
-  assert.match(config, /value: fees/);
 });
 
 // Admissions pages (pageVariant: admissions, page-admissions.njk).

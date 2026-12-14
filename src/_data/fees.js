@@ -1,12 +1,5 @@
 import fs from "node:fs";
-import { quote, busAreas } from "../js/fee-math.js";
+import { feesView } from "../js/fee-view.js";
 
 // The Fees & Schedules figures (content/fees.json, edited as "Admissions · Fee figures"). Totals are added here, never typed.
-export default () => {
-  const fees = JSON.parse(fs.readFileSync("content/fees.json", "utf8"));
-  return {
-    ...fees,
-    classes: fees.classes.map((cls) => ({ ...cls, ...quote(cls, 0) })),
-    areas: busAreas(fees.transport),
-  };
-};
+export default () => feesView(JSON.parse(fs.readFileSync("content/fees.json", "utf8")));

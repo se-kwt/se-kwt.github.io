@@ -8,12 +8,22 @@ import matter from "gray-matter";
 // Each entry is the page's front matter plus `slug` (the filename without ".md").
 const PAGES_DIR = "content/pages";
 
+// gray-matter runs a `---js` header as code. Page files are written through the
+// CMS, so that must never happen during a build.
+const NO_SCRIPT = {
+  engines: {
+    javascript: () => {
+      throw new Error("JavaScript front matter is not allowed in content/pages.");
+    },
+  },
+};
+
 export default () =>
   fs
     .readdirSync(PAGES_DIR)
     .filter((filename) => filename.endsWith(".md"))
     .sort()
     .map((filename) => {
-      const { data } = matter(fs.readFileSync(path.join(PAGES_DIR, filename), "utf8"));
+      const { data } = matter(fs.readFileSync(path.join(PAGES_DIR, filename), "utf8"), NO_SCRIPT);
       return { ...data, slug: filename.slice(0, -".md".length) };
     });

@@ -1,4 +1,4 @@
-# Netlify hosts ONLY the Decap CMS OAuth proxy (see netlify/functions/).
+# Netlify hosts ONLY the Decap CMS login and GitHub proxy (see netlify/README.md).
 # The public site is built and served by GitHub Pages, not by Netlify.
 [build]
   publish = "netlify/public"

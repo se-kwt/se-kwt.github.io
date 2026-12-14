@@ -5,13 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <title>Content Manager | Aspire Indian International School</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap" />
+  <link rel="stylesheet" href="/admin/login.css" />
+  <link rel="stylesheet" href="/admin/editor.css" />
 </head>
 <body>
+  <!-- Heading of the sign-in screen; login.css shows it only there. -->
+  <div class="login-hero">
+    <header class="login-hero__bar"><img src="/assets/logos/wordmark-web.png" alt="Aspire Indian International School" width="900" height="197" /></header>
+    <img class="login-hero__shape login-hero__shape--wedge" src="/assets/art/shapes/wedge.svg" alt="" />
+    <img class="login-hero__shape login-hero__shape--ring" src="/assets/art/shapes/ring.svg" alt="" />
+    <p class="login-hero__eyebrow">Content Manager</p>
+    <h1 class="login-hero__title">Update the school <span>website</span></h1>
+    <p class="login-hero__lead">Sign in to edit pages, photos and documents.</p>
+  </div>
   <script src="https://unpkg.com/decap-cms@3.18.0/dist/decap-cms.js" integrity="sha384-Vu0vdYOBhK+2KywHCtNZ9sCqpzkwx358AT6pCSg8om/clLoDzpWYF41jrtEk/WMM" crossorigin="anonymous"></script>
-  <!-- Preview support. markdown-it is copied from node_modules at build time (see eleventy.config.js)
-       so the preview renders markdown exactly like the site build does. -->
+  <!-- Preview support. markdown-it and Nunjucks are copied from node_modules at build time (see eleventy.config.js), so the
+       preview draws pages with the same templates and markdown as the site build. -->
   <script src="/admin/vendor/markdown-it.min.js"></script>
+  <script src="/admin/vendor/nunjucks.min.js"></script>
   <script src="/admin/list-icons.js"></script>
   <script src="/admin/preview.js"></script>
+  <!-- The login popup offers GitHub or a username and password, so the button names neither. -->
+  <script>
+    var en = CMS.getLocale("en");
+    CMS.registerLocale("en", Object.assign({}, en, { auth: Object.assign({}, en.auth, { loginWithGitHub: "Sign in" }) }));
+  </script>
 </body>
 </html>

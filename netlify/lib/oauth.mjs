@@ -12,6 +12,11 @@
 //               ALLOWED_ORIGINS (comma-separated origins of the CMS, e.g.
 //               "https://se-kwt.github.io,https://aiiskwt.com").
 // Optional env: OAUTH_SCOPE (default "repo").
+//
+// When password sign-in is also set up (see session.mjs), `/auth` offers both
+// and `/auth/github` is the GitHub one.
+import { loginPage } from "./login-page.mjs";
+import { passwordLoginEnabled } from "./session.mjs";
 
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token";
@@ -25,7 +30,7 @@ function text(status, body) {
   });
 }
 
-function allowedOrigins(env) {
+export function allowedOrigins(env) {
   return (env.ALLOWED_ORIGINS || "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
@@ -61,9 +66,10 @@ function stateCookie(value, maxAge) {
 }
 
 export async function handleAuth(request, env) {
+  const url = new URL(request.url);
+  if (url.pathname === "/auth" && passwordLoginEnabled(env)) return loginPage();
   if (!env.GITHUB_CLIENT_ID) return text(500, "OAuth proxy is not configured: GITHUB_CLIENT_ID is missing.");
 
-  const url = new URL(request.url);
   const state = randomState();
   const authorize = new URL(GITHUB_AUTHORIZE_URL);
   authorize.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
@@ -81,7 +87,7 @@ export async function handleAuth(request, env) {
   });
 }
 
-function resultPage(origins, status, payload) {
+export function resultPage(origins, status, payload) {
   const message = `authorization:github:${status}:${JSON.stringify(payload)}`;
   const html = `<!doctype html>
 <html>

@@ -1,0 +1,53 @@
+/* The editor in the school's colours: calmer fields, plain-case labels and the website's orange for the main buttons.
+   Decap has no stable class names, so these match the readable part of its generated ones. */
+:root { --ed-navy: #2c2b7a; --ed-navy-800: #1a1947; --ed-orange: #ff6600; --ed-line: #dcdfea; --ed-soft: #f8f9fc; --ed-grey: #5c6078; }
+
+body { background: var(--ed-soft) !important; font-family: Inter, system-ui, sans-serif; }
+#nc-root input, #nc-root textarea, #nc-root select, #nc-root button, [class*="StyledMenu"] { font-family: Inter, system-ui, sans-serif; }
+
+/* lists of pages and the section menu */
+[class*="SidebarHeading"], [class*="CollectionTopHeading"] { font-family: Montserrat, system-ui, sans-serif; color: var(--ed-navy) !important; }
+[class*="SidebarNavLink"] { font-size: 15px !important; }
+[class*="SidebarNavLink"].sidebar-active, [class*="SidebarNavLink"]:hover { color: var(--ed-navy) !important; background: #eef0fb !important; border-left-color: var(--ed-orange) !important; }
+[class*="ListCardLink"]:hover { background: #eef0fb !important; }
+[class*="AppHeader"] { border-top: 4px solid var(--ed-navy); }
+
+/* the form: one quiet box per field, with its name in plain letters above it */
+[class*="ControlPaneContainer"] { background: var(--ed-soft); }
+[class*="ControlContainer"] { margin-top: 22px !important; }
+label[class*="FieldLabel"] {
+  padding: 0 !important; margin: 0 0 6px !important; background: transparent !important; border-radius: 0 !important;
+  font: 700 13px/1.4 Montserrat, system-ui, sans-serif !important; text-transform: none !important; color: var(--ed-navy) !important;
+}
+label[class*="FieldLabel"] span { font-weight: 500; font-size: 12px; text-transform: none; color: var(--ed-grey); }
+[class*="ControlContainer"] input[type="text"], [class*="ControlContainer"] input[type="number"], [class*="ControlContainer"] input[type="date"],
+[class*="ControlContainer"] textarea, [class*="ControlContainer"] > [class*="ControlTopbar"] + div:not([class*="List"]) {
+  border: 1px solid var(--ed-line) !important; border-radius: 10px !important; background-color: #fff;
+}
+[class*="ControlContainer"] input:focus, [class*="ControlContainer"] textarea:focus { border-color: var(--ed-navy) !important; box-shadow: 0 0 0 3px rgb(44 43 122 / .15); }
+[class*="ControlHint"] { margin-top: 6px !important; font-size: 12.5px !important; line-height: 1.5; color: var(--ed-grey) !important; }
+
+/* rows that open and close: page sections, list items and groups */
+[class*="SortableListItem"], [class*="StyledListItemTopBar"] + div { border-radius: 10px; }
+[class*="SortableListItem"] { overflow: hidden; background: #fff; border: 1px solid var(--ed-line); margin-top: 10px !important; padding-top: 0; }
+[class*="StyledListItemTopBar"], [class*="TopBarContainer"] { background: #eef0fb !important; color: var(--ed-navy) !important; }
+[class*="NestedObjectLabel"] { color: var(--ed-navy-800) !important; font-size: 14px; }
+
+/* the main buttons look like the website's */
+[class*="PublishedToolbarButton"], [class*="PublishedButton"], [class*="PublishButton"], [class*="SaveButton"] {
+  border-radius: 999px !important; font-weight: 700 !important;
+}
+[class*="PublishButton"]:not(:disabled), [class*="SaveButton"]:not(:disabled) { background: var(--ed-orange) !important; color: var(--ed-navy-800) !important; }
+[class*="AddButton"], [class*="ControlContainer"] [class*="DropdownButton"] { background: var(--ed-navy) !important; color: #fff !important; border-radius: 999px !important; }
+
+/* The "Check for Preview" link belongs to build services this site does not use. */
+[class*="RefreshPreviewButton"] { display: none !important; }
+
+/* a closed row shows its summary on white, not a grey block */
+[class*="NestedObjectLabel"] { background: #fff !important; border: 0 !important; }
+
+/* The page preview takes the whole width and is typed on directly; the form is a sidebar, closed until "Open form"
+   (preview.js). With the preview switched off there is no split, and the form shows as usual. */
+.SplitPane.vertical > .Pane1 { display: none; }
+.SplitPane.vertical > .Resizer { display: none; }
+html.ed-form-open .SplitPane.vertical > .Pane1 { display: block; width: 420px !important; border-right: 1px solid var(--ed-line); }

@@ -1,0 +1,145 @@
+/* The CMS sign-in screen, in the website's own design: header bar, Anton headline
+   with the Sky marker, faint grid, ring and wedge shapes, pill button. Values are
+   those of css/tokens.css, header, hero and shapes.
+
+   Decap draws the button; the heading around it is .login-hero in index.html. Both
+   show only while Decap's sign-in screen is up. The class names matched here come
+   from the pinned Decap version, so re-check this screen when that changes. */
+.login-hero { display: none; }
+
+body:has(section[class*="StyledAuthenticationPage"]) {
+  --line: color-mix(in srgb, #2c2b7a 4%, transparent);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background-color: #f8f9fc;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 50% 0;
+}
+
+body:has(section[class*="StyledAuthenticationPage"]) .login-hero {
+  display: block;
+  position: relative;
+  text-align: center;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.login-hero__bar {
+  display: flex;
+  align-items: center;
+  height: 76px;
+  padding: 0 clamp(1rem, 4.7vw, 3.75rem);
+  background: #fff;
+  border-bottom: 1px solid #e2e6ee;
+}
+
+.login-hero__bar img { display: block; width: auto; height: 40px; }
+
+.login-hero__eyebrow {
+  margin: clamp(2rem, 9vh, 5.5rem) 1rem 0.875rem;
+  color: #bd4b00;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.login-hero__title {
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  color: #2c2b7a;
+  font: 400 clamp(2.75rem, 8vw, 6rem)/1.05 "Anton", Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* the Sky marker bar, as on the site's headings */
+.login-hero__title span {
+  background: linear-gradient(#5cb9eb, #5cb9eb) 0 100% / 100% 40% no-repeat;
+}
+
+.login-hero__lead {
+  max-width: 30rem;
+  margin: 1.25rem auto 0;
+  padding: 0 1.25rem;
+  color: #596376;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.login-hero__shape { position: absolute; pointer-events: none; }
+.login-hero__shape--ring { left: 5vw; top: 13rem; width: 48px; }
+.login-hero__shape--wedge { right: 0; top: 76px; width: 96px; }
+
+/* Decap's part: only its button, message and credit */
+body:has(section[class*="StyledAuthenticationPage"]) #nc-root,
+body:has(section[class*="StyledAuthenticationPage"]) #nc-root > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+section[class*="StyledAuthenticationPage"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  height: auto;
+  padding: 2rem 1rem 1rem;
+}
+
+/* the header bar already carries the school's mark */
+section[class*="StyledAuthenticationPage"] > span[class*="CustomIconWrapper"] { display: none; }
+
+section[class*="StyledAuthenticationPage"] > button {
+  justify-content: center;
+  width: auto;
+  min-width: 14rem;
+  height: 3.25rem;
+  margin: 0;
+  padding: 0 2.5rem;
+  border: 2px solid #ff6600;
+  border-radius: 999px;
+  background: #ff6600;
+  color: #1a1947;
+  font: 800 1rem "Montserrat", Arial, sans-serif;
+  box-shadow: none;
+}
+
+section[class*="StyledAuthenticationPage"] > button:hover {
+  background: #ff9751;
+  border-color: #ff9751;
+}
+
+section[class*="StyledAuthenticationPage"] > button:focus-visible {
+  outline: 3px solid #2c2b7a;
+  outline-offset: 2px;
+}
+
+/* The button opens a choice of sign-ins, so it carries no GitHub mark. */
+section[class*="StyledAuthenticationPage"] span[class*="LoginButtonIcon"] { display: none; }
+
+section[class*="StyledAuthenticationPage"] > p {
+  margin: 1rem 0 0;
+  color: #a4161a;
+  text-align: center;
+}
+
+section[class*="StyledAuthenticationPage"] > span[class*="NetlifyCreditIcon"] {
+  position: static;
+  width: 5.5rem;
+  height: auto;
+  margin-top: auto;
+  padding-top: 2rem;
+  opacity: 0.4;
+}
+
+span[class*="NetlifyCreditIcon"] svg { width: 100%; height: auto; }
+
+@media (max-width: 999px) {
+  .login-hero__shape { display: none; }
+}

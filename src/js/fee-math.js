@@ -11,5 +11,6 @@ export function quote(cls, busFee) {
 export function busAreas(transport) {
   return transport
     .flatMap((group, i) => group.areas.map((area) => ({ area, fee: Number(group.fee), group: i })))
-    .sort((a, b) => a.area.localeCompare(b.area));
+    // the editor preview tags words with invisible characters (admin/inline-edit.js); they must not change the order
+    .sort((a, b) => a.area.replace(/[\ue100-\uf8ff]/g, "").localeCompare(b.area.replace(/[\ue100-\uf8ff]/g, "")));
 }

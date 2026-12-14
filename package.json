@@ -6,7 +6,8 @@
     "build": "eleventy",
     "dev": "eleventy --serve",
     "test:oauth": "node --test netlify/oauth.test.mjs",
-    "test:pages": "node --test tools/pages.test.mjs tools/fees.test.mjs tools/admissions.test.mjs tools/calendar.test.mjs tools/anthem.test.mjs tools/book.test.mjs",
+    "test:cms": "node --test netlify/*.test.mjs tools/cms-user.test.mjs tools/front-matter.test.mjs",
+    "test:pages": "node --test tools/pages.test.mjs tools/fees.test.mjs tools/admissions.test.mjs tools/calendar.test.mjs tools/anthem.test.mjs tools/book.test.mjs tools/preview.test.mjs tools/inline-edit.test.mjs",
     "migrate:pages": "node tools/migrate-pages.mjs"
   },
   "devDependencies": {

@@ -1,562 +1,378 @@
-/* Live previews for the Decap editor.
+/* Live preview for the Decap editor: the page is drawn with the website's own templates (site-preview.js) inside a frame as
+ * wide as a computer or a phone screen, then scaled to fit, so editors see what visitors will see. Animations stay off.
+ * Words on the page can be typed over (inline-edit.js); the form is a sidebar that stays closed until asked for.
  *
- * Inner pages render with the real site stylesheet (src/css/page.css: masthead, intro, sections, every block type), so editors
- * see what visitors will see, minus the menu-driven parts (sub-nav, breadcrumbs).
- * Every other file (homepage, Our Story, settings, navigation) renders as a clean
- * outline of its content: the layouts are animation-driven and cannot be
- * reproduced in an iframe, so the outline shows the words and pictures in order.
- *
- * Loaded after decap-cms.js, so `CMS` and `h` (React.createElement) are globals. */
+ * Loaded after decap-cms.js, so `CMS`, `h` (React.createElement) and `createClass` are globals. */
 (function () {
-  var md = window.markdownit ? window.markdownit({ html: true, typographer: true }) : null;
+  var WIDTHS = { computer: 1280, phone: 390 };
+  var MEDIA = /\.(png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|pdf)$/i;
+  var IMAGE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+  var device = "computer"; // kept while moving between pages
+  var sizes = {}; // pixel sizes of photos uploaded in this session
+  var loading;
+  var formOpen = false; // the form sidebar, kept while moving between pages
+  var store;
 
-  // ---- helpers -------------------------------------------------------------
-
-  // Stored strings carry HTML entities ("&mdash;", "&rsquo;"). Decode them to real
-  // characters; a <textarea> decodes entities without ever parsing markup.
-  var decoder = document.createElement("textarea");
-  function decode(s) {
-    decoder.innerHTML = String(s);
-    return decoder.value;
-  }
-
-  function html(markup, tag, props) {
-    return h(tag || "div", Object.assign({}, props, { dangerouslySetInnerHTML: { __html: markup } }));
-  }
-
-  function inlineMd(s) {
-    return md ? md.renderInline(String(s || "")) : decode(s);
-  }
-
-  function blockMd(s) {
-    return md ? md.render(String(s || "")) : "<p>" + decode(s) + "</p>";
-  }
-
-  // Content stores some paths without the leading slash ("assets/photos/x.jpg"); the admin
-  // lives under /admin/, so make every local path root-relative.
-  function assetUrl(src) {
-    return /^(\/|https?:|data:)/.test(src) ? src : "/" + src;
-  }
-
-  var IMAGE_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
-  var VIDEO_RE = /\.(mp4|webm|mov)$/i;
-
-  // ---- inner pages ---------------------------------------------------------
-  // Mirrors src/_layouts/page.njk + src/_includes/page-blocks.njk (same class names, so src/css/page.css styles it), with the
-  // animations in their end state (marker bars filled, steps open, nothing waiting to fade in). The menu is not available in the
-  // editor, so the sub-nav row, the breadcrumbs and the mobile dropdown are left out of the preview.
-
-  var WIDE_TYPES = { features: 1, points: 1, milestones: 1, photocards: 1, panels: 1, steps: 1, stats: 1, buttons: 1 };
-  function isWide(b) {
-    return !!WIDE_TYPES[b.type] || (b.type === "richtext" && /<table[\s>]/i.test(String(b.body || "")));
-  }
-  function headingOf(b) {
-    if (b.type !== "richtext" || b.raw) return null;
-    var m = String(b.body || "").trim().match(/^##[ \t]+([^#\n][^\n]*)\n?([\s\S]*)$/);
-    return m ? { text: m[1].trim(), rest: m[2].trim() } : null;
-  }
-
-  function groupByHeading(all) {
-    var intro = { heading: "", blocks: [] };
-    var sections = [];
-    var current = intro;
-    all.forEach(function (b) {
-      var hd = headingOf(b);
-      if (hd) {
-        current = { heading: hd.text, blocks: [] };
-        sections.push(current);
-        if (hd.rest) current.blocks.push(Object.assign({}, b, { body: hd.rest }));
-      } else {
-        current.blocks.push(b);
-      }
-    });
-    return { intro: intro, sections: sections };
-  }
-
-  // Same grouping as the `pageSections` filter in eleventy.config.js: hero photo, intro, then one section per "## Heading".
-  function pageSections(rawBlocks) {
-    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
-    var heroAt = -1;
-    var paired = all.some(function (b) { return b.type === "story"; });
-    all.forEach(function (b, i) { if (!paired && heroAt < 0 && b.type === "image" && b.src) heroAt = i; });
-    var hero = heroAt >= 0 ? all.splice(heroAt, 1)[0] : null;
-    var grouped = groupByHeading(all), intro = grouped.intro, sections = grouped.sections;
-    [intro].concat(sections).forEach(function (sec) {
-      sec.wide = sec.blocks.some(isWide);
-      sec.media = null;
-      if (!sec.wide) {
-        var at = -1;
-        sec.blocks.forEach(function (b, i) { if (at < 0 && b.type === "image") at = i; });
-        if (at >= 0) sec.media = sec.blocks.splice(at, 1)[0];
-      }
-    });
-    return { hero: hero, intro: intro, sections: sections };
-  }
-
-  // Same as the `accentHeading` filter: ==marked== words, else the last word (and the longest other word when there are 5+).
-  function accentHeading(str) {
-    var out = inlineMd(str);
-    if (/==.+?==/.test(out)) return out.replace(/==(.+?)==/g, '<span class="hl">$1</span>');
-    var parts = out.split(/(<[^>]+>)/);
-    var words = [];
-    parts.forEach(function (part, p) {
-      if (p % 2) return;
-      var re = /\S+/g, m;
-      while ((m = re.exec(part))) {
-        var core = m[0].replace(/(?:[.,;:!?]|&[a-z]+;)+$/i, "");
-        if (core && /[A-Za-z0-9À-￿]/.test(core)) words.push({ p: p, at: m.index, core: core });
-      }
-    });
-    if (!words.length) return out;
-    var marked = [words.length - 1];
-    if (words.length >= 5) {
-      var best = -1;
-      words.forEach(function (w, i) { if (i < words.length - 1 && (best < 0 || w.core.length > words[best].core.length)) best = i; });
-      if (best >= 0) marked.push(best);
+  // Decap has no public way to change a field from the preview, so reach its store (the version is pinned in index.html). If
+  // that ever fails the preview is simply not editable and the form still works.
+  function findStore() {
+    if (store) return store;
+    var root = document.getElementById("nc-root");
+    var key = root && Object.keys(root).find(function (name) { return name.indexOf("__reactContainer$") === 0; });
+    var queue = key ? [root[key]] : [];
+    for (var i = 0; i < queue.length && i < 500; i++) {
+      var fiber = queue[i];
+      var found = fiber.memoizedProps && fiber.memoizedProps.store;
+      if (found && found.getState && found.dispatch) return (store = found);
+      if (fiber.child) queue.push(fiber.child);
+      if (fiber.sibling) queue.push(fiber.sibling);
     }
-    marked.sort(function (a, b) { return b - a; }).forEach(function (i) {
-      var w = words[i];
-      parts[w.p] = parts[w.p].slice(0, w.at) + '<span class="hl">' + w.core + "</span>" + parts[w.p].slice(w.at + w.core.length);
-    });
-    return parts.join("");
+    return null;
   }
 
-  function wrapTables(markup) {
-    return markup.replace(/<table/g, '<div class="page-table"><table').replace(/<\/table>/g, "</table></div>");
+  // Puts `value` at `path` of the open entry, only if `previous` is still there.
+  function writeField(slug, path, previous, value) {
+    var state = findStore().getState();
+    var entry = state.entryDraft.get("entry");
+    if (entry.get("slug") !== slug || entry.getIn(["data"].concat(path)) !== previous) return false;
+    var collection = entry.get("collection");
+    var field = state.collections.getIn([collection, "files"]).find(function (file) { return file.get("name") === slug; })
+      .get("fields").find(function (one) { return one.get("name") === path[0]; });
+    var next = path.length > 1 ? entry.getIn(["data", path[0]]).setIn(path.slice(1), value) : value;
+    var published = state.entries.getIn(["entities", collection + "." + slug]);
+    store.dispatch({ type: "DRAFT_CHANGE_FIELD", payload: { field: field, value: next, metadata: {}, entries: published ? [published] : [] } });
+    return true;
   }
 
-  function Pill(label, key) {
-    return h("li", { key: key }, h("a", { className: "large-button", href: "#" },
-      h("span", { className: "inner" }, html(inlineMd(label), "span"), html(inlineMd(label), "span", { "aria-hidden": "true" })),
-      h("span", { className: "plus", "aria-hidden": "true" }, h("span"))));
-  }
-
-  // A photo as a notched card with the "+" (design.css).
-  function PhotoCard(block, key) {
-    return h("div", { className: "ds-frame", key: key },
-      h("figure", { className: "tp ds-frame__photo" }, block.src ? h("img", { src: assetUrl(block.src), alt: block.description || "" }) : null),
-      h("span", { className: "plus", "aria-hidden": "true" }, h("span")));
-  }
-
-  function Block(block, i) {
-    var items = block.items || [];
-    switch (block.type) {
-      case "richtext":
-        // `raw` blocks hold hand-written HTML; everything else is markdown.
-        return html(aiisListIcons.transform(wrapTables(block.raw ? block.body || "" : blockMd(block.body))), "div", { key: i });
-      case "image":
-        return block.src
-          ? h("figure", { className: "tp", key: i }, h("img", { src: assetUrl(block.src), alt: block.description || "" }))
-          : h("figure", { className: "tp", key: i, "data-temp-photo": "" }, h("span", { className: "sr" }, block.description || ""));
-      case "features":
-        return h("ul", { className: "page-features", key: i }, items.map(function (item, n) {
-          return h("li", { className: "page-features__item", key: n }, html(inlineMd(item.heading), "h3"), html(inlineMd(item.text), "p"));
-        }));
-      case "points":
-        if (block.style === "groups") return h("ul", { className: "page-groups", key: i }, items.map(function (item, n) {
-          var parts = String((typeof item === "string" ? item : item && item.point) || "").split(":");
-          return h("li", { className: "page-groups__row", key: n },
-            parts.length > 1 ? h("h3", { className: "page-groups__name" },
-              h("svg", { "aria-hidden": "true" }, h("use", { href: "/assets/art/list-icons.svg#" + ["book", "compass", "globe"][n % 3] })),
-              html(inlineMd(parts[0]), "span")) : null,
-            h("ul", { className: "page-groups__tags" }, parts[parts.length - 1].split(",").map(function (tag, t) {
-              return h("li", { key: t }, html(inlineMd(tag.trim()), "span"));
-            })));
-        }));
-        return html(aiisListIcons.transform('<ul class="page-points">' + items.map(function (item) {
-          return '<li class="page-points__item">' + inlineMd(typeof item === "string" ? item : item && item.point) + "</li>";
-        }).join("") + "</ul>"), "div", { key: i });
-      case "gallery":
-        return h("div", { key: i }, (block.albums || []).map(function (album, a) {
-          return h("div", { key: a },
-            h("h2", null, album.title || "Untitled album"),
-            h("ul", { style: { display: "flex", flexWrap: "wrap", gap: "8px", padding: 0, listStyle: "none" } }, (album.photos || []).map(function (photo, n) {
-              return h("li", { key: n }, photo.src ? h("img", { src: assetUrl(photo.src), alt: photo.caption || "", style: { width: "120px", height: "90px", objectFit: "cover", borderRadius: "10px" } }) : "No photo chosen yet");
-            })));
-        }));
-      case "pdf":
-        return h("div", { className: "page-pdf", key: i }, html(inlineMd(block.title), "h2", { className: "page-pdf__title" }), h("p", null, "PDF shown in the page: " + (block.file || "no file chosen yet")));
-      case "steps":
-        return h("div", { className: "page-steps", key: i }, items.map(function (item, n) {
-          return h("div", { className: "page-steps__item", key: n },
-            h("h3", { className: "page-steps__header" },
-              h("button", { className: "page-steps__trigger", type: "button", "aria-expanded": "false" },
-                html(inlineMd(item.title), "span", { className: "page-steps__label" }),
-                h("span", { className: "page-steps__icon", "aria-hidden": "true" }))),
-            h("div", { className: "page-steps__panel" },
-              h("div", { className: "page-steps__body" }, html(blockMd(item.body), "div", { className: "page-content page-steps__inner" }))));
-        }));
-      case "milestones":
-        return h("ul", { className: "page-milestones", key: i }, (block.items || []).map(function (item, n) {
-          return h("li", { className: "page-milestones__item", key: n },
-            h("img", { className: "shape shape--mark page-milestones__mark", src: "/assets/art/shapes/mark.svg", alt: "" }),
-            item.year ? html(inlineMd(item.year), "p", { className: "page-milestones__year" }) : h("p", { className: "page-milestones__tbc" }, "Year to be confirmed"),
-            html(inlineMd(item.title), "h3", { className: "page-milestones__title" }),
-            html(inlineMd(item.text), "p", { className: "page-milestones__text" }));
-        }));
-      case "photocards":
-        return h("ul", { className: "page-cards", key: i }, (block.items || []).map(function (item, n) {
-          return h("li", { className: "page-cards__item", key: n },
-            h("div", { className: "ds-frame", tabIndex: 0 },
-              item.photo && item.photo.src
-                ? h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(item.photo.src), alt: item.photo.alt || "" }))
-                : h("div", { className: "ds-frame__photo page-cards__blank" }),
-              h("div", { className: "page-cards__over" },
-                html(inlineMd(item.title), "h3", { className: "page-cards__title" }),
-                h("div", { className: "page-cards__more" }, h("div", null, html(inlineMd(item.text), "p", { className: "page-cards__text" })))),
-              h("span", { className: "plus", "aria-hidden": "true" }, h("span"))));
-        }));
-      case "panels":
-        return h("div", { className: "page-panels", key: i },
-          h("ul", { className: "page-panels__list" }, (block.items || []).map(function (item, n) {
-            return h("li", { className: "page-panels__item" + (n === 1 ? " is-open" : ""), key: n },
-              item.photo && item.photo.src ? h("img", { className: "page-panels__img", src: assetUrl(item.photo.src), alt: item.photo.alt || "" }) : null,
-              h("div", { className: "page-panels__cap" },
-                html(inlineMd(item.title), "h3", { className: "page-panels__title" }),
-                h("div", { className: "page-panels__more" }, h("div", null, html(inlineMd(item.text), "p", { className: "page-panels__text" })))),
-              h("span", { className: "plus", "aria-hidden": "true" }, h("span")));
-          })),
-          block.footText ? h("div", { className: "page-panels__bar" },
-            h("div", null,
-              block.footLabel ? h("p", { className: "page-panels__label" }, block.footLabel) : null,
-              html(inlineMd(block.footText), "p", { className: "page-panels__foot" })),
-            block.button && block.button.url ? h("a", { className: "page-panels__button", href: block.button.url }, block.button.label) : null) : null);
-      case "story":
-
-        return h("div", { className: "ds-intro__grid", key: i },
-          h("div", { className: "ds-promise" },
-            block.title ? html(inlineMd(block.title), "p", { className: "ds-eyebrow" }) : null,
-            html(blockMd(block.body), "div", { className: "ds-promise__quote" }),
-            block.footTitle || block.footText ? h("div", { className: "ds-promise__foot" },
-              h("p", null, html(inlineMd(block.footTitle), "strong"), html(inlineMd(block.footText), "span")),
-              h("span", { className: "ds-promise__mark", "aria-hidden": "true" }, "AIIS")) : null),
-          block.photo && block.photo.src ? h("div", { className: "ds-frame ds-frame--campus" },
-            h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(block.photo.src), alt: block.photo.alt || "" })),
-            block.label ? html(inlineMd(block.label), "p", { className: "ds-frame__pill" }) : null) : null);
-      case "callout":
-        return h("aside", { className: "page-callout", key: i },
-          block.title ? html(inlineMd(block.title), "p", { className: "page-callout__title" }) : null,
-          html(blockMd(block.body), "div", { className: "page-callout__body" }));
-      case "stats":
-        return h("ul", { className: "page-stats", key: i }, items.map(function (item, n) {
-          return h("li", { className: "page-stats__item", key: n },
-            html('<span class="hl">' + inlineMd(item.figure) + "</span>", "span", { className: "page-stats__figure" }),
-            html(inlineMd(item.label), "span", { className: "page-stats__label" }));
-        }));
-      case "buttons":
-        return h("ul", { className: "page-buttons", key: i }, items.map(function (item, n) {
-          return Pill(item.label, n);
-        }));
-      case "divider":
-        return h("div", { className: "page-divider", role: "separator", key: i }, h("img", { src: "/assets/logos/crest-web.png", alt: "" }));
-      default:
-        return null;
-    }
-  }
-
-  function Section(sec, n, flip, alt) {
-    return h("section", { className: "page-section" + (alt ? " page-section--alt" : "") + (flip ? " page-section--flip" : ""), key: n },
-      h("div", { className: "page__wrap page-section__grid" + (sec.media ? " page-section__grid--media" : "") },
-        h("div", { className: "page-section__copy" },
-          sec.heading ? html(accentHeading(sec.heading), "h2", { className: "page-section__heading" }) : null,
-          h("div", { className: "page-content" }, sec.blocks.map(Block))),
-        sec.media ? h("div", { className: "page-section__media" }, PhotoCard(sec.media)) : null));
-  }
-
-  // Ordinary pages (no page style, no story block): the standard design. Same rules as the `standardSections` filter in
-  // eleventy.config.js and the `pairCards` / `standardSection` macros in page-blocks.njk.
-  function hasList(b) { return b.type === "richtext" && /<(ul|ol|table)[\s>]|^\s*([-*]|\d+\.)\s/im.test(String(b.body || "")); }
-  function needsRoom(b) { return isWide(b) || hasList(b); }
-  function fitsColumn(b) {
-    var count = b.items ? b.items.length : (String(b.body || "").match(/<li[\s>]/gi) || []).length;
-    return count <= 8 && (b.type === "points" || b.type === "steps" || (hasList(b) && !/<table[\s>]/i.test(String(b.body || ""))));
-  }
-
-  // `banner` is the photo behind the title (never repeated); `poster` is a very wide picture, shown whole under the opening.
-  function standardSections(rawBlocks, banner, poster) {
-    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || (b.src && assetUrl(b.src) !== banner); });
-    var grouped = groupByHeading(all), intro = grouped.intro, sections = grouped.sections;
-    var photo = null, at = -1;
-    intro.blocks.forEach(function (b, i) { if (at < 0 && b.type === "image") at = i; });
-    if (at >= 0) photo = intro.blocks.splice(at, 1)[0];
-    var text = intro.blocks.filter(function (b) { return b.type === "richtext" && !needsRoom(b); });
-    var rest = intro.blocks.filter(function (b) { return text.indexOf(b) < 0; });
-    if (photo && assetUrl(photo.src) === poster) { rest.push(photo); photo = null; }
-    if (photo && !text.length && sections.length) { sections[0].blocks.push(photo); photo = null; }
-    sections.forEach(function (sec) {
-      sec.band = sec.blocks.some(function (b) { return b.type === "points" && b.style === "band"; });
-      var own = sec.blocks.slice(), imageAt = -1, wideAt = -1;
-      own.forEach(function (b, i) { if (imageAt < 0 && b.type === "image") imageAt = i; });
-      sec.media = imageAt >= 0 ? own.splice(imageAt, 1)[0] : null;
-      own.forEach(function (b, i) { if (wideAt < 0 && needsRoom(b)) wideAt = i; });
-      sec.lead = wideAt < 0 ? own : own.slice(0, wideAt);
-      sec.wide = wideAt < 0 ? [] : own.slice(wideAt);
-      if (sec.media && !sec.lead.length) {
-        if (sec.wide.every(function (b) { return fitsColumn(b) || !needsRoom(b); })) { sec.lead = sec.wide; sec.wide = []; }
-        else { sec.wide.push(sec.media); sec.media = null; }
+  // The form's formatted-text boxes read their words only when they appear, so make its lists draw their rows again.
+  var rows = 0;
+  function refreshForm() {
+    var lists = new Set();
+    document.querySelectorAll('[class*="SortableListItem"]').forEach(function (element) {
+      var key = Object.keys(element).find(function (name) { return name.indexOf("__reactFiber$") === 0; });
+      for (var fiber = key && element[key]; fiber; fiber = fiber.return) {
+        var node = fiber.stateNode;
+        if (node && node.state && Array.isArray(node.state.keys)) { lists.add(node); break; }
       }
     });
-    return { pair: text.length ? { text: text, photo: photo } : null, photo: text.length ? null : photo, rest: rest, sections: sections };
+    lists.forEach(function (list) { list.setState({ keys: list.state.keys.map(function () { return "redrawn-" + (rows += 1); }) }); });
   }
 
-  function Wide(blocks) {
-    return h("div", { className: "page-section__wide" }, h("div", { className: "page-content" }, blocks.map(function (b, i) { return b.type === "image" ? PhotoCard(b, i) : Block(b, i); })));
+  // Decap cannot show a file before it is published, so keep the files picked here to draw them in the preview at once.
+  var uploads = {}; // by the name Decap saves them under
+  function savedName(name) { return name.toLowerCase().replace(/[^\p{L}\p{N}._~-]+/gu, "-"); }
+  function remember(files) {
+    Array.prototype.forEach.call(files || [], function (file) { uploads[savedName(file.name)] = URL.createObjectURL(file); });
+  }
+  document.addEventListener("change", function (event) { if (event.target && event.target.type === "file") remember(event.target.files); }, true);
+  document.addEventListener("drop", function (event) { remember(event.dataTransfer && event.dataTransfer.files); }, true);
+
+  function load() {
+    if (!loading) {
+      var markdownIt = window.markdownit({ html: true, typographer: true });
+      loading = Promise.all([
+        import("/admin/site-preview.js"),
+        fetch("/admin/site-data.json", { cache: "no-cache" }).then(function (response) {
+          if (!response.ok) throw new Error("site-data.json " + response.status);
+          return response.json();
+        }),
+        import("/admin/inline-edit.js"),
+      ]).then(function (loaded) {
+        var data = loaded[1];
+        return {
+          edit: loaded[2],
+          markdownIt: markdownIt,
+          files: new Set(data.files),
+          site: loaded[0].createSitePreview({
+            nunjucks: window.nunjucks,
+            markdownIt: markdownIt,
+            data: data,
+            readPhotoSize: function (src) { return sizes[src] || data.photoSizes[src] || null; },
+          }),
+        };
+      });
+      loading.catch(function () { loading = null; });
+    }
+    return loading;
   }
 
-  function StandardIntro(data, std, measure) {
-    var pair = std.pair;
-    var below = std.rest.concat(std.photo ? [std.photo] : []);
-    return h("section", { className: "page-intro" },
-      h("div", { className: "page__wrap" },
-        data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
-        pair ? h("div", { className: "ds-intro__grid page-pair" },
-          h("div", { className: "ds-promise" },
-            h("img", { className: "shape shape--mark ds-promise__shape", src: "/assets/art/shapes/mark.svg", alt: "" }),
-            html(inlineMd(data.title), "p", { className: "ds-eyebrow" }),
-            h("div", { className: "ds-promise__quote page-content" }, pair.text.map(Block)),
-            // the same two lines as site.labels.cardPlace / cardLine
-            h("div", { className: "ds-promise__foot" },
-              h("p", null, h("strong", null, "Abbasiya, Kuwait"), h("span", null, "CBSE and Cambridge IGCSE, from Pre-KG")),
-              h("span", { className: "ds-promise__mark", "aria-hidden": "true" }, "AIIS"))),
-          pair.photo ? h("div", { className: "ds-frame ds-frame--campus" },
-            h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(pair.photo.src), alt: pair.photo.description || "", onLoad: measure })),
-            h("span", { className: "plus", "aria-hidden": "true" }, h("span"))) : null) : null,
-        below.length ? Wide(below) : null));
+  function mediaPaths(value, found) {
+    if (typeof value === "string") {
+      if (MEDIA.test(value) && !/^(https?|data|blob):/.test(value)) found.add(value);
+    } else if (value && typeof value === "object") {
+      Object.keys(value).forEach(function (key) { mediaPaths(value[key], found); });
+    }
+    return found;
   }
 
-  function StandardSection(sec, n) {
-    var alt = (n + 1) % 2 === 1, flip = (n + 1) % 2 === 0;
-    return h("section", { className: "page-section" + (alt ? " page-section--alt" : "") + (flip ? " page-section--flip" : ""), key: n },
-      h("div", { className: "page__wrap" },
-        h("div", { className: "page-section__grid" + (sec.media ? " page-section__grid--media" : "") },
-          h("div", { className: "page-section__copy" },
-            html(accentHeading(sec.heading), "h2", { className: "page-section__heading" }),
-            sec.lead.length ? h("div", { className: "page-content" }, sec.lead.map(Block)) : null),
-          sec.media ? h("div", { className: "page-section__media" }, PhotoCard(sec.media)) : null),
-        sec.wide.length ? Wide(sec.wide) : null));
+  var FRAME_CSS = ".skip-link { display: none; } .hdr { position: absolute !important; }"
+    + "[data-edit] { pointer-events: auto !important; user-select: text !important; cursor: text; border-radius: 3px; outline: 2px dashed transparent; outline-offset: 3px; }"
+    + "[data-edit]:hover { outline-color: #5cb9eb; }"
+    + "[data-edit]:focus { outline: 2px solid #ff6600; }";
+
+  // The finished page, without scripts or the opening animation.
+  function still(html) {
+    return html
+      .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+      .replace(/<noscript>[\s\S]*?<\/noscript>/gi, "")
+      .replace(/media="print" onload="this\.media='all'"/g, "")
+      .replace(/<div class="intro" data-section="intro"[\s\S]*?(?=<!-- build:header -->)/, "")
+      .replace('<html lang="en">', '<html lang="en" data-intro="none" class="reveal-now intro-done">')
+      .replace("<head>", '<head><base href="/">')
+      .replace("</head>", "<style>" + FRAME_CSS + "</style></head>");
   }
 
-  // `sectionStyle: bands`: same markup as the `bandSection` macro, same word as the `bandWord` filter.
-  function bandWord(heading) {
-    var word = String(heading || "").replace(/==/g, "").replace(/\s+(education\s+)?approach$/i, "").replace(/\s+and\s+/gi, " & ").trim();
-    return word.length <= 24 ? word : word.split(" ").filter(function (w) { return w.length >= 5; })[0] || "";
-  }
-  function BandSection(sec, n, navy) {
-    var word = bandWord(sec.heading);
-    var blocks = sec.lead.concat(sec.wide, sec.media ? [sec.media] : []);
-    return h("section", { className: "page-band" + (navy ? " page-band--navy" : ""), key: n },
-      word ? html(inlineMd(word), "p", { className: "page-band__word", "aria-hidden": "true" }) : null,
-      h("div", { className: "page__wrap" },
-        html(accentHeading(sec.heading), "h2", { className: "page-section__heading" }),
-        h("div", { className: "page-content" }, blocks.map(Block))));
-  }
+  var Preview = createClass({
+    getInitialState: function () { return { device: device, formOpen: formOpen, problem: "", hint: null }; },
+    componentDidMount: function () {
+      this.alive = true;
+      this.props.window.addEventListener("resize", this.fit);
+      this.props.window.addEventListener("scroll", this.pin, true);
+      document.documentElement.classList.toggle("ed-form-open", formOpen);
+      this.fit();
+      this.schedule(0);
+    },
+    componentDidUpdate: function (previous) {
+      this.fit();
+      if (previous.entry !== this.props.entry) this.schedule(250);
+    },
+    componentWillUnmount: function () {
+      this.alive = false;
+      clearTimeout(this.timer);
+      clearTimeout(this.typing);
+      this.props.window.removeEventListener("resize", this.fit);
+      this.props.window.removeEventListener("scroll", this.pin, true);
+    },
 
-  // `sectionStyle: showcase` (the last three sections): same markup as the `showcaseSection` macro.
-  function ShowcaseSection(sec, n) {
-    var blocks = sec.lead.concat(sec.wide, sec.media ? [sec.media] : []);
-    return h("section", { className: "page-showcase", key: n },
-      h("div", { className: "page__wrap" },
-        html(accentHeading(sec.heading), "h2", { className: "page-showcase__heading" }),
-        h("div", { className: "page-content" }, blocks.map(function (b, i) { return b.type === "image" ? PhotoCard(b, i) : Block(b, i); }))));
-  }
+    // typing near an edge makes the browser scroll everything around the frame too; only the page inside should move
+    pin: function () {
+      var pane = this.props.window.document;
+      [pane.documentElement, pane.body, this.stage].forEach(function (element) {
+        if (element && (element.scrollTop || element.scrollLeft)) { element.scrollTop = 0; element.scrollLeft = 0; }
+      });
+    },
 
-  // Message pages (pageVariant: message): same split as the `messageSplit` filter in eleventy.config.js and the markup of
-  // src/_layouts/page-message.njk: the portrait beside the letter (opening, body, closing line, sign-off).
-  function messageSplit(rawBlocks) {
-    var all = (rawBlocks || []).filter(function (b) { return b.type !== "image" || b.src; });
-    function plain(b) { return String(b.body || "").replace(/<[^>]+>/g, "").trim(); }
-    var last = all[all.length - 1];
-    var signoff = last && last.type === "richtext" && /<br\s*\/?>/i.test(String(last.body || "")) ? last : null;
-    var rest = signoff ? all.slice(0, -1) : all;
-    var cut = -1;
-    rest.forEach(function (b, i) { if (cut < 0 && (b.type !== "richtext" || plain(b).length > 100)) cut = i; });
-    cut = cut < 0 ? rest.length : cut + 1;
-    var tail = rest.slice(cut);
-    var end = tail[tail.length - 1];
-    var closing = end && end.type === "richtext" && plain(end).length < 90 ? end : null;
-    return { opening: rest.slice(0, cut), body: closing ? tail.slice(0, -1) : tail, closing: closing, signoff: signoff };
-  }
+    schedule: function (wait) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(this.draw, wait);
+    },
 
-  function MessageIntro(data) {
-    var msg = messageSplit(data.blocks);
-    var portrait = data.portrait && data.portrait.src ? data.portrait : null;
-    return h("section", { className: "page-intro page-message" },
-      h("div", { className: "page__wrap" },
-        data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
-        data.intro ? h("div", { className: "page-lead" }, html(inlineMd(data.intro), "p")) : null,
-        h("div", { className: "page-message__split" + (portrait ? " page-message__split--portrait" : "") },
-          portrait ? h("div", { className: "page-message__side" },
-            h("div", { className: "ds-frame page-message__portrait" },
-              h("img", { className: "shape shape--dots ds-frame__dots", src: "/assets/art/shapes/dots.svg", alt: "" }),
-              h("figure", { className: "tp ds-frame__photo" }, h("img", { src: assetUrl(portrait.src), alt: portrait.alt || "" })),
-              h("span", { className: "plus", "aria-hidden": "true" }, h("span")))) : null,
-          h("div", { className: "page-message__text page-content" },
-            h("div", { className: "page-message__open" }, msg.opening.map(function (b, i) {
-              return h("div", { className: i === msg.opening.length - 1 ? "page-message__lead" : "page-message__greet", key: i }, Block(b, i));
-            })),
-            msg.body.length ? h("div", { className: "page-message__body" }, msg.body.map(Block)) : null,
-            msg.closing ? h("div", { className: "page-message__closing" }, Block(msg.closing, "closing")) : null,
-            msg.signoff ? h("div", { className: "page-message__signoff" }, Block(msg.signoff, "signoff")) : null))));
-  }
+    // the frame is as wide as the screen being shown and as tall as fills the pane, then scaled down to the pane's width
+    fit: function () {
+      if (!this.stage || !this.frame) return;
+      var width = WIDTHS[this.state.device];
+      var scale = Math.min(1, this.stage.clientWidth / width);
+      var height = this.props.window.innerHeight - this.stage.getBoundingClientRect().top;
+      Object.assign(this.frame.style, {
+        width: width + "px",
+        height: height / scale + "px",
+        transform: "scale(" + scale + ")",
+        left: Math.max(0, (this.stage.clientWidth - width * scale) / 2) + "px",
+      });
+      this.stage.style.height = height + "px";
+    },
 
-  // The `pageArt` rule in eleventy.config.js: an editor's Banner photo takes the title band; otherwise the page's first photo does
-  // when it is wide enough. The editor only learns a photo's size once it has loaded, hence the state.
-  var PagePreview = createClass({
-    getInitialState: function () { return { wide: "", poster: "" }; },
-    render: function () { return renderPage(this.props, this.state.wide, this.measure, this.state.poster); },
-    measure: function (e) {
-      var img = e.target;
-      if (img.naturalWidth >= 1200 && img.naturalWidth / img.naturalHeight >= 3) this.setState({ wide: img.getAttribute("src") });
-      else if (img.naturalWidth / img.naturalHeight >= 1.9) this.setState({ poster: img.getAttribute("src") });
+    draw: function () {
+      var self = this;
+      load().then(function (preview) {
+        // while someone is typing on the page it is left alone; it is drawn again when they click away
+        if (!self.alive || !self.ready || self.editing) return;
+        var slug = self.props.entry.get("slug");
+        var entry = self.props.entry.get("data").toJS();
+        var swaps = [];
+        mediaPaths(entry, new Set()).forEach(function (path) {
+          var rooted = path.charAt(0) === "/" ? path : "/" + path;
+          if (preview.files.has(rooted)) return;
+          var url = uploads[savedName(path.split("/").pop())] || String(self.props.getAsset(path));
+          if (!url || url === path) return;
+          swaps.push([path, url]);
+          if (IMAGE.test(path) && !sizes[rooted]) self.measure(rooted, url);
+        });
+        // the page is drawn from a tagged copy of the entry, which is how each word on it is traced back to its field
+        var pieces = findStore() ? preview.edit.editablePieces(entry, preview.markdownIt) : [];
+        var html = still(preview.site.render(slug, preview.edit.mark(entry, pieces)));
+        swaps.forEach(function (swap) { html = html.split(swap[0]).join(swap[1]); });
+        var next = new self.props.window.DOMParser().parseFromString(html, "text/html");
+        var main = next.querySelector("main");
+        var found = main ? preview.edit.makeEditable(main, pieces, preview.markdownIt) : new Map();
+        self.show(next);
+        // tags outside the page's main part (the tab title, say) are dropped too
+        self.frame.contentDocument.title = preview.edit.unmark(self.frame.contentDocument.title);
+        var editable = Array.from(found.values());
+        self.chosen = new Map(Array.from(self.frame.contentDocument.querySelectorAll("[data-edit]"), function (element) {
+          return [element, editable[element.getAttribute("data-edit")]];
+        }));
+        self.tools = preview.edit;
+        self.pieces = editable;
+        if (self.state.problem) self.setState({ problem: "" });
+      }).catch(function (error) {
+        console.error(error);
+        if (self.alive) self.setState({ problem: "The preview could not be drawn. Your changes are safe and can still be saved." });
+      });
+    },
+
+    // typing on the page: the words go into the entry as they are typed, and the page is redrawn on leaving them
+    listen: function () {
+      var self = this;
+      var doc = this.frame.contentDocument;
+      var editable = function (event) { return event.target.closest && event.target.closest("[data-edit]"); };
+      doc.addEventListener("focusin", function (event) {
+        var element = editable(event);
+        var piece = element && self.chosen.get(element);
+        if (piece) self.editing = { element: element, piece: piece, shown: element.textContent, html: element.innerHTML, source: piece.value.slice(piece.start, piece.end) };
+      });
+      doc.addEventListener("input", function () {
+        clearTimeout(self.typing);
+        self.typing = setTimeout(self.commit, 300);
+      });
+      doc.addEventListener("focusout", function () {
+        if (!self.editing) return;
+        clearTimeout(self.typing);
+        self.commit();
+        var changed = self.editing.changed;
+        self.editing = null;
+        if (changed) refreshForm();
+        self.schedule(0);
+      });
+      doc.addEventListener("keydown", function (event) {
+        if (!self.editing || (event.key !== "Enter" && event.key !== "Escape")) return;
+        event.preventDefault();
+        if (event.key === "Escape") self.editing.element.innerHTML = self.editing.html;
+        self.editing.element.blur();
+      });
+      // links and buttons go nowhere in the preview; a click on words that cannot be typed on says where to change them
+      doc.addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!editable(event)) self.explain(event.target);
+        else if (self.state.hint) self.setState({ hint: null });
+      }, true);
+      doc.addEventListener("submit", function (event) { event.preventDefault(); }, true);
+    },
+
+    // Where the words under a click come from, when they are not typed on here.
+    explain: function (element) {
+      var words = Array.from(element.childNodes).filter(function (node) { return node.nodeType === 3; })
+        .map(function (node) { return node.nodeValue; }).join(" ").replace(/\s+/g, " ").trim();
+      if (!words || !findStore()) return this.state.hint && this.setState({ hint: null });
+      var slug = this.props.entry.get("slug");
+      var inside = function (selector) { return element.closest(selector); };
+      var elsewhere = null;
+      if (inside("header, footer, nav, .page-crumbs")) elsewhere = ["site", "This is part of the menu or footer.", "Open Menu & footer"];
+      else if (slug === "calendar" && inside('[class*="cal-"]')) elsewhere = ["calendar-dates", "Dates and events are kept in Calendar dates.", "Open Calendar dates"];
+      else if (slug === "fees-schedules" && inside('[class*="fee"]')) elsewhere = ["fee-figures", "Fees and bus areas are kept in Fee figures.", "Open Fee figures"];
+      var kept = JSON.stringify(this.props.entry.get("data").toJS()).indexOf(words) >= 0 || /\d/.test(words);
+      if (elsewhere) this.setState({ hint: { text: elsewhere[1], button: elsewhere[2], slug: elsewhere[0] } });
+      else if (slug === "fee-figures" && !kept) this.setState({ hint: { text: "These words belong to the Fees & Schedules page.", button: "Open that page", slug: "fees-schedules" } });
+      else if (slug === "calendar-dates" && !kept) this.setState({ hint: { text: "These words belong to the School Calendar page.", button: "Open that page", slug: "calendar" } });
+      else if (kept) this.setState({ hint: { text: "Change this one in the form.", button: formOpen ? "" : "Open form" } });
+      else this.setState({ hint: { text: "This wording is built into the page design, so it cannot be changed here yet.", button: "" } });
+    },
+
+    followHint: function () {
+      var slug = this.state.hint.slug;
+      this.setState({ hint: null });
+      if (!slug) return this.toggleForm();
+      var found = findStore().getState().collections.valueSeq().find(function (collection) {
+        return collection.get("files") && collection.get("files").some(function (file) { return file.get("name") === slug; });
+      });
+      if (!found) return;
+      // the editor keeps the old page if sent straight from one to another, so go by way of the list
+      var list = "#/collections/" + found.get("name");
+      window.location.hash = list;
+      setTimeout(function () {
+        if (window.location.hash === list) window.location.hash = list + "/entries/" + slug; // unless the editor chose to stay
+      }, 600);
+    },
+
+    commit: function () {
+      var editing = this.editing;
+      if (!editing) return;
+      var piece = editing.piece;
+      var element = editing.element;
+      var words = element.textContent === editing.shown ? editing.source
+        : this.tools.serialize(element, editing.source, piece.raw).replace(/\s*\n\s*/g, " ").trim();
+      if (words === piece.value.slice(piece.start, piece.end)) return;
+      var previous = piece.value;
+      var value = this.tools.rewrite(this.pieces, piece, words);
+      if (writeField(this.props.entry.get("slug"), piece.path, previous, value)) editing.changed = true;
+    },
+
+    toggleForm: function () {
+      var self = this;
+      formOpen = !formOpen;
+      document.documentElement.classList.toggle("ed-form-open", formOpen);
+      this.setState({ formOpen: formOpen }, function () { self.fit(); });
+    },
+
+    // a new photo's size decides where the page puts it, so learn it and draw again
+    measure: function (path, url) {
+      var self = this;
+      var image = new this.props.window.Image();
+      image.onload = function () {
+        sizes[path] = { w: image.naturalWidth, h: image.naturalHeight };
+        self.schedule(0);
+      };
+      image.src = url;
+    },
+
+    show: function (next) {
+      var doc = this.frame.contentDocument;
+      var scroll = doc.documentElement.scrollTop;
+      if (this.head !== next.head.innerHTML) {
+        this.head = next.head.innerHTML;
+        doc.head.innerHTML = this.head;
+      }
+      Array.from(next.documentElement.attributes).forEach(function (attribute) { doc.documentElement.setAttribute(attribute.name, attribute.value); });
+      doc.body.innerHTML = next.body.innerHTML;
+      doc.documentElement.style.scrollBehavior = "auto";
+      doc.documentElement.scrollTop = scroll;
+    },
+
+    choose: function (name) {
+      var self = this;
+      device = name;
+      this.setState({ device: name }, function () { self.fit(); });
+    },
+
+    render: function () {
+      var self = this;
+      var button = function (name, label) {
+        return h("button", {
+          type: "button",
+          className: "sp-device" + (self.state.device === name ? " is-on" : ""),
+          "aria-pressed": self.state.device === name,
+          onClick: function () { self.choose(name); },
+        }, label);
+      };
+      return h("div", { className: "sp" },
+        h("div", { className: "sp-bar" },
+          h("button", { type: "button", className: "sp-device sp-form", "aria-pressed": this.state.formOpen, onClick: this.toggleForm },
+            this.state.formOpen ? "Hide form" : "Open form"),
+          button("computer", "Computer"), button("phone", "Phone"),
+          h("span", { className: "sp-hint" }, "Click any text on the page to change it")),
+        this.state.problem ? h("p", { className: "sp-problem", role: "alert" }, this.state.problem) : null,
+        this.state.hint ? h("p", { className: "sp-note", role: "status" },
+          this.state.hint.text,
+          this.state.hint.button ? h("button", { type: "button", className: "sp-device", onClick: this.followHint }, this.state.hint.button) : null,
+          h("button", { type: "button", className: "sp-device", "aria-label": "Close", onClick: function () { self.setState({ hint: null }); } }, "✕")) : null,
+        h("div", { className: "sp-stage", ref: function (node) { self.stage = node; } },
+          h("iframe", {
+            className: "sp-frame",
+            title: "Page preview",
+            // no scripts run in the preview, whatever a page's text holds
+            srcDoc: "<!doctype html><html><head><meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'none'\"></head><body></body></html>",
+            ref: function (node) { self.frame = node; },
+            onLoad: function () { self.ready = true; self.head = null; self.editing = null; self.chosen = new Map(); self.listen(); self.fit(); self.schedule(0); },
+          })));
     },
   });
 
-  function renderPage(props, wideSrc, measure, posterSrc) {
-    var data = props.entry.get("data").toJS();
-    var sectioned = pageSections(data.blocks);
-    var first = sectioned.hero && { src: assetUrl(sectioned.hero.src), alt: sectioned.hero.description };
-    var chosen = data.heroImage && data.heroImage.src ? assetUrl(data.heroImage.src) : "";
-    var banner = chosen || (first && first.src === wideSrc ? wideSrc : "");
-    var heroPhoto = first && first.src === banner ? null : first;
-    var intro = sectioned.intro;
-
-    // the first intro paragraph becomes the lead paragraph, like the site (the `splitLead` filter)
-    var leadHtml = "", openingHtml = "", firstConsumed = false;
-    if (intro.blocks.length && intro.blocks[0].type === "richtext") {
-      var rendered = intro.blocks[0].raw ? String(intro.blocks[0].body || "") : blockMd(intro.blocks[0].body);
-      var m = rendered.replace(/^\s+/, "").match(/^<p>[\s\S]*?<\/p>\s*/);
-      leadHtml = m ? m[0].trim() : "";
-      openingHtml = m ? rendered.replace(/^\s+/, "").slice(m[0].length) : rendered;
-      firstConsumed = true;
-    }
-    var isPair = function (b) { return b.type === "story"; };
-    var pairs = intro.blocks.filter(isPair);
-    var introRest = (firstConsumed ? intro.blocks.slice(1) : intro.blocks).filter(function (b) { return !isPair(b); });
-    var hasBody = openingHtml.trim() || introRest.length || intro.media;
-
-    var isStandard = !data.pageVariant && !(data.blocks || []).some(isPair);
-    var std = isStandard ? standardSections(data.blocks, banner, posterSrc) : null;
-    // until the first photo has loaded its width is unknown, so it is measured off screen (it may belong behind the title)
-    var probe = isStandard && first && !chosen && !banner
-      ? h("img", { src: first.src, alt: "", onLoad: measure, style: { display: "none" } }) : null;
-
-    return h("div", { className: "page" + (data.pageVariant ? " page--" + data.pageVariant : "") + (isStandard ? " page--standard" : "") + (data.sectionStyle === "showcase" ? " page--showcase" : "") + (banner ? " page--banner" : ""), style: { "--page-top": "28px" } },
-      h("div", { className: "page-masthead", style: banner ? { "--banner": "url('" + banner + "')", "--hdr": "0px" } : {} },
-        data.eyebrow ? html(inlineMd(data.eyebrow), "p", { className: "page-masthead__eyebrow" }) : null,
-        html(inlineMd(data.title), "h1", { className: "page-masthead__title" }),
-        h("span", { className: "page-masthead__notch", "aria-hidden": "true" })),
-      probe,
-      isStandard ? StandardIntro(data, std, measure) : data.pageVariant === "message" ? MessageIntro(data) : h("section", { className: "page-intro" },
-        h("div", { className: "page__wrap" },
-          data.lead ? html(accentHeading(data.lead), "h2", { className: "page-intro__heading" }) : null,
-          leadHtml ? html(leadHtml, "div", { className: "page-lead" + (leadHtml.replace(/<[^>]+>/g, "").length > 240 ? " page-lead--long" : "") }) : null,
-          data.pageVariant === "fees" ? h("p", { className: "page-lead" }, "The fee finder, tables and notes on this page are filled from Admissions · Fee figures.") : null,
-          data.pageVariant === "calendar" ? h("p", { className: "page-lead" }, "The calendar and key date cards on this page are filled from School Life · Calendar dates.") : null,
-          data.pageVariant === "anthem" ? h("p", { className: "page-lead" }, "On this page the first block is the letterhead, the second the anthem and the third the video, which stays beside the lyrics.") : null,
-          data.pageVariant === "amenity" ? h("p", { className: "page-lead" }, "On the site, the callout becomes the highlight card beside the opening, and the feature cards or list become a row of cards under it.") : null,
-          data.pageVariant === "community" ? h("p", { className: "page-lead" }, "On the site, each section’s design follows what it holds: “### Name” lists become a document register, a point list becomes report covers, fact tiles a figures band and buttons the closing box.") : null,
-          data.pageVariant === "gallery" ? h("p", { className: "page-lead" }, "On the site, each album of the Photo gallery block becomes a filter button above rows of photos.") : null,
-          data.pageVariant === "clubs" ? h("p", { className: "page-lead" }, "On the site, each “### Group name” list below becomes a tab and a set of club tiles.") : null,
-          hasBody ? h("div", { className: "page-section__grid page-intro__body" + (intro.media ? " page-section__grid--media" : "") },
-            h("div", { className: "page-section__copy" },
-              h("div", { className: "page-content" },
-                openingHtml.trim() ? html(wrapTables(openingHtml), "div") : null,
-                introRest.map(Block))),
-            intro.media ? h("div", { className: "page-section__media" }, PhotoCard(intro.media)) : null) : null,
-          pairs.map(Block))),
-      heroPhoto && !isStandard ? h("div", { className: "page-photo" },
-        h("div", { className: "page__wrap" },
-          h("div", { className: "ds-frame page-photo__frame" },
-            h("figure", { className: "tp ds-frame__photo" }, h("img", { src: heroPhoto.src, alt: heroPhoto.alt || "", onLoad: measure })),
-            h("span", { className: "plus", "aria-hidden": "true" }, h("span"))))) : null,
-      h("div", { className: "page-sections" }, isStandard ? std.sections.map(function (sec, n) {
-        if (data.sectionStyle === "bands") return BandSection(sec, n, (n + 1) % 2 === 0);
-        if (data.sectionStyle === "showcase" && n >= std.sections.length - 3 && !(sec.wide[0] && sec.wide[0].type === "photocards")) return ShowcaseSection(sec, n);
-        if (sec.band || (data.sectionStyle === "last-band" && n === std.sections.length - 1)) return BandSection(sec, n, true);
-        return StandardSection(sec, n);
-      })
-        : sectioned.sections.map(function (sec, n) { return Section(sec, n, (n + 1) % 2 === 0, (n + 1) % 2 === 1); })));
-  }
-
-  // ---- outline preview for the structured files ----------------------------
-
-  // Keys that are plumbing rather than content.
-  function isHidden(key) {
-    return key.charAt(0) === "_" || key === "placeholder" || /DataK$/.test(key);
-  }
-
-  function label(key) {
-    var spaced = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[-_]/g, " ");
-    return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
-  }
-
-  function visibleKeys(obj) {
-    return Object.keys(obj).filter(function (k) { return !isHidden(k); });
-  }
-
-  // Renders ==highlight== markers the way the site does.
-  function text(s) {
-    var parts = decode(s).split("==");
-    return parts.map(function (part, i) {
-      return i % 2 ? h("mark", { key: i }, part) : part;
-    });
-  }
-
-  function Value(value, key) {
-    if (value === null || value === undefined || value === "") return h("span", { className: "ol-empty" }, "empty");
-    if (typeof value === "boolean") return value ? "Yes" : "No";
-    if (typeof value === "number") return String(value);
-
-    if (typeof value === "string") {
-      if (IMAGE_RE.test(value) && /^(\/|https?:|assets\/)/.test(value)) {
-        return h("img", { className: "ol-img", src: assetUrl(value), alt: "" });
-      }
-      if (VIDEO_RE.test(value)) return h("span", { className: "ol-chip" }, "Video file: " + value.split("/").pop());
-      if (/^https?:\/\//.test(value) || /^\/[\w\-\/#?=&.]*$/.test(value)) return h("span", { className: "ol-link" }, value);
-      return h("span", null, text(value));
-    }
-
-    if (Array.isArray(value)) {
-      if (value.every(function (v) { return typeof v === "string"; })) {
-        return h("ul", { className: "ol-lines" }, value.map(function (v, i) { return h("li", { key: i }, text(v)); }));
-      }
-      return h("div", { className: "ol-cards" }, value.map(function (item, i) {
-        return h("div", { className: "ol-card", key: i }, Value(item, key));
-      }));
-    }
-
-    // Objects: { text, placeholder } collapses to just the text; { src, alt } is a picture.
-    var keys = visibleKeys(value);
-    if (keys.length === 1 && keys[0] === "text") return Value(value.text, key);
-    if (value.src !== undefined && keys.every(function (k) { return k === "src" || k === "alt"; })) {
-      return h("figure", { className: "ol-photo" },
-        value.src ? h("img", { className: "ol-img", src: assetUrl(value.src), alt: value.alt || "" }) : h("div", { className: "ol-nophoto" }, "No image yet"),
-        value.alt ? h("figcaption", null, value.alt) : null);
-    }
-    return h("dl", { className: "ol-fields" }, keys.map(function (k) {
-      return [h("dt", { key: k + "t" }, label(k)), h("dd", { key: k + "d" }, Value(value[k], k))];
-    }));
-  }
-
-  function Outline(props) {
-    var data = props.entry.get("data").toJS();
-    return h("div", { className: "ol" }, visibleKeys(data).map(function (key) {
-      return h("section", { className: "ol-section", key: key },
-        h("h2", null, label(key)),
-        Value(data[key], key));
-    }));
-  }
-
-  // ---- registration --------------------------------------------------------
-
-  CMS.registerPreviewStyle("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@100..900&family=Montserrat:ital,wght@0,400..800;1,400..800&display=swap");
-  ["tokens", "base", "shapes", "page", "divisions", "closing", "design"].forEach(function (name) { CMS.registerPreviewStyle("/css/" + name + ".css"); });
   CMS.registerPreviewStyle("/admin/preview.css");
 
-  // Decap looks up a preview by file name inside a files collection, so every inner page
-  // needs its own registration. Keep this list in step with the `file: content/pages/*.md`
-  // entries under the "pages" collection in config.yml.
-  var INNER_PAGES = [
+  // Decap looks up a preview by file name inside a files collection, so every file needs its own registration. Keep this list
+  // in step with config.yml.
+  var FILES = [
+    "homepage", "our-story", "fee-figures", "calendar-dates",
     "chairmans-message", "principals-message", "vision-mission", "vice-principal-message",
     "kindergarten-school", "primary-school", "middle-school", "student-leadership-program",
     "curriculum-choices", "weekly-test-curriculum", "subject-enrichment-activities",
@@ -569,10 +385,7 @@
     "our-history", "our-campus", "outcomes", "inquire", "visit-campus", "how-to-apply",
     "admissions-events", "parent-life", "calendar", "contact", "careers", "gallery"
   ];
-  INNER_PAGES.forEach(function (file) {
-    CMS.registerPreviewTemplate(file, PagePreview);
-  });
-  ["homepage", "our-story", "site", "fee-figures", "calendar-dates"].forEach(function (file) {
-    CMS.registerPreviewTemplate(file, Outline);
+  FILES.forEach(function (file) {
+    CMS.registerPreviewTemplate(file, Preview);
   });
 })();

@@ -16,7 +16,7 @@
 {#- School Life pages share a few finishing touches (page.css, "School Life") and keep the school's "to confirm" notes private -#}
 {% set inLife = nav and (nav.title | lower) == "school life" %}
 {#- the eyebrow only shows when it adds something: the menu section is already in the breadcrumbs -#}
-{% set eyebrowText = eyebrow if (eyebrow and not (nav and (eyebrow | lower | trim) == (nav.title | lower | trim))) else "" %}
+{% set eyebrowText = eyebrow if (eyebrow and not (nav and (eyebrow | unmarked | lower | trim) == (nav.title | lower | trim))) else "" %}
 {% set sectioned = blocks | pageSections %}
 {% set art = heroImage | pageArt(sectioned.hero) %}
 {% set bannerSrc = banner or art.banner %}

@@ -50,6 +50,7 @@
 
   // The icon for one point, or "" when no words match (the page then shows a star).
   function iconFor(label) {
+    label = String(label || "").replace(/[\ue100-\uf8ff]/g, ""); // the editor preview's invisible word tags
     var text = plain(label).toLowerCase();
     for (var i = 0; i < RULES.length; i++) if (RULES[i][1].test(text)) return RULES[i][0];
     return "";
