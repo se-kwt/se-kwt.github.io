@@ -614,6 +614,29 @@ collections:
               - { label: "2nd instalment", name: second, widget: number, value_type: int, min: 0 }
               - { label: "3rd instalment", name: third, widget: number, value_type: int, min: 0 }
               - { label: "Note shown with this class", name: note, widget: text, required: false }
+          - { label: "Fee finder: \"not included\" heading", name: notIncludedHeading, widget: string, required: false }
+          - { label: "Not included in the CBSE fee", name: notIncluded, widget: list, required: false, field: { label: Item, name: item, widget: string }, hint: "Shown under the fee finder's result. Leave empty to hide it." }
+          - label: "IGCSE fees"
+            name: igcse
+            widget: object
+            required: false
+            collapsed: true
+            hint: "Shown on the page, next to the CBSE figures above, once a class is added here."
+            fields:
+              - { label: "Tuition intro", name: tuitionText, widget: text, required: false }
+              - { label: "Not included in the IGCSE fee", name: notIncluded, widget: list, required: false, field: { label: Item, name: item, widget: string } }
+              - { label: "Instalment dates", name: instalmentDates, widget: list, required: false, field: { label: Date, name: date, widget: string }, hint: "Three dates, first to third." }
+              - label: "Tuition by class (KD)"
+                name: classes
+                widget: list
+                required: false
+                summary: "{{fields.name}}: {{fields.first}} + {{fields.second}} + {{fields.third}}"
+                fields:
+                  - { label: Class, name: name, widget: string }
+                  - { label: "1st instalment", name: first, widget: number, value_type: int, min: 0 }
+                  - { label: "2nd instalment", name: second, widget: number, value_type: int, min: 0 }
+                  - { label: "3rd instalment", name: third, widget: number, value_type: int, min: 0 }
+                  - { label: "Note shown with this class", name: note, widget: text, required: false }
           - { label: "Bus heading", name: busHeading, widget: string }
           - { label: "Bus intro", name: busText, widget: text }
           - label: "Bus fees by area (KD per year)"

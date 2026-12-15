@@ -3,15 +3,45 @@
   "finderHeading": "Work out your child’s fees",
   "tuitionHeading": "Tuition fees",
   "tuitionText": "Fees are payable in three instalments across the academic year: 1 April, 1 September and 1 December.",
+  "notIncludedHeading": "Not included in this fee",
+  "notIncluded": ["Books", "Uniform", "ICT", "CBSE board exam fees"],
+  "igcse": {
+    "notIncluded": ["Books", "Uniform", "ICT"],
+    "tuitionText": "Fees are payable in three instalments across the academic year: 1 September, 1 December and 1 March.",
+    "instalmentDates": ["1 September", "1 December", "1 March"],
+    "classes": [
+      { "name": "Year 1", "first": 270, "second": 265, "third": 265 },
+      { "name": "Year 2", "first": 270, "second": 265, "third": 265 },
+      { "name": "Year 3", "first": 270, "second": 265, "third": 265 },
+      { "name": "Year 4", "first": 270, "second": 265, "third": 265 },
+      { "name": "Year 5", "first": 270, "second": 265, "third": 265 },
+      { "name": "Year 6", "first": 270, "second": 265, "third": 265 },
+      { "name": "Year 7", "first": 320, "second": 315, "third": 315 },
+      { "name": "Year 8", "first": 320, "second": 315, "third": 315 },
+      { "name": "Year 9", "first": 400, "second": 400, "third": 400 },
+      { "name": "Year 10", "first": 400, "second": 400, "third": 400 },
+      { "name": "Year 11", "first": 400, "second": 400, "third": 400 },
+      { "name": "Year 12 (AS Level)", "first": 400, "second": 400, "third": 400 }
+    ]
+  },
   "busHeading": "School bus fees",
   "busText": "One fee for the year, set by the area you live in.",
   "notesHeading": "Good to know",
   "classes": [
     { "name": "LKG", "first": 195, "second": 190, "third": 190 },
     { "name": "UKG", "first": 195, "second": 190, "third": 190 },
-    { "name": "Grade 1–4", "first": 240, "second": 230, "third": 230 },
-    { "name": "Grade 5–8", "first": 280, "second": 260, "third": 260 },
-    { "name": "Grade 9–12", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." }
+    { "name": "Grade 1", "first": 240, "second": 230, "third": 230 },
+    { "name": "Grade 2", "first": 240, "second": 230, "third": 230 },
+    { "name": "Grade 3", "first": 240, "second": 230, "third": 230 },
+    { "name": "Grade 4", "first": 240, "second": 230, "third": 230 },
+    { "name": "Grade 5", "first": 280, "second": 260, "third": 260 },
+    { "name": "Grade 6", "first": 280, "second": 260, "third": 260 },
+    { "name": "Grade 7", "first": 280, "second": 260, "third": 260 },
+    { "name": "Grade 8", "first": 280, "second": 260, "third": 260 },
+    { "name": "Grade 9", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." },
+    { "name": "Grade 10", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." },
+    { "name": "Grade 11", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." },
+    { "name": "Grade 12", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." }
   ],
   "transport": [
     { "fee": 120, "areas": ["Abbasiya", "Jleeb", "Ishbiliya"] },

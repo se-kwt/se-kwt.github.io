@@ -25,22 +25,28 @@
         <div class="fee-finder" data-fee-finder hidden>
           <form class="fee-form">
             <h3 class="fee-form__title">{{ fees.finderHeading }}</h3>
-            <fieldset class="fee-form__group">
-              <legend class="fee-form__label"><span class="fee-step" aria-hidden="true">1</span>Your child’s class</legend>
+{% set both = fees.curricula.length > 1 %}{% if both %}            <fieldset class="fee-form__group">
+              <legend class="fee-form__label"><span class="fee-step" aria-hidden="true">1</span>Curriculum</legend>
               <div class="fee-chips">
-{% for c in fees.classes %}                <label class="fee-chip"><input type="radio" name="fee-class" value="{{ loop.index0 }}" data-name="{{ c.name }}" data-first="{{ c.first }}" data-second="{{ c.second }}" data-third="{{ c.third }}" data-note="{{ c.note }}"{% if loop.first %} checked{% endif %}><span>{{ c.name }}</span></label>
+{% for cur in fees.curricula %}                <label class="fee-chip"><input type="radio" name="fee-curriculum" value="{{ cur.key }}" data-name="{{ cur.name }}" data-first-date="{{ cur.instalmentDates[0] }}" data-second-date="{{ cur.instalmentDates[1] }}" data-third-date="{{ cur.instalmentDates[2] }}"{% if loop.first %} checked{% endif %}><span>{{ cur.name }}</span></label>
 {% endfor %}              </div>
             </fieldset>
+{% endif %}            <fieldset class="fee-form__group">
+              <legend class="fee-form__label"><span class="fee-step" aria-hidden="true">{% if both %}2{% else %}1{% endif %}</span>Your child’s class</legend>
+{% for cur in fees.curricula %}              <div class="fee-chips" data-classes="{{ cur.key }}"{% if not loop.first %} hidden{% endif %}>
+{% for c in cur.classes %}                <label class="fee-chip"><input type="radio" name="fee-class" value="{{ c.index }}" data-name="{{ c.name }}" data-first="{{ c.first }}" data-second="{{ c.second }}" data-third="{{ c.third }}" data-note="{{ c.note }}"{% if c.index == 0 %} checked{% endif %}><span>{{ c.name }}</span></label>
+{% endfor %}              </div>
+{% endfor %}            </fieldset>
             <div class="fee-form__group">
-              <label class="fee-form__label" for="fee-area"><span class="fee-step" aria-hidden="true">2</span>School bus from your area</label>
+              <label class="fee-form__label" for="fee-area"><span class="fee-step" aria-hidden="true">{% if both %}3{% else %}2{% endif %}</span>School bus from your area</label>
               <select id="fee-area" class="fee-select">
                 <option value="0">No school bus</option>
 {% for a in fees.areas %}                <option value="{{ a.fee }}" data-group="{{ a.group }}">{{ a.area }}</option>
 {% endfor %}              </select>
             </div>
           </form>
-{% set first = fees.classes[0] %}          <div class="fee-result">
-            <p class="fee-result__for"><span data-fee="class">{{ first.name }}</span> · <span data-fee="area">No school bus</span></p>
+{% set main = fees.curricula[0] %}{% set first = main.classes[0] %}          <div class="fee-result">
+            <p class="fee-result__for">{% if both %}<span data-fee="curriculum">{{ main.name }}</span> · {% endif %}<span data-fee="class">{{ first.name }}</span> · <span data-fee="area">No school bus</span></p>
             <p class="fee-result__label">Total for the year</p>
             <p class="fee-result__total" data-fee="total">KD {{ first.total }}</p>
             <dl class="fee-result__split">
@@ -49,11 +55,15 @@
             </dl>
             <p class="fee-result__sub">Tuition in three instalments</p>
             <ol class="fee-pay">
-{% for amount in first.instalments %}              <li><span class="fee-pay__date">{{ fees.instalmentDates[loop.index0] }}</span><strong data-fee="instalment">KD {{ amount }}</strong></li>
+{% for amount in first.instalments %}              <li><span class="fee-pay__date" data-fee="date">{{ main.instalmentDates[loop.index0] }}</span><strong data-fee="instalment">KD {{ amount }}</strong></li>
 {% endfor %}            </ol>
             <p class="fee-result__note" data-fee="bus-note" hidden>The bus fee is separate from these instalments and is paid in advance for the term.</p>
             <p class="fee-result__note" data-fee="class-note"{% if not first.note %} hidden{% endif %}>{{ first.note }}</p>
-            <p class="sr" aria-live="polite" data-fee="announce"></p>
+{% for cur in fees.curricula %}{% if cur.notIncluded.length %}            <div class="fee-excluded" data-excluded="{{ cur.key }}"{% if not loop.first %} hidden{% endif %}>
+              <p class="fee-excluded__title">{{ fees.notIncludedHeading }}</p>
+              <ul>{% for item in cur.notIncluded %}<li>{{ item }}</li>{% endfor %}</ul>
+            </div>
+{% endif %}{% endfor %}            <p class="sr" aria-live="polite" data-fee="announce"></p>
           </div><!-- /fee-result -->
         </div>
       </div>
@@ -62,29 +72,36 @@
 {% block photo %}{% endblock %}
 {% block sections %}
     <!-- 3. the full tables and notes -->
+{% set both = fees.curricula.length > 1 %}
     <div class="page-sections">
       <section class="fees-section fees-section--alt" id="tuition" aria-labelledby="tuition-title">
         <div class="page__wrap">
           <h2 class="page-section__heading" id="tuition-title">{{ fees.tuitionHeading | accentHeading | safe }}</h2>
-          <p class="fees-section__text">{{ fees.tuitionText }}</p>
-          <table class="fees-table" role="table">
-            <caption class="sr">Tuition fees by class, in Kuwaiti dinars</caption>
+{% if both %}          <div class="fees-tabs" role="tablist" aria-label="Curriculum" data-fee-tabs hidden>
+{% for cur in fees.curricula %}            <button type="button" role="tab" id="tab-{{ cur.key }}" aria-controls="{{ cur.key }}">{{ cur.name }}</button>
+{% endfor %}          </div>
+{% endif %}{% for cur in fees.curricula %}          <div class="fees-panel" id="{{ cur.key }}"{% if both %} role="tabpanel" aria-labelledby="tab-{{ cur.key }}"{% endif %}>
+{% if both %}          <h3 class="fees-section__curriculum">{{ cur.name }}</h3>
+{% endif %}{% if cur.tuitionText %}          <p class="fees-section__text">{{ cur.tuitionText }}</p>
+{% endif %}          <table class="fees-table" role="table">
+            <caption class="sr">{% if both %}{{ cur.name }} tuition{% else %}Tuition{% endif %} fees by class, in Kuwaiti dinars</caption>
             <thead role="rowgroup">
               <tr role="row">
                 <th role="columnheader" scope="col">Class</th>
-{% for date in fees.instalmentDates %}                <th role="columnheader" scope="col">{{ date }}</th>
+{% for date in cur.instalmentDates %}                <th role="columnheader" scope="col">{{ date }}</th>
 {% endfor %}                <th role="columnheader" scope="col">Total per year</th>
               </tr>
             </thead>
             <tbody role="rowgroup">
-{% for c in fees.classes %}              <tr role="row" data-class="{{ loop.index0 }}">
+{% for c in cur.classes %}              <tr role="row" data-class="{{ c.index }}">
                 <th role="rowheader" scope="row">{{ c.name }}</th>
-{% for amount in c.instalments %}                <td data-label="{{ fees.instalmentDates[loop.index0] }}" role="cell">{{ amount }}</td>
+{% for amount in c.instalments %}                <td data-label="{{ cur.instalmentDates[loop.index0] }}" role="cell">{{ amount }}</td>
 {% endfor %}                <td data-label="Total per year" role="cell" class="fees-table__total">KD {{ c.total }}</td>
               </tr>
 {% endfor %}            </tbody>
           </table>
-          <p class="fees-section__unit">All amounts are in Kuwaiti dinars (KD).</p>
+          </div>
+{% endfor %}          <p class="fees-section__unit">All amounts are in Kuwaiti dinars (KD).</p>
         </div>
       </section>
 

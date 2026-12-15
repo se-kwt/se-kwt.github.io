@@ -341,8 +341,11 @@ test("the fees page shows a fee finder and tables with the totals added up", () 
   const page = main("fees-schedules");
   assert.match(page, /class="page page--fees page--banner"/);
   assert.match(page, /data-fee-finder hidden/); // shown by fees.js; without scripts the tables are the whole answer
-  assert.equal([...page.matchAll(/type="radio" name="fee-class"/g)].length, 5);
-  assert.deepEqual([...page.matchAll(/<td data-label="Total per year"[^>]*>KD (\d+)<\/td>/g)].map((m) => Number(m[1])), [575, 575, 700, 800, 990]);
+  assert.equal([...page.matchAll(/type="radio" name="fee-class"/g)].length, 26); // LKG to Grade 12 (CBSE), then Year 1 to Year 12 (IGCSE)
+  assert.deepEqual([...page.matchAll(/<td data-label="Total per year"[^>]*>KD (\d+)<\/td>/g)].map((m) => Number(m[1])), [
+    575, 575, 700, 700, 700, 700, 800, 800, 800, 800, 990, 990, 990, 990,
+    800, 800, 800, 800, 800, 800, 950, 950, 1200, 1200, 1200, 1200,
+  ]);
   assert.doesNotMatch(page, /style="text-align/);
 });
 

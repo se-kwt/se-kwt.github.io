@@ -40,6 +40,20 @@ test("the fee figures and calendar dates preview on their own pages", () => {
   assert.equal(main(preview.render("calendar-dates", data.calendar)), main(built("calendar")));
 });
 
+test("adding IGCSE classes puts both curricula in the finder and the tables", () => {
+  const igcse = { instalmentDates: ["1 September", "1 December", "1 March"], classes: [{ name: "Year 1", first: 3, second: 2, third: 1 }] };
+  const page = preview.render("fee-figures", { ...data.fees, igcse });
+  assert.equal([...page.matchAll(/name="fee-curriculum"/g)].length, 2);
+  assert.deepEqual([...page.matchAll(/role="tab" id="tab-(?:cbse|igcse)"[^>]*>([^<]+)/g)].map((m) => m[1]), ["CBSE", "IGCSE"]);
+});
+
+test("the fee finder lists what each curriculum's fee leaves out", () => {
+  const page = preview.render("fee-figures", data.fees);
+  const lists = [...page.matchAll(/data-excluded="(\w+)"[\s\S]*?<ul>([\s\S]*?)<\/ul>/g)].map((m) => [m[1], [...m[2].matchAll(/<li>([^<]+)/g)].map((li) => li[1])]);
+  assert.deepEqual(lists, [["cbse", data.fees.notIncluded], ["igcse", data.fees.igcse.notIncluded]]);
+  assert.ok(!data.fees.igcse.notIncluded.some((item) => item.includes("CBSE")));
+});
+
 test("the tags used to trace words back to their fields leave every page as it was", () => {
   const md = new MarkdownIt({ html: true, typographer: true });
   const entries = [...slugs().map((slug) => [slug, frontMatter(slug), slug]), ["homepage", data.homepage, ""], ["our-story", data.ourStory, "our-story"],
