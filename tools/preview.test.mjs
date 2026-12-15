@@ -48,10 +48,11 @@ test("adding IGCSE classes puts both curricula in the finder and the tables", ()
 });
 
 test("the fee finder lists what each curriculum's fee leaves out", () => {
-  const page = preview.render("fee-figures", data.fees);
+  const fees = { ...data.fees, notIncluded: ["Books", "Uniform", "CBSE board exam fees"], igcse: { ...data.fees.igcse, notIncluded: ["Books", "Uniform"] } };
+  const page = preview.render("fee-figures", fees);
   const lists = [...page.matchAll(/data-excluded="(\w+)"[\s\S]*?<ul>([\s\S]*?)<\/ul>/g)].map((m) => [m[1], [...m[2].matchAll(/<li>([^<]+)/g)].map((li) => li[1])]);
-  assert.deepEqual(lists, [["cbse", data.fees.notIncluded], ["igcse", data.fees.igcse.notIncluded]]);
-  assert.ok(!data.fees.igcse.notIncluded.some((item) => item.includes("CBSE")));
+  assert.deepEqual(lists, [["cbse", fees.notIncluded], ["igcse", fees.igcse.notIncluded]]);
+  assert.doesNotMatch(preview.render("fee-figures", data.fees), /data-excluded/); // an empty list shows nothing
 });
 
 test("the tags used to trace words back to their fields leave every page as it was", () => {

@@ -639,12 +639,18 @@ collections:
                   - { label: "Note shown with this class", name: note, widget: text, required: false }
           - { label: "Bus heading", name: busHeading, widget: string }
           - { label: "Bus intro", name: busText, widget: text }
+          - label: "Bus instalment dates"
+            name: transportDates
+            widget: list
+            field: { label: Date, name: date, widget: string }
+            hint: "Three dates, first to third."
           - label: "Bus fees by area (KD per year)"
             name: transport
             widget: list
             summary: "KD {{fields.fee}}"
             fields:
               - { label: "Fee for the year", name: fee, widget: number, value_type: int, min: 0 }
+              - { label: "Instalments", name: instalments, widget: list, required: false, field: { label: Amount, name: amount, widget: number, value_type: int, min: 0 }, hint: "Three amounts, first to third. They should add up to the fee for the year." }
               - { label: Areas, name: areas, widget: list, field: { label: Area, name: area, widget: string } }
           - label: "Bus rules"
             name: transportRules

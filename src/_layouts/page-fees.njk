@@ -113,7 +113,8 @@
 {% for g in fees.transport %}            <li class="fees-bus__card" data-group="{{ loop.index0 }}">
               <p class="fees-bus__fee"><span>KD</span> {{ g.fee }}</p>
               <p class="fees-bus__per">per year</p>
-              <ul class="fees-bus__areas">{% for area in g.areas %}<li>{{ area }}</li>{% endfor %}</ul>
+{% if g.instalments %}              <ul class="fees-bus__split">{% for amount in g.instalments %}<li><span>{{ fees.transportDates[loop.index0] }}</span><strong>{{ amount }}</strong></li>{% endfor %}</ul>
+{% endif %}              <ul class="fees-bus__areas">{% for area in g.areas %}<li>{{ area }}</li>{% endfor %}</ul>
             </li>
 {% endfor %}          </ul>
           <ul class="fees-rules">

@@ -4,9 +4,9 @@
   "tuitionHeading": "Tuition fees",
   "tuitionText": "Fees are payable in three instalments across the academic year: 1 April, 1 September and 1 December.",
   "notIncludedHeading": "Not included in this fee",
-  "notIncluded": ["Books", "Uniform", "ICT", "CBSE board exam fees"],
+  "notIncluded": [],
   "igcse": {
-    "notIncluded": ["Books", "Uniform", "ICT"],
+    "notIncluded": [],
     "tuitionText": "Fees are payable in three instalments across the academic year: 1 September, 1 December and 1 March.",
     "instalmentDates": ["1 September", "1 December", "1 March"],
     "classes": [
@@ -25,7 +25,7 @@
     ]
   },
   "busHeading": "School bus fees",
-  "busText": "One fee for the year, set by the area you live in.",
+  "busText": "Set by the area you live in, and paid in three instalments across the year.",
   "notesHeading": "Good to know",
   "classes": [
     { "name": "LKG", "first": 195, "second": 190, "third": 190 },
@@ -44,24 +44,51 @@
     { "name": "Grade 12", "first": 330, "second": 330, "third": 330, "note": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." }
   ],
   "transport": [
-    { "fee": 120, "areas": ["Abbasiya", "Jleeb", "Ishbiliya"] },
-    { "fee": 170, "areas": ["Farwaniya", "Khaitan", "Omariya", "Jaber Al Ahmad"] },
-    { "fee": 200, "areas": ["Salmiya", "Sabah Al Salem", "Abdullah Mubarak"] },
-    { "fee": 230, "areas": ["Hawally", "Jabriya", "Fintas", "Mangaf", "Fahaheel"] }
+    { "fee": 120, "instalments": [40, 40, 40], "areas": ["Abbasiya", "Jleeb", "Ishbiliya"] },
+    {
+      "fee": 170,
+      "instalments": [57, 57, 56],
+      "areas": ["Farwaniya", "Khaitan", "Omariya", "Abdullah Mubarak", "Reggae", "Andalous", "Sulabiya", "Sabah Al Naser", "Jaber Al Ahmad"]
+    },
+    { "fee": 200, "instalments": [67, 67, 66], "areas": ["Salmiya", "Sabah Al Salem", "West Abdullah Mubarak", "South Abdullah Mubarak"] },
+    {
+      "fee": 230,
+      "instalments": [77, 77, 76],
+      "areas": ["Hawally", "Maidan Hawally", "Salwa", "Jabriya", "Jahra", "Saad Abdullah", "Mangaf", "Mahboula", "Abu Halifa", "Fintas"]
+    }
   ],
   "transportRules": [
     { "title": "Paid in advance", "text": "Transport fees are paid in advance for the term and are non-refundable." },
     { "title": "Full term applies", "text": "Using the bus even once in a term means the full term’s transport fee is due — no partial discount applies." },
-    { "title": "Stopping the bus", "text": "Dropping transport requires a month’s written notice to the Registration Office; verbal or messaging notice to drivers or staff is not accepted." }
+    {
+      "title": "Stopping the bus",
+      "text": "Cancelling transport needs the prescribed form from the Registration Office before the next term begins. To stop part-way through, give a month’s prior notice to the Registration Office, or the next instalment is still due. Verbal or messaged notice to teachers, drivers or transport in-charges is not accepted."
+    },
+    {
+      "title": "Leaving during the year",
+      "text": "If a student leaves during the first term, the first term’s fee is due; during the second term, the first and second terms’ fees; during the third term, all three terms’ fees."
+    },
+    { "title": "Minimum riders", "text": "A minimum number of students is needed before transport runs to an area." },
+    {
+      "title": "Fees can change",
+      "text": "Transport fees may change once the Ministry of Education’s final guidelines are received, and with prevailing market conditions."
+    }
   ],
   "notes": [
     { "title": "Grade 9–12 discount", "text": "Grades 9–12 receive a KD 100 discount, adjusted in the third instalment." },
-    { "title": "Registration fee", "text": "If admission is cancelled before the student has attended a single day of term, the school retains the KD 50 registration fee." },
-    { "title": "Payment deadlines", "text": "School fees are non-refundable once paid. Missing the payment deadline results in temporary removal from school rolls; re-admission is possible once dues and a re-admission fee are paid." }
+    {
+      "title": "Registration fee",
+      "text": "If admission is cancelled before the student has attended a single day of term, the school retains the KD 50 registration fee."
+    },
+    {
+      "title": "Payment deadlines",
+      "text": "School fees are non-refundable once paid. Missing the payment deadline results in temporary removal from school rolls; re-admission is possible once dues and a re-admission fee are paid."
+    }
   ],
   "help": {
     "heading": "Questions about ==fees==?",
     "text": "The admissions office can help you with fees, payment dates and bus areas.",
     "phone": "+965 5519 5455"
-  }
+  },
+  "transportDates": ["1 April", "1 September", "1 December"]
 }

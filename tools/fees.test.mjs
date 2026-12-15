@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quote, busAreas } from "../src/js/fee-math.js";
+import fs from "node:fs";
 import { feesView } from "../src/js/fee-view.js";
 
 const grade = { first: 240, second: 230, third: 230 };
@@ -101,4 +102,9 @@ test("the fee tabs show one panel at a time and open the one named in the addres
   handlers.click({ target: tabs[0] });
   assert.deepEqual([panels.cbse.hidden, panels.igcse.hidden], [false, true]);
   assert.equal(tabs[0].attrs["aria-selected"], "true");
+});
+
+test("each bus fee is the sum of its three instalments", () => {
+  const { transport } = JSON.parse(fs.readFileSync("content/fees.json", "utf8"));
+  for (const group of transport) assert.equal(group.instalments.reduce((sum, n) => sum + n, 0), group.fee, `KD ${group.fee}`);
 });
