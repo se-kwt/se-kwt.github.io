@@ -52,7 +52,7 @@ test("the fee finder lists what each curriculum's fee leaves out", () => {
   const page = preview.render("fee-figures", fees);
   const lists = [...page.matchAll(/data-excluded="(\w+)"[\s\S]*?<ul>([\s\S]*?)<\/ul>/g)].map((m) => [m[1], [...m[2].matchAll(/<li>([^<]+)/g)].map((li) => li[1])]);
   assert.deepEqual(lists, [["cbse", fees.notIncluded], ["igcse", fees.igcse.notIncluded]]);
-  assert.doesNotMatch(preview.render("fee-figures", data.fees), /data-excluded/); // an empty list shows nothing
+  assert.doesNotMatch(preview.render("fee-figures", { ...data.fees, notIncluded: [], igcse: { ...data.fees.igcse, notIncluded: [] } }), /data-excluded/); // an empty list shows nothing
 });
 
 test("the tags used to trace words back to their fields leave every page as it was", () => {

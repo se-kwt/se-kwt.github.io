@@ -4,9 +4,9 @@
   "tuitionHeading": "Tuition fees",
   "tuitionText": "Fees are payable in three instalments across the academic year: 1 April, 1 September and 1 December.",
   "notIncludedHeading": "Not included in this fee",
-  "notIncluded": [],
+  "notIncluded": ["Books", "Uniform", "ICT", "CBSE board exam fees"],
   "igcse": {
-    "notIncluded": [],
+    "notIncluded": ["Books", "Uniform", "ICT"],
     "tuitionText": "Fees are payable in three instalments across the academic year: 1 September, 1 December and 1 March.",
     "instalmentDates": ["1 September", "1 December", "1 March"],
     "classes": [
