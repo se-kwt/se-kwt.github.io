@@ -510,10 +510,6 @@ test("a heading's highlighted word never wraps away from the punctuation after i
   assert.match(main("celebrations"), /<span style="white-space:nowrap"><span class="hl">milestones<\/span>,<\/span>/);
 });
 
-test("a wide section photo gets the same notched frame as the others", () => {
-  assert.match(main("assembly"), /page-section__wide[\s\S]*?<div class="ds-frame"><figure class="tp ds-frame__photo">[\s\S]*?class="plus"/);
-});
-
 test("Parent Life: the opening, the journey split, two lists side by side, events and the ways to get involved", () => {
   const page = main("parent-life");
   assert.match(page, /class="page page--family page--life page--banner"/);

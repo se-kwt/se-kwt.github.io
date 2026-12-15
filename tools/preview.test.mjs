@@ -64,6 +64,14 @@ test("the tags used to trace words back to their fields leave every page as it w
   assert.deepEqual(different, []);
 });
 
+// No page on the site ends on a photo at the moment, so this tries one on the Assembly page.
+test("a wide section photo gets the same notched frame as the others", () => {
+  const fields = frontMatter("assembly");
+  const photo = { type: "image", description: "A photo", src: "/assets/photos/pages/auditorium.jpg" };
+  const page = main(preview.render("assembly", { ...fields, blocks: [...fields.blocks, photo] }));
+  assert.match(page, /page-section__wide[\s\S]*?<div class="ds-frame"><figure class="tp ds-frame__photo">[\s\S]*?class="plus"/);
+});
+
 test("an unsaved change shows in the preview", () => {
   const fields = { ...frontMatter("assembly"), title: "Morning Assembly" };
   assert.match(preview.render("assembly", fields), /Morning Assembly/);
